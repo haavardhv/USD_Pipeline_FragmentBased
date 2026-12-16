@@ -1,0 +1,61 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+)
+
+def Xform "GEO"
+{
+    custom string alusd_originalName = "toy_box02_base_NS:GEO"
+    uniform token[] xformOpOrder = []
+
+    def Mesh "toy_box02_box_M_geo"
+    {
+        custom string alusd_originalName = "toy_box01_base_NS:box_M_geo"
+        float3[] extent = [(-12.768105, 0.07747292, -0.55572283), (12.719122, 17.781618, 1.6642218)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        bool glimpse:subdiv:keepUvBoundary = 0
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.47843137, 0.47843137, 0.4745098)] (
+            interpolation = "constant"
+        )
+        float[] primvars:displayOpacity = [1] (
+            interpolation = "constant"
+        )
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token[] xformOpOrder = []
+    }
+
+    def Mesh "toy_box02_lid_M_geo"
+    {
+        custom string alusd_originalName = "toy_box01_base_NS:lid_M_geo"
+        float3[] extent = [(-13.027514, -0.1942673, -1.9159563), (12.9504595, 17.950464, 1.2874563)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        bool glimpse:subdiv:keepUvBoundary = 0
+        point3f[] points = []
+        color3f[] primvars:displayColor = [] (
+            interpolation = "uniform"
+        )
+        float[] primvars:displayOpacity = [] (
+            interpolation = "uniform"
+        )
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token[] xformOpOrder = []
+    }
+}
+

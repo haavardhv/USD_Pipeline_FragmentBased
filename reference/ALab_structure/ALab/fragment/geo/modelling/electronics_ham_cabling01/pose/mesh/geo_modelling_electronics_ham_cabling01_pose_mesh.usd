@@ -1,0 +1,164 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+    subLayers = [
+        @../../render_high/mesh/geo_modelling_electronics_ham_cabling01_render_high_mesh.usdc@
+    ]
+)
+
+over "GEO"
+{
+    over "plugs_M_hrc"
+    {
+        over "plugA11_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "plugA10_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "plugA09_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "plugA08_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "plugA07_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "plugA06_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "plugA05_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "plugA04_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "plugA03_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "plugA02_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "plugA01_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "plugB03_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "plugB02_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "plugB01_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+    }
+
+    over "cable_M_hrc"
+    {
+        over "cable02_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "cable03_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "cable04_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "cable05_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "cable06_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "cable07_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "cable01_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+    }
+}
+

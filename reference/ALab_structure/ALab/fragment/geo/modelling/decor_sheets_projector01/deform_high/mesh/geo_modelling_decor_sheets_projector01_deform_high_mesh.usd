@@ -1,0 +1,44 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+    upAxis = "Y"
+)
+
+def Xform "GEO"
+{
+    def Mesh "sheetProjector01_M_geo"
+    {
+        uniform bool doubleSided = 1
+        float3[] extent = [(-4.825325, -1.3591138, 82.70797), (126.77617, 133.08441, 244.71036)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.627451, 0.627451, 0.627451)] (
+            customData = {
+                dictionary Maya = {
+                    bool clamped = 1
+                }
+            }
+        )
+        int[] primvars:displayColor:indices = [0]
+        texCoord2f[] primvars:perfuv = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:perfuv:indices = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+}
+

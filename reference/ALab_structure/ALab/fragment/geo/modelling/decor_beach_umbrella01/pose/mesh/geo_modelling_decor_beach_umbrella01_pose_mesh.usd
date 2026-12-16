@@ -1,0 +1,46 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+    subLayers = [
+        @../../render_high/mesh/geo_modelling_decor_beach_umbrella01_render_high_mesh.usdc@
+    ]
+)
+
+over "GEO"
+{
+    over "cap_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "drill_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "body_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "umbrellaPanel_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "handle_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+}
+

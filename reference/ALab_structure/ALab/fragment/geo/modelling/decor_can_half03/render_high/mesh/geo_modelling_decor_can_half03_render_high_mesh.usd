@@ -1,0 +1,68 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+)
+
+def Xform "GEO"
+{
+    uniform token[] xformOpOrder = []
+
+    def Mesh "can_M_geo"
+    {
+        custom string currentUVSet = "map1"
+        float3[] extent = [(-3.1176758, 0.2788849, -3.1009521), (2.7829895, 7.4717865, 2.7994385)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        bool glimpse:subdiv:keepUvBoundary = 0
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.8392157, 0.49411765, 0.17254902)] (
+            interpolation = "constant"
+        )
+        float[] primvars:displayOpacity = [1] (
+            interpolation = "constant"
+        )
+        texCoord2f[] primvars:perfuv = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:perfuv:indices = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token[] xformOpOrder = []
+    }
+
+    def Mesh "base_M_geo"
+    {
+        custom string currentUVSet = "map1"
+        float3[] extent = [(-3.250488, 0.11203446, -3.2141807), (2.8937075, 0.35733473, 2.9300454)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        bool glimpse:subdiv:keepUvBoundary = 0
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.47843137, 0.47843137, 0.4745098)] (
+            interpolation = "constant"
+        )
+        float[] primvars:displayOpacity = [1] (
+            interpolation = "constant"
+        )
+        texCoord2f[] primvars:perfuv = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:perfuv:indices = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token[] xformOpOrder = []
+    }
+}
+

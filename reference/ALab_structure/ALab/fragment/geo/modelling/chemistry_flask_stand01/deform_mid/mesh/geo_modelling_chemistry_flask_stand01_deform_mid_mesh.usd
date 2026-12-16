@@ -1,0 +1,273 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+)
+
+def Xform "GEO"
+{
+    custom string alusd_originalName = "chemistry_flask_stand01_base_NS:GEO"
+    uniform token[] xformOpOrder = []
+
+    def Xform "chemistry_flask_stand_hrc"
+    {
+        custom string alusd_originalName = "chemistry_flask_stand01_base_NS:chemistry_flask_stand_hrc"
+        uniform token[] xformOpOrder = []
+
+        def Mesh "armScrew_M_geo"
+        {
+            custom string alusd_originalName = "chemistry_flask_stand01_base_NS:armScrew_M_geo"
+            float3[] extent = [(-5.805399, 39.203762, 4.5740986), (-2.337894, 40.36384, 5.734188)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.47843137, 0.47843137, 0.4745098)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "clampScrew_M_geo"
+        {
+            custom string alusd_originalName = "chemistry_flask_stand01_base_NS:clampScrew_M_geo"
+            float3[] extent = [(0.63168794, 39.15355, 4.5740986), (4.099193, 40.31363, 5.734188)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.47843137, 0.47843137, 0.4745098)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "arm_M_geo"
+        {
+            custom string alusd_originalName = "chemistry_flask_stand01_base_NS:arm_M_geo"
+            float3[] extent = [(-2.3490052, 39.059425, -6.522223), (-1.0786653, 40.32976, 11.2637415)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.47843137, 0.47843137, 0.4745098)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "base_M_geo"
+        {
+            custom string alusd_originalName = "chemistry_flask_stand01_base_NS:base_M_geo"
+            float3[] extent = [(-9.725748, -0.09567698, -8.142833), (9.653174, 51.37625, 7.369525)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [] (
+                interpolation = "vertex"
+            )
+            float[] primvars:displayOpacity = [] (
+                interpolation = "vertex"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Xform "clampClaw_hrc"
+        {
+            custom string alusd_originalName = "chemistry_flask_stand01_base_NS:clampClaw_hrc"
+            uniform token[] xformOpOrder = []
+
+            def Mesh "clampClaw_R_geo"
+            {
+                custom string alusd_originalName = "chemistry_flask_stand01_base_NS:clampClaw_R_geo"
+                float3[] extent = [(-3.9901752, 37.91385, -13.675816), (-1.967998, 41.447857, -2.8117235)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                bool glimpse:subdiv:enabled = 1
+                bool glimpse:subdiv:keepUvBoundary = 0
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(0.47843137, 0.47843137, 0.4745098)] (
+                    interpolation = "constant"
+                )
+                float[] primvars:displayOpacity = [1] (
+                    interpolation = "constant"
+                )
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+                uniform token[] xformOpOrder = []
+            }
+
+            def Mesh "clampClaw_L_geo"
+            {
+                custom string alusd_originalName = "chemistry_flask_stand01_base_NS:clampClaw_L_geo"
+                float3[] extent = [(-3.0092683, 37.916363, -13.705149), (-0.63920665, 41.445328, -2.817586)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                bool glimpse:subdiv:enabled = 1
+                bool glimpse:subdiv:keepUvBoundary = 0
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(0.47843137, 0.47843137, 0.4745098)] (
+                    interpolation = "constant"
+                )
+                float[] primvars:displayOpacity = [1] (
+                    interpolation = "constant"
+                )
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+                uniform token[] xformOpOrder = []
+            }
+
+            def Mesh "clawBolt_M_geo"
+            {
+                custom string alusd_originalName = "chemistry_flask_stand01_base_NS:clawBolt_M_geo"
+                float3[] extent = [(-3.6641092, 39.017467, -7.718931), (0.52313423, 40.34452, -5.9074874)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                bool glimpse:subdiv:enabled = 1
+                bool glimpse:subdiv:keepUvBoundary = 0
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(0.47843137, 0.47843137, 0.4745098)] (
+                    interpolation = "constant"
+                )
+                float[] primvars:displayOpacity = [1] (
+                    interpolation = "constant"
+                )
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+                uniform token[] xformOpOrder = []
+            }
+
+            def Mesh "hinge_M_geo"
+            {
+                custom string alusd_originalName = "chemistry_flask_stand01_base_NS:hinge_M_geo"
+                float3[] extent = [(-2.3493195, 38.68415, -3.7050943), (-2.0856376, 40.664692, -3.4526863)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                bool glimpse:subdiv:enabled = 1
+                bool glimpse:subdiv:keepUvBoundary = 0
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(0.47843137, 0.47843137, 0.4745098)] (
+                    interpolation = "constant"
+                )
+                float[] primvars:displayOpacity = [1] (
+                    interpolation = "constant"
+                )
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+                uniform token[] xformOpOrder = []
+            }
+        }
+
+        def Mesh "clampBody_M_geo"
+        {
+            custom string alusd_originalName = "chemistry_flask_stand01_base_NS:clampBody_M_geo"
+            float3[] extent = [(-4.257864, 37.906673, 3.3314419), (2.541944, 41.552, 6.9767694)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.47843137, 0.47843137, 0.4745098)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+
+    def Mesh "plasticKnobs_M_geo"
+    {
+        custom string alusd_originalName = "chemistry_flask_stand01_base_NS:plasticKnobs_M_geo"
+        float3[] extent = [(-6.996253, 38.030926, 3.409325), (5.247575, 41.48646, 6.901985)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        bool glimpse:subdiv:keepUvBoundary = 0
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.20392157, 0.20392157, 0.20392157)] (
+            interpolation = "constant"
+        )
+        float[] primvars:displayOpacity = [1] (
+            interpolation = "constant"
+        )
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token[] xformOpOrder = []
+    }
+}
+

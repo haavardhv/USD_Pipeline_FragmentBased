@@ -1,0 +1,40 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+    upAxis = "Y"
+)
+
+def Xform "GEO"
+{
+    def Mesh "sheetCar01_M_geo"
+    {
+        uniform bool doubleSided = 1
+        float3[] extent = [(-513.0063, -82.320526, -47.566166), (-239.55295, 95.60658, 399.18958)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.627451, 0.627451, 0.627451)] (
+            customData = {
+                dictionary Maya = {
+                    bool clamped = 1
+                }
+            }
+        )
+        int[] primvars:displayColor:indices = [0]
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+}
+

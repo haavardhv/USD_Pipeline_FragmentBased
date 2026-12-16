@@ -1,0 +1,29 @@
+# Houdini writes a timestamped copy here every time an HDA is saved; git keeps the history.
+backup/
+*.hip.bak
+*.hiplc.bak
+*.hipnc.bak
+
+# Built artefacts: rebuild with the build scripts
+blender/dist/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+viewenv/
+
+# Obsidian: per-machine window state
+vault/.obsidian/workspace*.json
+
+# Textures Houdini converts on its own
+*.rat
+
+# Local agent / editor settings, OS clutter
+.claude/
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

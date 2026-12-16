@@ -1,0 +1,137 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+    subLayers = [
+        @../../render_high/mesh/geo_modelling_structure_roof_render_high_mesh.usdc@
+    ]
+)
+
+over "GEO"
+{
+    over "rail_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "trim_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "cBeams_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "bames_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "crossbeams_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "roofBolts_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "roofBolts_R_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "roofBolts_L_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "beamsBolts_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "cowl01_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "cowl02_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "tarp_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "CeramicPlates_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "littleMetalPlates_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "bigPlasticPanels_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "screw_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "rope_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "bar_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+}
+

@@ -1,0 +1,66 @@
+#usda 1.0
+(
+    defaultPrim = "root"
+)
+
+def "root"
+{
+    def Mesh "mesh" (
+        kind = ""
+    )
+    {
+        float3[] extent = [(-21.518394, -2.2199955, -20.229763), (20.758305, 28.286354, 19.85161)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        normal3f[] normals = [] (
+            interpolation = "faceVarying"
+        )
+        uniform token orientation = "rightHanded"
+        point3f[] points = [] (
+            interpolation = "vertex"
+        )
+        color3f[] primvars:displayColor = [] (
+            interpolation = "uniform"
+        )
+        int[] primvars:displayColor:indices = None
+        float[] primvars:displayOpacity = [] (
+            interpolation = "uniform"
+        )
+        int[] primvars:displayOpacity:indices = None
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Mesh "transparent_mesh" (
+        kind = ""
+    )
+    {
+        float3[] extent = [(12.956695, 14.817671, 9.983747), (14.320072, 16.44897, 11.690719)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        normal3f[] normals = [] (
+            interpolation = "faceVarying"
+        )
+        uniform token orientation = "rightHanded"
+        point3f[] points = [] (
+            interpolation = "vertex"
+        )
+        color3f[] primvars:displayColor = [] (
+            interpolation = "uniform"
+        )
+        int[] primvars:displayColor:indices = None
+        float[] primvars:displayOpacity = [] (
+            interpolation = "uniform"
+        )
+        int[] primvars:displayOpacity:indices = None
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token subdivisionScheme = "none"
+    }
+}
+

@@ -1,0 +1,963 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+)
+
+def Xform "GEO"
+{
+    custom string alusd_originalName = "books_magazines01_base_NS:GEO"
+    uniform token[] xformOpOrder = []
+
+    def Xform "Magazine_4_grp"
+    {
+        custom string alusd_originalName = "books_magazines01_base_NS:Magazine_4_grp"
+        uniform token[] xformOpOrder = []
+
+        def Mesh "magazineCover_1_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:magazineCover_1_M_geo"
+            float3[] extent = [(-6.1837497, -0.0063183093, -1.7987201), (6.203798, 16.749308, -0.59447473)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.34026808, 0.11356789, 0.08861844)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "pages_1_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:pages_1_M_geo"
+            float3[] extent = [(-6.1630063, 0.048710346, -1.7347785), (6.12515, 16.629757, -0.63801885)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.78431374, 0.78431374, 0.78431374)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+
+    def Xform "Magazine_5_grp"
+    {
+        custom string alusd_originalName = "books_magazines01_base_NS:Magazine_5_grp"
+        uniform token[] xformOpOrder = []
+
+        def Mesh "magazineCover_2_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:magazineCover_2_M_geo"
+            float3[] extent = [(-5.816323, -0.00440022, -9.9030285), (6.5771523, 16.355255, -8.409968)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [] (
+                interpolation = "uniform"
+            )
+            float[] primvars:displayOpacity = [] (
+                interpolation = "uniform"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "pages_2_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:pages_2_M_geo"
+            float3[] extent = [(-5.7960567, 0.04998738, -9.808203), (6.4441648, 16.31124, -8.486431)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.78431374, 0.78431374, 0.78431374)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+
+    def Xform "Magazine_6_grp"
+    {
+        custom string alusd_originalName = "books_magazines01_base_NS:Magazine_6_grp"
+        uniform token[] xformOpOrder = []
+
+        def Mesh "magazineCover_3_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:magazineCover_3_M_geo"
+            float3[] extent = [(-6.1780653, -0.026766615, -2.95219), (6.185373, 16.344856, -1.7595712)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.21629244, 0.29308185, 0.18848346)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "pages_3_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:pages_3_M_geo"
+            float3[] extent = [(-6.4660745, 0.06940853, -2.8513403), (6.063047, 16.313711, -1.8069552)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.78431374, 0.78431374, 0.78431374)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+
+    def Xform "Magazine_7_grp"
+    {
+        custom string alusd_originalName = "books_magazines01_base_NS:Magazine_7_grp"
+        uniform token[] xformOpOrder = []
+
+        def Mesh "magazineCover_4_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:magazineCover_4_M_geo"
+            float3[] extent = [(-5.6756263, -0.0021475034, 8.295876), (6.7572174, 16.914547, 9.570628)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [] (
+                interpolation = "uniform"
+            )
+            float[] primvars:displayOpacity = [] (
+                interpolation = "uniform"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "pages_4_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:pages_4_M_geo"
+            float3[] extent = [(-5.634365, 0.02185359, 8.375475), (6.6360073, 16.81917, 9.478537)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.78431374, 0.78431374, 0.78431374)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+
+    def Xform "Magazine_8_grp"
+    {
+        custom string alusd_originalName = "books_magazines01_base_NS:Magazine_8_grp"
+        uniform token[] xformOpOrder = []
+
+        def Mesh "magazineCover_5_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:magazineCover_5_M_geo"
+            float3[] extent = [(-6.19172, -0.006272529, -0.78229254), (6.219868, 16.386906, 0.63247705)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.099468, 0.15761848, 0.307)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "pages_5_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:pages_5_M_geo"
+            float3[] extent = [(-6.170397, 0.051376343, -0.6704051), (6.072356, 16.28857, 0.57208574)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.78431374, 0.78431374, 0.78431374)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+
+    def Xform "Magazine_9_grp"
+    {
+        custom string alusd_originalName = "books_magazines01_base_NS:Magazine_9_grp"
+        uniform token[] xformOpOrder = []
+
+        def Mesh "magazineCover_6_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:magazineCover_6_M_geo"
+            float3[] extent = [(-5.742443, -0.0005316438, -8.552359), (6.7410755, 16.382793, -7.2659197)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.19448304, 0.29188487, 0.1365409)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "pages_6_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:pages_6_M_geo"
+            float3[] extent = [(-5.632539, 0.053260628, -8.46287), (6.6208467, 16.308144, -7.353477)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.78431374, 0.78431374, 0.78431374)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+
+    def Xform "Magazine_10_grp"
+    {
+        custom string alusd_originalName = "books_magazines01_base_NS:Magazine_10_grp"
+        uniform token[] xformOpOrder = []
+
+        def Mesh "magazineCover_7_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:magazineCover_7_M_geo"
+            float3[] extent = [(-5.7218475, -0.0000030524577, -7.388666), (6.6473804, 16.347385, -6.361495)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.17553043, 0.25156724, 0.13811044)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "pages_7_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:pages_7_M_geo"
+            float3[] extent = [(-5.671615, 0.054451793, -7.3370686), (6.541983, 16.291342, -6.441572)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.78431374, 0.78431374, 0.78431374)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+
+    def Xform "Magazine_11_grp"
+    {
+        custom string alusd_originalName = "books_magazines01_base_NS:Magazine_11_grp"
+        uniform token[] xformOpOrder = []
+
+        def Mesh "magazineCover_8_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:magazineCover_8_M_geo"
+            float3[] extent = [(-5.794339, -0.0008079344, -6.4364653), (6.5693417, 16.685648, -5.2181563)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.48, 0.118316285, 0.11328)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "pages_8_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:pages_8_M_geo"
+            float3[] extent = [(-5.768408, 0.009813901, -6.381668), (6.43561, 16.66455, -5.3560987)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.78431374, 0.78431374, 0.78431374)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+
+    def Xform "Magazine_12_grp"
+    {
+        custom string alusd_originalName = "books_magazines01_base_NS:Magazine_12_grp"
+        uniform token[] xformOpOrder = []
+
+        def Mesh "magazineCover_9_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:magazineCover_9_M_geo"
+            float3[] extent = [(-5.7218475, -0.002504881, -5.367789), (6.636667, 16.685246, -4.1670356)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.13563192, 0.14772569, 0.3321285)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "pages_9_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:pages_9_M_geo"
+            float3[] extent = [(-5.731419, 0.055136204, -5.2948003), (6.4832373, 16.62925, -4.251403)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.78431374, 0.78431374, 0.78431374)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+
+    def Xform "Magazine_13_grp"
+    {
+        custom string alusd_originalName = "books_magazines01_base_NS:Magazine_13_grp"
+        uniform token[] xformOpOrder = []
+
+        def Mesh "magazineCover_10_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:magazineCover_10_M_geo"
+            float3[] extent = [(-5.752502, -0.015841145, -4.2015867), (6.651797, 16.34893, -2.8109066)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.5, 0.13683915, 0.084500015)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "pages_10_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:pages_10_M_geo"
+            float3[] extent = [(-5.787182, 0.06488803, -4.126856), (6.552073, 16.369144, -2.8711722)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.78431374, 0.78431374, 0.78431374)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+
+    def Xform "Magazine_14_grp"
+    {
+        custom string alusd_originalName = "books_magazines01_base_NS:Magazine_14_grp"
+        uniform token[] xformOpOrder = []
+
+        def Mesh "magazineCover_11_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:magazineCover_11_M_geo"
+            float3[] extent = [(-5.655306, -0.0011009364, 7.1871715), (6.8419595, 16.381435, 8.426096)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.673, 0.1785399, 0.08210599)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "pages_11_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:pages_11_M_geo"
+            float3[] extent = [(-5.4978004, 0.052912712, 7.2495213), (6.7249146, 16.287273, 8.367396)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.78431374, 0.78431374, 0.78431374)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+
+    def Xform "Magazine_15_grp"
+    {
+        custom string alusd_originalName = "books_magazines01_base_NS:Magazine_15_grp"
+        uniform token[] xformOpOrder = []
+
+        def Mesh "magazineCover_12_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:magazineCover_12_M_geo"
+            float3[] extent = [(-5.734212, -0.0047024884, 6.052282), (6.6914635, 16.352976, 7.318068)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.14677334, 0.19652283, 0.30987883)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "pages_12_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:pages_12_M_geo"
+            float3[] extent = [(-5.6590476, 0.049666405, 6.106383), (6.5649853, 16.306688, 7.271262)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.78431374, 0.78431374, 0.78431374)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+
+    def Xform "Magazine_16_grp"
+    {
+        custom string alusd_originalName = "books_magazines01_base_NS:Magazine_16_grp"
+        uniform token[] xformOpOrder = []
+
+        def Mesh "magazineCover_13_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:magazineCover_13_M_geo"
+            float3[] extent = [(-5.796789, -0.001534217, 5.101278), (6.5658193, 16.768406, 6.0912232)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.13930273, 0.14822099, 0.3749667)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "pages_13_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:pages_13_M_geo"
+            float3[] extent = [(-5.776524, 0.053884022, 5.15398), (6.443876, 16.712093, 6.009361)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.78431374, 0.78431374, 0.78431374)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+
+    def Xform "Magazine_17_grp"
+    {
+        custom string alusd_originalName = "books_magazines01_base_NS:Magazine_17_grp"
+        uniform token[] xformOpOrder = []
+
+        def Mesh "magazineCover_14_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:magazineCover_14_M_geo"
+            float3[] extent = [(-5.612464, -0.003594958, 3.9212584), (6.7554603, 16.38204, 5.2302732)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.493, 0.15248291, 0.139026)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "pages_14_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:pages_14_M_geo"
+            float3[] extent = [(-5.591734, 0.05066824, 3.973528), (6.6388946, 16.290504, 5.175697)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.78431374, 0.78431374, 0.78431374)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+
+    def Xform "Magazine_18_grp"
+    {
+        custom string alusd_originalName = "books_magazines01_base_NS:Magazine_18_grp"
+        uniform token[] xformOpOrder = []
+
+        def Mesh "magazineCover_15_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:magazineCover_15_M_geo"
+            float3[] extent = [(-5.455836, -0.0008605919, 2.8347416), (6.902801, 16.342276, 4.022358)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.16674551, 0.20437102, 0.13690636)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "pages_15_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:pages_15_M_geo"
+            float3[] extent = [(-5.4355717, 0.053147316, 2.9129682), (6.7831993, 16.287397, 3.8988683)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.78431374, 0.78431374, 0.78431374)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+
+    def Xform "Magazine_19_grp"
+    {
+        custom string alusd_originalName = "books_magazines01_base_NS:Magazine_19_grp"
+        uniform token[] xformOpOrder = []
+
+        def Mesh "magazineCover_16_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:magazineCover_16_M_geo"
+            float3[] extent = [(-5.7806416, -0.0014706657, 1.7449356), (6.6102104, 16.68311, 2.8423285)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.74, 0.21659191, 0.09472001)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "pages_16_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:pages_16_M_geo"
+            float3[] extent = [(-5.744358, 0.053665638, 1.8496747), (6.473274, 16.627085, 2.7291808)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.78431374, 0.78431374, 0.78431374)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+
+    def Xform "Magazine_20_grp"
+    {
+        custom string alusd_originalName = "books_magazines01_base_NS:Magazine_20_grp"
+        uniform token[] xformOpOrder = []
+
+        def Mesh "magazineCover_17_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:magazineCover_17_M_geo"
+            float3[] extent = [(-5.621529, -0.0021217684, 0.46259022), (6.790443, 16.40226, 2.077847)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.2508882, 0.36, 0.15084001)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "pages_17_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:pages_17_M_geo"
+            float3[] extent = [(-5.597349, 0.034094963, 0.5807682), (6.6687584, 16.289024, 1.9083025)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.78431374, 0.78431374, 0.78431374)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+}
+

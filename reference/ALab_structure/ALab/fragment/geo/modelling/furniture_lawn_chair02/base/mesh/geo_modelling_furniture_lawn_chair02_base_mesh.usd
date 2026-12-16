@@ -1,0 +1,628 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+)
+
+def Xform "GEO"
+{
+    uniform token[] xformOpOrder = []
+
+    def Xform "frame_M_hrc"
+    {
+        uniform token[] xformOpOrder = []
+
+        def Mesh "backRail_M_geo"
+        {
+            float3[] extent = [(-26.652435, 37.841846, -5.0180492), (26.652435, 90.98085, -0.76177216)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:perfuv:indices = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "frontRail_M_geo"
+        {
+            float3[] extent = [(-26.005396, 36.953964, -3.1499119), (26.005396, 90.879585, 2.1178813)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:perfuv:indices = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "leg1_M_geo"
+        {
+            float3[] extent = [(-29.90199, 16.66981, 0.9693146), (29.901989, 74.442795, 4.800478)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:perfuv:indices = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "leg2_M_geo"
+        {
+            float3[] extent = [(-29.901989, 0.34117898, -1.3640347), (29.901989, 57.835903, 1.057766)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:perfuv:indices = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "rail_M_geo"
+        {
+            float3[] extent = [(-25.416107, 38.513, -2.3208208), (25.416107, 39.541504, -1.2923098)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:perfuv:indices = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "hinge_M_geo"
+        {
+            float3[] extent = [(-29.49046, 31.739906, -3.101904), (29.56256, 40.362812, 1.2963123)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:perfuv:indices = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+
+    def Mesh "foot1_M_geo"
+    {
+        float3[] extent = [(-28.980782, 16.506851, 0.9039383), (28.98078, 19.366133, 3.1782742)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        bool glimpse:subdiv:keepUvBoundary = 0
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.78431374, 0.78431374, 0.78431374)] (
+            interpolation = "constant"
+        )
+        float[] primvars:displayOpacity = [1] (
+            interpolation = "constant"
+        )
+        texCoord2f[] primvars:perfuv = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:perfuv:indices = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token[] xformOpOrder = []
+    }
+
+    def Mesh "foot2_M_geo"
+    {
+        float3[] extent = [(-28.98078, 0.17815182, -1.1123619), (28.98078, 3.0113971, 1.0967941)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        bool glimpse:subdiv:keepUvBoundary = 0
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.78431374, 0.78431374, 0.78431374)] (
+            interpolation = "constant"
+        )
+        float[] primvars:displayOpacity = [1] (
+            interpolation = "constant"
+        )
+        texCoord2f[] primvars:perfuv = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:perfuv:indices = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token[] xformOpOrder = []
+    }
+
+    def Xform "cap_M_hrc"
+    {
+        uniform token[] xformOpOrder = []
+
+        def Mesh "cap1_M_geo"
+        {
+            float3[] extent = [(-29.971018, 55.793915, 2.6238918), (29.971018, 56.94583, 3.7757988)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:perfuv:indices = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "cap2_M_geo"
+        {
+            float3[] extent = [(-29.971018, 32.419426, -0.75221825), (29.971018, 33.582336, 0.4106865)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:perfuv:indices = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "cap3_M_geo"
+        {
+            float3[] extent = [(-30.789667, 72.60638, 2.960682), (30.789665, 74.093735, 4.4480476)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:perfuv:indices = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "cap4_M_geo"
+        {
+            float3[] extent = [(-30.789665, 55.802685, -1.0448627), (30.789665, 57.283978, 0.43642235)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:perfuv:indices = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "cap5_M_geo"
+        {
+            float3[] extent = [(-30.787327, 35.53905, -4.564213), (30.787327, 37.026413, -3.0768528)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:perfuv:indices = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "cap6_M_geo"
+        {
+            float3[] extent = [(-27.438591, 72.60638, 2.960682), (27.438591, 74.093735, 4.4480457)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:perfuv:indices = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "cap7_M_geo"
+        {
+            float3[] extent = [(-27.438591, 55.80268, -1.0448627), (27.438591, 57.283978, 0.43642616)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:perfuv:indices = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+
+    def Mesh "armRest_M_geo"
+    {
+        float3[] extent = [(-33.14791, 34.165962, -6.3514194), (33.147907, 78.82998, 5.6428337)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        bool glimpse:subdiv:keepUvBoundary = 0
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.9529412, 0.9529412, 0.9490196)] (
+            interpolation = "constant"
+        )
+        float[] primvars:displayOpacity = [1] (
+            interpolation = "constant"
+        )
+        texCoord2f[] primvars:perfuv = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:perfuv:indices = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token[] xformOpOrder = []
+    }
+
+    def Xform "joint_M_hrc"
+    {
+        uniform token[] xformOpOrder = []
+
+        def Mesh "joint1_M_geo"
+        {
+            float3[] extent = [(-28.807732, 55.800667, 2.6498928), (28.807732, 56.88747, 3.7366905)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:perfuv:indices = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "joint2_M_geo"
+        {
+            float3[] extent = [(-30.492771, 72.745605, 3.0999126), (30.492771, 73.954506, 4.3088055)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:perfuv:indices = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "joint3_M_geo"
+        {
+            float3[] extent = [(-30.492771, 55.938335, -0.90921783), (30.492771, 57.148327, 0.30077744)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:perfuv:indices = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "joint4_M_geo"
+        {
+            float3[] extent = [(-30.105198, 35.686855, -4.4193783), (30.1052, 36.880123, -3.2261047)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:perfuv:indices = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "joint5_M_geo"
+        {
+            float3[] extent = [(-29.404055, 32.42621, -0.74544144), (29.404055, 33.57556, 0.40390205)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:perfuv:indices = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "joint6_M_geo"
+        {
+            float3[] extent = [(-29.162567, 38.608185, -2.1983643), (29.162567, 39.391785, -1.4147663)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:perfuv:indices = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "joint7_M_geo"
+        {
+            float3[] extent = [(-27.341228, 38.27789, -2.5286655), (27.341228, 39.72209, -1.0844612)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:perfuv:indices = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "joint8_M_geo"
+        {
+            float3[] extent = [(-25.37478, 38.018272, -2.7882824), (25.37478, 39.98171, -0.82484436)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:perfuv:indices = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+
+    def Xform "cloth_M_hrc"
+    {
+        uniform token[] xformOpOrder = []
+
+        def Mesh "cloth1_M_geo"
+        {
+            float3[] extent = [(-20.970245, 38.450733, -5.069893), (20.970245, 91.03969, 2.1705093)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.38431373, 0.47843137, 0.6156863)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            texCoord2f[] primvars:perfuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:perfuv:indices = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "cloth2_M_geo"
+        {
+            float3[] extent = [(-26.719143, 45.673653, -5.0162144), (26.758984, 83.13302, 1.8793945)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.40392157, 0.7411765, 0.66666675)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+}
+

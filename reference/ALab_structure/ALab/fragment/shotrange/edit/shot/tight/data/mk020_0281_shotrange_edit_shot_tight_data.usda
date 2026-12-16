@@ -1,0 +1,13 @@
+#usda 1.0
+(
+    defaultPrim = "root"
+)
+
+def ALEditFrameRange "root"
+{
+    int endTailFrame = 1057
+    int headFrameCount = 0
+    int startHeadFrame = 1004
+    int tailFrameCount = 0
+}
+

@@ -1,0 +1,834 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+    upAxis = "Y"
+)
+
+def Xform "GEO"
+{
+    custom string alusd_originalName = "electronics_oscilloscope01_base_NS:GEO"
+
+    def Mesh "frontPanel_M_geo"
+    {
+        custom string alusd_originalName = "electronics_oscilloscope01_base_NS:frontPanel_geo"
+        uniform bool doubleSided = 1
+        float3[] extent = [(-13.20272, -6.2720256, 16.985031), (13.069242, 6.585229, 18.123829)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.92, 0.86832476, 0.72772)]
+        int[] primvars:displayColor:indices = [0]
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Mesh "goldStarSticker_M_geo"
+    {
+        custom string alusd_originalName = "electronics_oscilloscope01_base_NS:goldStarSticker_geo"
+        uniform bool doubleSided = 1
+        float3[] extent = [(-12.050777, -4.0615234, 18.459396), (-1.8147607, -3.3768594, 18.563677)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.4, 0.4, 0.4)] (
+            customData = {
+                dictionary Maya = {
+                    bool generated = 1
+                }
+            }
+        )
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Mesh "screen_M_geo"
+    {
+        custom string alusd_originalName = "electronics_oscilloscope01_base_NS:screen_geo"
+        uniform bool doubleSided = 1
+        float3[] extent = [(-12.532053, -3.0657678, 18.00659), (-1.3989508, 5.8407145, 18.00659)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.06483876, 0.127, 0.064389)]
+        int[] primvars:displayColor:indices = [0]
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Mesh "frontPanelTrim_M_geo"
+    {
+        custom string alusd_originalName = "electronics_oscilloscope01_base_NS:frontPanel_trim_geo"
+        uniform bool doubleSided = 1
+        float3[] extent = [(-13.472251, -6.55579, 17.254807), (13.338774, 6.8689938, 18.321766)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0, 0, 0)]
+        int[] primvars:displayColor:indices = [0]
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Mesh "backPanel_M_geo"
+    {
+        custom string alusd_originalName = "electronics_oscilloscope01_base_NS:backPanel_geo"
+        uniform bool doubleSided = 1
+        float3[] extent = [(-13.117875, -6.1867905, -16.904636), (13.109882, 6.6245046, -16.18692)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.20392157, 0.20392157, 0.20392157)]
+        int[] primvars:displayColor:indices = [0]
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Mesh "backPanelPlastic_M_geo"
+    {
+        custom string alusd_originalName = "electronics_oscilloscope01_base_NS:backPanel_plastic_geo"
+        uniform bool doubleSided = 1
+        float3[] extent = [(-10.733946, -4.271595, -17.033146), (-4.7920117, 4.737549, -16.896603)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.20392157, 0.20392157, 0.20392157)]
+        int[] primvars:displayColor:indices = [0]
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Mesh "backPanelPlug_M_geo"
+    {
+        custom string alusd_originalName = "electronics_oscilloscope01_base_NS:backPanel_plug_geo"
+        uniform bool doubleSided = 1
+        float3[] extent = [(-1.7223668, -4.580209, -17.099903), (2.975266, -2.2574346, -15.368593)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.20392157, 0.20392157, 0.20392157)]
+        int[] primvars:displayColor:indices = [0]
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Mesh "backPanelFeet_M_geo"
+    {
+        custom string alusd_originalName = "electronics_oscilloscope01_base_NS:backPanel_feet_geo"
+        uniform bool doubleSided = 1
+        float3[] extent = [(-13.182784, -6.2109914, -19.977602), (13.163145, 6.651244, -16.60563)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.20392157, 0.20392157, 0.20392157)]
+        int[] primvars:displayColor:indices = [0]
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Mesh "case_M_geo"
+    {
+        custom string alusd_originalName = "electronics_oscilloscope01_base_NS:case_geo"
+        uniform bool doubleSided = 1
+        float3[] extent = [(-13.317086, -6.4144487, -17.180948), (13.317086, 6.8615613, 17.45215)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.193557, 0.2504554, 0.273)]
+        int[] primvars:displayColor:indices = [0]
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Mesh "rubberFeet_M_geo"
+    {
+        custom string alusd_originalName = "electronics_oscilloscope01_base_NS:rubber_feet_geo"
+        uniform bool doubleSided = 1
+        float3[] extent = [(-11.40524, -7.4029922, -16.197233), (11.196345, -6.2950535, 16.024048)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.20392157, 0.20392157, 0.20392157)]
+        int[] primvars:displayColor:indices = [0]
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Mesh "powerProngs_M_geo"
+    {
+        custom string alusd_originalName = "electronics_oscilloscope01_base_NS:power_prongs_geo"
+        uniform bool doubleSided = 1
+        float3[] extent = [(-0.98985267, -3.7405968, -16.780834), (0.56328654, -2.9174676, -15.356375)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.47843137, 0.47843137, 0.4745098)]
+        int[] primvars:displayColor:indices = [0]
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Mesh "handleRails_M_geo"
+    {
+        custom string alusd_originalName = "electronics_oscilloscope01_base_NS:handleRails_geo"
+        uniform bool doubleSided = 1
+        float3[] extent = [(-13.426804, -1.6945803, -17.315216), (13.426805, 2.0629573, 17.310217)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.117401, 0.15292464, 0.167)]
+        int[] primvars:displayColor:indices = [0]
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Mesh "CAL_M_geo"
+    {
+        custom string alusd_originalName = "electronics_oscilloscope01_base_NS:CAL_geo"
+        uniform bool doubleSided = 1
+        float3[] extent = [(-1.6463394, -5.4147606, 17.768948), (-0.9501338, -4.7185555, 18.47205)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.4, 0.4, 0.4)] (
+            customData = {
+                dictionary Maya = {
+                    bool generated = 1
+                }
+            }
+        )
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Mesh "port_M_geo"
+    {
+        custom string alusd_originalName = "electronics_oscilloscope01_base_NS:port_geo"
+        uniform bool doubleSided = 1
+        float3[] extent = [(10.983279, -5.108832, 16.81091), (11.871207, -4.220905, 18.597013)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.4, 0.4, 0.4)] (
+            customData = {
+                dictionary Maya = {
+                    bool generated = 1
+                }
+            }
+        )
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Mesh "lights_M_geo"
+    {
+        custom string alusd_originalName = "electronics_oscilloscope01_base_NS:lights_geo"
+        uniform bool doubleSided = 1
+        float3[] extent = [(-12.136421, -5.2348404, 18.05981), (12.004854, 5.5895085, 18.348133)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.33264247, 0.893, 0)]
+        int[] primvars:displayColor:indices = [0]
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Mesh "inputs_M_geo"
+    {
+        custom string alusd_originalName = "electronics_oscilloscope01_base_NS:inputs_geo"
+        uniform bool doubleSided = 1
+        float3[] extent = [(-11.48201, -5.804049, -17.67098), (10.393169, 5.5533876, 18.96322)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.4, 0.4, 0.4)] (
+            customData = {
+                dictionary Maya = {
+                    bool generated = 1
+                }
+            }
+        )
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Mesh "nputsPlastic_M_geo"
+    {
+        custom string alusd_originalName = "electronics_oscilloscope01_base_NS:nputs_plastic_geo"
+        uniform bool doubleSided = 1
+        float3[] extent = [(-11.178436, -5.516182, -17.29514), (10.092609, 5.2672777, 18.60843)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.9529412, 0.9529412, 0.9490196)]
+        int[] primvars:displayColor:indices = [0]
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Mesh "buttonsSeating_M_geo"
+    {
+        custom string alusd_originalName = "electronics_oscilloscope01_base_NS:buttons_seating_geo"
+        uniform bool doubleSided = 1
+        float3[] extent = [(-6.4031134, -5.4264364, 18.1094), (-2.6982932, -4.728565, 18.248766)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.20392157, 0.20392157, 0.20392157)]
+        int[] primvars:displayColor:indices = [0]
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Mesh "buttons_M_geo"
+    {
+        custom string alusd_originalName = "electronics_oscilloscope01_base_NS:buttons_geo"
+        uniform bool doubleSided = 1
+        float3[] extent = [(-6.2861376, -5.3167543, 17.57968), (10.571899, 5.7606, 18.523182)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.6862745, 0.21176471, 0.23529412)]
+        int[] primvars:displayColor:indices = [0]
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Mesh "switches_M_geo"
+    {
+        custom string alusd_originalName = "electronics_oscilloscope01_base_NS:switches_geo"
+        uniform bool doubleSided = 1
+        float3[] extent = [(0.9513159, -3.1093771, 17.166725), (12.051184, 4.089384, 18.843336)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.47843137, 0.47843137, 0.4745098)]
+        int[] primvars:displayColor:indices = [0]
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Mesh "screws_M_geo"
+    {
+        uniform bool doubleSided = 1
+        float3[] extent = [(-13.477969, -6.4711876, -17.285206), (13.466292, 6.931587, 18.688)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.47843137, 0.47843137, 0.4745098), (0.627451, 0.627451, 0.627451), (0.18, 0.18, 0.18)] (
+            interpolation = "uniform"
+        )
+        int[] primvars:displayColor:indices = []
+        float[] primvars:displayOpacity = [1, 1, 1] (
+            interpolation = "uniform"
+        )
+        int[] primvars:displayOpacity:indices = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Mesh "switchesHousing_M_geo"
+    {
+        custom string alusd_originalName = "electronics_oscilloscope01_base_NS:switches_housing_geo"
+        uniform bool doubleSided = 1
+        float3[] extent = [(0.8656845, -4.1298866, 17.778326), (12.136818, 5.197236, 17.939796)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.00812285, 0.008122856, 0.008122843)]
+        int[] primvars:displayColor:indices = [0]
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Xform "Handle_M_hrc"
+    {
+        custom string alusd_originalName = "electronics_oscilloscope01_base_NS:Handle_grp"
+
+        def Mesh "handleBar_M_geo"
+        {
+            custom string alusd_originalName = "electronics_oscilloscope01_base_NS:handle_bar_geo"
+            uniform bool doubleSided = 1
+            float3[] extent = [(-14.291788, -14.702305, 10.132874), (14.291788, -4.873503, 11.73357)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            token interpolateBoundary = "edgeAndCorner"
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.627451, 0.627451, 0.627451)]
+            int[] primvars:displayColor:indices = [0]
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                customData = {
+                    dictionary Maya = {
+                        token name = "map1"
+                    }
+                }
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+        }
+
+        def Mesh "handleHousing_M_geo"
+        {
+            custom string alusd_originalName = "electronics_oscilloscope01_base_NS:handle_housing_geo"
+            uniform bool doubleSided = 1
+            float3[] extent = [(-14.691967, -5.808241, 8.70115), (14.691967, 2.0616171, 12.477038)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            token interpolateBoundary = "edgeAndCorner"
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.117401, 0.15292464, 0.167)]
+            int[] primvars:displayColor:indices = [0]
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                customData = {
+                    dictionary Maya = {
+                        token name = "map1"
+                    }
+                }
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+        }
+
+        def Mesh "handleGrip_M_geo"
+        {
+            custom string alusd_originalName = "electronics_oscilloscope01_base_NS:handle_grip_geo"
+            uniform bool doubleSided = 1
+            float3[] extent = [(-10.166694, -15.004311, 10.2188015), (10.166694, -13.473171, 11.959735)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            token interpolateBoundary = "edgeAndCorner"
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.20392157, 0.20392157, 0.20392157)]
+            int[] primvars:displayColor:indices = [0]
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                customData = {
+                    dictionary Maya = {
+                        token name = "map1"
+                    }
+                }
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+        }
+
+        def Mesh "handleSlider_M_geo"
+        {
+            custom string alusd_originalName = "electronics_oscilloscope01_base_NS:handle_slider_geo"
+            uniform bool doubleSided = 1
+            float3[] extent = [(-13.4438505, -1.1296172, 8.290784), (13.4438505, 1.4993913, 12.474979)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            token interpolateBoundary = "edgeAndCorner"
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.117401, 0.15292464, 0.167)]
+            int[] primvars:displayColor:indices = [0]
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                customData = {
+                    dictionary Maya = {
+                        token name = "map1"
+                    }
+                }
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+        }
+    }
+
+    def Mesh "knobs_M_geo"
+    {
+        custom string alusd_originalName = "electronics_oscilloscope01_base_NS:knobs_geo"
+        uniform bool doubleSided = 1
+        float3[] extent = [(0.4999833, -5.4599967, 18.103855), (11.099371, 5.7105627, 20.209225)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.6862745, 0.21176471, 0.23529412), (0.20392157, 0.20392157, 0.20392157)] (
+            interpolation = "uniform"
+        )
+        int[] primvars:displayColor:indices = []
+        float[] primvars:displayOpacity = [1, 1] (
+            interpolation = "uniform"
+        )
+        int[] primvars:displayOpacity:indices = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Mesh "screenGlass_M_geo"
+    {
+        custom string alusd_originalName = "electronics_oscilloscope01_base_NS:screen_glass_geo"
+        uniform bool doubleSided = 1
+        float3[] extent = [(-11.412814, -3.0474381, 18.407751), (-2.452717, 5.912659, 18.407753)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(1, 1, 1)]
+        int[] primvars:displayColor:indices = [0]
+        float[] primvars:displayOpacity = [0.1]
+        int[] primvars:displayOpacity:indices = [0]
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Mesh "screenSetScrews_M_geo"
+    {
+        custom string alusd_originalName = "electronics_oscilloscope01_base_NS:screenSetScrews_geo"
+        uniform bool doubleSided = 1
+        float3[] extent = [(-12.095945, -3.0240452, 18.682426), (-1.7553494, 5.790515, 18.987736)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.4, 0.4, 0.4)] (
+            customData = {
+                dictionary Maya = {
+                    bool generated = 1
+                }
+            }
+        )
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Mesh "screenSeating_M_geo"
+    {
+        custom string alusd_originalName = "electronics_oscilloscope01_base_NS:screenSeating_geo"
+        uniform bool doubleSided = 1
+        float3[] extent = [(-12.8463955, -4.2748823, 18.0244), (-0.9689027, 6.321066, 18.802835)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.20392157, 0.20392157, 0.20392157)]
+        int[] primvars:displayColor:indices = [0]
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+}
+

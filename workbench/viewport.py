@@ -1,0 +1,816 @@
+"""The 3D viewport of the Scene view: usdview's own StageView, rendered with Storm.
+
+It's for looking: dragging moves the camera, with no modifier key (left orbits, middle pans, right or the
+wheel zooms; Alt combinations still work as in usdview). Ctrl+click picks a prim. One purpose is shown
+at a time: proxy, render or guide.
+
+The layout follows Blender's 3D viewport: a header with menus on the left (View, the camera, the purpose)
+and icon groups on the right (Overlays, and Shading: wireframe, solid, material, each with a dropdown),
+and round navigation buttons over the view's top right corner (drag to zoom, drag to pan, perspective or
+orthographic, frame all).
+
+Navigation works like Blender's Auto Depth and Zoom to Mouse Position: orbiting turns around the surface
+under the pointer, zooming moves towards it, and panning keeps it under the pointer. Over empty space
+it falls back to the camera's own centre. The clipping planes follow the scene's size, so a 2 cm object
+can be looked at as closely as a set.
+
+It needs OpenUSD with imaging and usdview (setup_viewport.bat installs it from conda-forge). With
+usd-core from pip there is no imaging; available() says so and the Scene view shows that instead.
+"""
+import math
+
+from PySide6.QtCore import QEvent, QPoint, Qt, QTimer, Signal
+from PySide6.QtGui import QAction, QActionGroup, QKeySequence, QShortcut
+from PySide6.QtWidgets import (QButtonGroup, QFrame, QHBoxLayout, QLabel, QMenu, QSpinBox, QToolButton,
+                               QVBoxLayout, QWidget)
+
+import theme
+
+PURPOSES = ("proxy", "render", "guide")
+_nav_class = None
+
+
+def _rotation(m):
+    from pxr import Gf
+    r = Gf.Matrix4d(m)
+    r.SetTranslateOnly(Gf.Vec3d(0))
+    return r
+
+
+def nav_stage_view():
+    """usdview's StageView, with the camera on plain drags, picking on Ctrl+click, and navigation about
+    the point under the pointer (see the module's docstring)."""
+    global _nav_class
+    if _nav_class is None:
+        from pxr import Gf
+        from pxr.Usdviewq.stageView import StageView
+
+        class NavStageView(StageView):
+            around_pointer = True         # Auto Depth and Zoom to Mouse Position; off: usdview's own
+
+            # ---------------------------------------------------------- points under the pointer
+            def hit_at(self, x, y):
+                """The world point drawn at window pixel (x, y), or None over empty space."""
+                try:
+                    inside, frustum = self.computePickFrustum(x, y)
+                    hits = self.pick(frustum) if inside else []
+                except Exception:
+                    return None
+                return Gf.Vec3d(hits[0].hitPoint) if hits else None
+
+            def ray_point(self, x, y, depth):
+                """The point on the ray through pixel (x, y), depth along the view direction."""
+                cam = self._dataModel.viewSettings.freeCamera
+                cam._pushToCameraTransform()
+                frustum = cam._camera.frustum
+                vx, vy, vw, vh = self.computeWindowViewport()
+                ndc = Gf.Vec2d((x - vx) / vw * 2 - 1, 1 - (y - vy) / vh * 2)
+                d = frustum.ComputePickRay(ndc).direction.GetNormalized()
+                along = Gf.Dot(d, frustum.ComputeViewDirection()) or 1.0
+                return frustum.position + d * (depth / along)
+
+            def target_at(self, x, y):
+                """What to navigate about: the surface under the pointer, else the camera's centre (for
+                zoom: the point under the pointer at the centre's depth)."""
+                cam = self._dataModel.viewSettings.freeCamera
+                if not self.around_pointer or cam is None or cam.orthographic:
+                    return None
+                return self.hit_at(x, y)
+
+            def _depth(self, point):
+                cam = self._dataModel.viewSettings.freeCamera
+                cam._pushToCameraTransform()
+                f = cam._camera.frustum
+                return Gf.Dot(point - f.position, f.ComputeViewDirection())
+
+            # ---------------------------------------------------------- moves
+            def orbit_about(self, pivot, d_theta, d_phi):
+                """Tumble, turning about pivot instead of the camera's centre: the pivot stays put on screen."""
+                cam = self._dataModel.viewSettings.freeCamera
+                cam._pushToCameraTransform()
+                r0 = _rotation(cam._camera.transform)
+                cam.Tumble(d_theta, d_phi)
+                if pivot is None:
+                    return
+                cam._pushToCameraTransform()
+                w = r0.GetInverse() * _rotation(cam._camera.transform)     # the turn, in world space
+                d = pivot - cam.center
+                cam.center = cam.center + d - w.TransformDir(d)
+
+            def zoom_about(self, target, scale):
+                """Dolly by scale (below 1: closer), towards target if there is one."""
+                cam = self._dataModel.viewSettings.freeCamera
+                if target is None or cam.orthographic:
+                    if cam.orthographic:
+                        cam.fov *= scale
+                    else:
+                        cam.AdjustDistance(scale)
+                    return
+                cam.center = target + (cam.center - target) * scale
+                cam.dist = cam.dist * scale
+
+            def _settle_clipping(self, point=None):
+                """Tell the camera how close the nearest thing is, so the near plane is as far out as it
+                can be without clipping it."""
+                cam = self._dataModel.viewSettings.freeCamera
+                if cam is None or not self._dataModel.viewSettings.autoComputeClippingPlanes:
+                    return
+                try:
+                    self.computeAndSetClosestDistance()
+                except Exception:
+                    pass
+
+            # ---------------------------------------------------------- events
+            def mousePressEvent(self, event):
+                mods = event.modifiers()
+                if mods & (Qt.AltModifier | Qt.MetaModifier) or \
+                        (mods & Qt.ControlModifier and event.button() == Qt.LeftButton):
+                    return super().mousePressEvent(event)      # usdview's own: Alt to navigate, else pick
+                self._dragActive = True
+                r = self.devicePixelRatioF()
+                x, y = event.position().x() * r, event.position().y() * r
+                b = event.button()
+                if b == Qt.LeftButton:
+                    mode = "truck" if mods & Qt.ShiftModifier else "tumble"
+                elif b == Qt.MiddleButton:
+                    mode = "truck"
+                elif b == Qt.RightButton:
+                    mode = "zoom"
+                else:
+                    mode = "none"
+                if mode != "none":
+                    self.switchToFreeCamera()
+                self._cameraMode = mode
+                self._lastX, self._lastY = x, y
+                self._pivot = self.target_at(x, y) if mode != "none" else None
+                if mode == "zoom" and self._pivot is None and self.around_pointer:
+                    cam = self._dataModel.viewSettings.freeCamera
+                    self._pivot = None if cam.orthographic else self.ray_point(x, y, cam.dist)
+
+            def mouseMoveEvent(self, event):
+                if not (self._dragActive and self._cameraMode in ("tumble", "zoom", "truck")):
+                    return super().mouseMoveEvent(event)
+                r = self.devicePixelRatioF()
+                x, y = event.position().x() * r, event.position().y() * r
+                dx, dy = x - self._lastX, y - self._lastY
+                if dx == 0 and dy == 0:
+                    return
+                cam = self._dataModel.viewSettings.freeCamera
+                pivot = getattr(self, "_pivot", None)
+                if self._cameraMode == "tumble":
+                    self.orbit_about(pivot, 0.25 * dx, 0.25 * dy)
+                elif self._cameraMode == "zoom":
+                    self.zoom_about(pivot, 1 + -.002 * (dx + dy))
+                else:
+                    per_pixel = cam.ComputePixelsToWorldFactor(float(self.GetPhysicalWindowSize()[1]))
+                    if pivot is not None and cam.dist > 0:
+                        per_pixel *= max(self._depth(pivot), 1e-9) / cam.dist   # the grabbed point follows
+                    cam.Truck(-dx * per_pixel, dy * per_pixel)
+                self._lastX, self._lastY = x, y
+                self.updateGL()
+                self.signalMouseDrag.emit()
+
+            def mouseReleaseEvent(self, event):
+                was = self._cameraMode
+                super().mouseReleaseEvent(event)
+                if was in ("tumble", "zoom", "truck"):
+                    self._settle_clipping()
+
+            def wheelEvent(self, event):
+                self.switchToFreeCamera()
+                r = self.devicePixelRatioF()
+                x, y = event.position().x() * r, event.position().y() * r
+                cam = self._dataModel.viewSettings.freeCamera
+                target = self.target_at(x, y)
+                if target is None and self.around_pointer and not cam.orthographic:
+                    target = self.ray_point(x, y, cam.dist)
+                self.zoom_about(target, 1 - max(-0.5, min(0.5, event.angleDelta().y() / 1000.)))
+                self.updateGL()
+                self._settle_clipping()
+
+            def computeAndSetClosestDistance(self):
+                """usdview's, once there is an OpenGL context to pick with; before the first paint it waits."""
+                ctx = self.context()
+                if ctx is None or not ctx.isValid():
+                    self._closest_pending = True
+                    return
+                self._closest_pending = False
+                super().computeAndSetClosestDistance()
+
+            def initializeGL(self):
+                super().initializeGL()
+                if getattr(self, "_closest_pending", False):
+                    QTimer.singleShot(0, self.computeAndSetClosestDistance)
+
+            show_axes = True
+
+            def DrawAxis(self, viewProjectionMatrix):
+                if self.show_axes:
+                    super().DrawAxis(viewProjectionMatrix)
+
+            def fit_clipping_to(self, size):
+                """Scale the free camera's fallback near plane to the scene, so framing a small object
+                puts the camera close to it. usdview's default is 1 unit (here, a metre)."""
+                from pxr.Usdviewq.freeCamera import FreeCamera
+                FreeCamera.defaultNear = max(1e-5, min(1.0, size / 100.0)) if size > 0 else 1.0
+        _nav_class = NavStageView
+    return _nav_class
+
+NO_IMAGING = ("This copy of OpenUSD has no imaging (it's usd-core from pip), so there is no viewport. "
+              "Run setup_viewport.bat in the entity-composer folder to switch the tools to OpenUSD with usdview.")
+
+
+def available():
+    """(True, "") if the viewport can be made, else (False, reason)."""
+    try:
+        import pxr.Usdviewq  # noqa: F401
+    except ImportError:
+        return False, NO_IMAGING
+    try:
+        import OpenGL  # noqa: F401
+        from pxr.Usdviewq.stageView import StageView  # noqa: F401
+    except Exception as ex:
+        return False, f"usdview's viewport could not be loaded: {ex}"
+    return True, ""
+
+
+
+# ---------------------------------------------------------------------------------------- materials
+# Storm, the viewport's renderer, reads a material's universal output (UsdPreviewSurface) and its MaterialX
+# and glslfx ones, never Karma's (kma:). A material made only for Karma would draw as the grey fallback,
+# though its network is usually MaterialX that Storm can draw. So, in Material shading, the viewport points
+# a Storm output at the MaterialX surface shader Karma's output leads to, skipping what sits inside node
+# graphs (Karma-only layers such as flakes). It does that in the material's own layer, in memory only,
+# because materials inside instances can't be edited from the stage, and takes it out again when the
+# shading changes or another file is shown. Nothing is ever saved.
+STORM_SURFACES = ("outputs:surface", "outputs:mtlx:surface", "outputs:glslfx:surface")
+
+
+def _storm_can_draw(material):
+    return any(material.GetAttribute(n) and material.GetAttribute(n).HasAuthoredConnections()
+               for n in STORM_SURFACES)
+
+
+def _surface_for_storm(stage, material):
+    """(shader prim, its output's name, the Storm output to connect) that Karma's surface leads to, or None."""
+    a = material.GetAttribute("outputs:kma:surface")
+    if not a or not a.HasAuthoredConnections():
+        return None
+    queue, seen = list(a.GetConnections()), set()
+    while queue and len(seen) < 200:
+        target = queue.pop(0)
+        if target in seen:
+            continue
+        seen.add(target)
+        p = stage.GetPrimAtPath(target.GetPrimPath())
+        if not p:
+            continue
+        if p.GetTypeName() == "Shader":
+            ida = p.GetAttribute("info:id")
+            sid = (ida.Get() if ida else "") or ""
+            if (sid.endswith("_surfaceshader") or sid == "UsdPreviewSurface") and \
+                    p.GetParent().GetTypeName() != "NodeGraph":
+                outs = [x.GetName() for x in p.GetAttributes() if x.GetName().startswith("outputs:")]
+                if outs:
+                    return p, outs[0], ("outputs:surface" if sid == "UsdPreviewSurface" else "outputs:mtlx:surface")
+            for x in p.GetAttributes():
+                if x.GetName().startswith("inputs:") and x.HasAuthoredConnections():
+                    queue += x.GetConnections()
+        elif target.IsPropertyPath():
+            x = p.GetAttribute(target.name)
+            if x and x.HasAuthoredConnections():
+                queue += x.GetConnections()
+    return None
+
+
+def _spec(prim, layer=None, type_name=None):
+    for s in prim.GetPrimStack():
+        if (layer is None or s.layer == layer) and (type_name is None or s.typeName == type_name):
+            return s
+    return None
+
+
+def show_karma_materials(stage):
+    """Point Storm at the MaterialX surface of every material made only for Karma. Returns what to undo:
+    [(layer, attribute path)]."""
+    from pxr import Sdf, Usd, UsdShade
+    done, seen = [], set()
+    for m in stage.Traverse(Usd.TraverseInstanceProxies()):
+        if not m.IsA(UsdShade.Material) or _storm_can_draw(m):
+            continue
+        found = _surface_for_storm(stage, m)
+        ms = _spec(m, type_name="Material")
+        if not found or ms is None:
+            continue
+        shader, out, storm_out = found
+        ss = _spec(shader, layer=ms.layer)
+        key = (ms.layer.identifier, str(ms.path))
+        if ss is None or key in seen or storm_out in ms.attributes:
+            continue
+        seen.add(key)
+        spec = Sdf.AttributeSpec(ms, storm_out, Sdf.ValueTypeNames.Token)
+        spec.connectionPathList.explicitItems = [ss.path.AppendProperty(out)]
+        done.append((ms.layer, spec.path))
+    return done
+
+
+def undo_karma_materials(done):
+    for layer, path in done:
+        owner = layer.GetPrimAtPath(path.GetPrimPath())
+        spec = layer.GetPropertyAtPath(path)
+        if owner and spec:
+            owner.RemoveProperty(spec)
+
+
+# name: (rotTheta, rotPhi) of usdview's free camera, the up axis being up
+VIEW_ANGLES = {"Front": (0, 0), "Back": (180, 0), "Right": (-90, 0), "Left": (90, 0), "Top": (0, 90),
+               "Bottom": (0, -90)}
+VIEW_KEYS = {"Front": "1", "Right": "3", "Top": "7"}         # Blender's numpad keys
+
+
+class DragButton(QToolButton):
+    """A round navigation button that moves the camera while it's dragged, like Blender's."""
+    dragged = Signal(float, float)
+
+    def __init__(self, icon, tip, parent=None):
+        super().__init__(parent, objectName="gizmo")
+        self.setIcon(theme.ui_icon(icon))
+        self.setToolTip(tip)
+        self.setFixedSize(30, 30)
+        self.setCursor(Qt.SizeAllCursor)
+        self._last = None
+
+    def mousePressEvent(self, e):
+        self._last = e.globalPosition()
+        self.setDown(True)
+
+    def mouseMoveEvent(self, e):
+        if self._last is not None:
+            p = e.globalPosition()
+            self.dragged.emit(p.x() - self._last.x(), p.y() - self._last.y())
+            self._last = p
+
+    def mouseReleaseEvent(self, e):
+        self._last = None
+        self.setDown(False)
+
+
+def _tool(icon=None, text="", tip="", checkable=False, menu=None, parent=None):
+    b = QToolButton(parent, objectName="vp")
+    if icon:
+        b.setIcon(theme.ui_icon(icon))
+    if text:
+        b.setText(text)
+        b.setToolButtonStyle(Qt.ToolButtonTextBesideIcon if icon else Qt.ToolButtonTextOnly)
+    b.setToolTip(tip)
+    b.setCheckable(checkable)
+    if menu is not None:
+        b.setMenu(menu)
+        b.setPopupMode(QToolButton.InstantPopup)
+        b.setProperty("popup", True)
+    b.setFocusPolicy(Qt.NoFocus)
+    return b
+
+
+def _arrow(menu, tip):
+    b = QToolButton(objectName="vpArrow")
+    b.setMenu(menu)
+    b.setPopupMode(QToolButton.InstantPopup)
+    b.setToolTip(tip)
+    b.setFixedWidth(16)
+    b.setFocusPolicy(Qt.NoFocus)
+    return b
+
+
+def _group(*widgets):
+    f = QFrame(objectName="vpGroup")
+    h = QHBoxLayout(f)
+    h.setContentsMargins(2, 1, 2, 1)
+    h.setSpacing(1)
+    for w in widgets:
+        h.addWidget(w)
+    return f
+
+
+class Viewport(QWidget):
+    """A StageView under a Blender-like header. primPicked(path) is emitted when a prim is Ctrl+clicked
+    in the view."""
+
+    primPicked = Signal(str)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.model = self.view = None
+        self.purpose = "proxy"
+        self.shading = "solid"
+        self.persp_fov = None
+        self.material_edits = []
+
+        head = QFrame(objectName="vpHeader")
+        bar = QHBoxLayout(head)
+        bar.setContentsMargins(6, 3, 6, 3)
+        bar.setSpacing(2)
+
+        # left: menus
+        view_menu = QMenu(self)
+        self.a_frame = view_menu.addAction("Frame All", self.frame_all)
+        self.a_frame.setShortcut("F")
+        self.a_frame_sel = view_menu.addAction("Frame Selected", self.frame_selected)
+        self.a_frame_sel.setShortcut(".")
+        view_menu.addSeparator()
+        self.a_ortho = view_menu.addAction("Orthographic", self.toggle_ortho)
+        self.a_ortho.setCheckable(True)
+        self.a_ortho.setShortcut("5")
+        axes = view_menu.addMenu("Viewpoint")
+        for name in VIEW_ANGLES:
+            a = axes.addAction(name, lambda n=name: self.look_from(n))
+            if name in VIEW_KEYS:
+                a.setShortcut(VIEW_KEYS[name])
+        view_menu.addSeparator()
+        self.a_pointer = view_menu.addAction("Orbit at Pointer")
+        self.a_pointer.setCheckable(True)
+        self.a_pointer.setChecked(True)
+        self.a_pointer.setToolTip("Orbit and zoom about the surface under the pointer, like Blender's Auto Depth "
+                                  "and Zoom to Mouse Position. Off: about the camera's centre, as in usdview")
+        self.a_pointer.toggled.connect(lambda on: setattr(self.view, "around_pointer", on))
+        view_menu.setToolTipsVisible(True)
+        bar.addWidget(_tool(text="View", menu=view_menu, tip="Framing, viewpoints and navigation"))
+
+        self.camera_menu = QMenu(self)
+        self.camera_group = QActionGroup(self)
+        self.camera_btn = _tool("camera", "Free camera", "Look through the free camera or a camera in the stage",
+                                menu=self.camera_menu)
+        self.camera_btn.setMaximumWidth(240)
+        bar.addWidget(self.camera_btn)
+
+        purpose_menu = QMenu(self)
+        group = QActionGroup(self)
+        self.purpose_actions = {}
+        for name in PURPOSES:
+            a = purpose_menu.addAction(name.capitalize(), lambda n=name: self.set_purpose(n))
+            a.setCheckable(True)
+            a.setChecked(name == self.purpose)
+            group.addAction(a)
+            self.purpose_actions[name] = a
+        self.purpose_btn = _tool("purpose", "Proxy", "Which purpose to show (geometry with no purpose always "
+                                 "shows)", menu=purpose_menu)
+        bar.addWidget(self.purpose_btn)
+
+        self.frame_label = QLabel("Frame", objectName="hint")
+        bar.addSpacing(6)
+        bar.addWidget(self.frame_label)
+        self.frame = QSpinBox(minimum=-100000, maximum=100000, objectName="vpFrame")
+        self.frame.valueChanged.connect(self._frame_changed)
+        bar.addWidget(self.frame)
+        bar.addStretch()
+
+        # right: overlays, then shading
+        ov = QMenu(self)
+        self.a_wire = ov.addAction("Wireframe", self._apply)
+        self.a_wire.setShortcut("W")
+        self.a_bbox = ov.addAction("Bounding Box", self._apply)
+        self.a_axes = ov.addAction("Axes", self._apply)
+        for a, on in ((self.a_wire, False), (self.a_bbox, True), (self.a_axes, True)):
+            a.setCheckable(True)
+            a.setChecked(on)
+        self.overlays = _tool("overlays", tip="Overlays: wireframe, bounding box and axes. Off hides them all",
+                              checkable=True)
+        self.overlays.setChecked(True)
+        self.overlays.toggled.connect(self._apply)
+        bar.addWidget(_group(self.overlays, _arrow(ov, "Overlays")))
+        bar.addSpacing(6)
+
+        self.shade_btns = {}
+        sg = QButtonGroup(self)
+        sg.setExclusive(True)
+        for name, tip in (("wire", "Wireframe"), ("solid", "Solid: the default grey material"),
+                          ("material", "Material preview, as Storm draws it: a material's preview "
+                                       "(UsdPreviewSurface) or MaterialX network. For a material made only for "
+                                       "Karma, its MaterialX surface, without Karma-only nodes such as flakes")):
+            b = _tool(f"shade_{name}", tip=tip, checkable=True)
+            b.setChecked(name == self.shading)
+            b.clicked.connect(lambda _=False, n=name: self.set_shading(n))
+            sg.addButton(b)
+            self.shade_btns[name] = b
+        sh = QMenu(self)
+        self.a_lights = sh.addAction("Scene Lights", self._apply)
+        self.a_lights.setCheckable(True)
+        self.a_lights.setToolTip("Light with the stage's own lights instead of a headlight. Lights set up for "
+                                 "Karma can look very dark or black in Storm")
+        self.a_cull = sh.addAction("Backface Culling", self._apply)
+        self.a_cull.setCheckable(True)
+        sh.setToolTipsVisible(True)
+        bar.addWidget(_group(*self.shade_btns.values(), _arrow(sh, "Shading")))
+
+        self.lay = QVBoxLayout(self)
+        self.lay.setContentsMargins(0, 0, 0, 0)
+        self.lay.setSpacing(0)
+        self.lay.addWidget(head)
+        self.setToolTip("")
+        for a in (self.a_frame, self.a_frame_sel, self.a_ortho, self.a_wire, *axes.actions()):
+            if not a.shortcut().isEmpty():
+                QShortcut(a.shortcut(), self, activated=a.trigger, context=Qt.WidgetWithChildrenShortcut)
+        self.new_view()
+
+    def new_view(self):
+        """A fresh StageView, with the header's settings. Used for every new document: Storm loses its
+        lights when a scene camera is picked after the stage of another document was shown."""
+        from pxr.Usdviewq.stageView import StageView
+        NavStageView = nav_stage_view()
+        if self.view is not None:
+            self.close_renderer()
+            self.lay.removeWidget(self.view)
+            self.view.deleteLater()
+        self.model = StageView.DefaultDataModel()
+        vs = self.model.viewSettings
+        vs.showHUD = False
+        vs.autoComputeClippingPlanes = True            # near and far from what's in view, not 1 to 2,000,000
+        self.view = NavStageView(dataModel=self.model)
+        self.view.around_pointer = self.a_pointer.isChecked()
+        self.view.signalSwitchedToFreeCam.connect(self._to_free_camera)
+        self.view.signalPrimSelected.connect(self._picked)
+        self.view.setToolTip("A Storm preview (OpenGL), not a Karma render. Drag: orbit · Shift or middle-drag: "
+                             "pan · right-drag or wheel: zoom · Ctrl+click: pick")
+        self.view.installEventFilter(self)
+        self._make_gizmo()
+        self.set_purpose(self.purpose)
+        self._apply()
+        self.lay.addWidget(self.view, 1)
+        self.shown = False
+
+    # ------------------------------------------------------------------ navigation buttons
+    def _make_gizmo(self):
+        g = QWidget(self.view)
+        g.setAttribute(Qt.WA_TranslucentBackground)
+        v = QVBoxLayout(g)
+        v.setContentsMargins(0, 0, 0, 0)
+        v.setSpacing(6)
+        zoom = DragButton("zoom", "Drag to zoom")
+        zoom.dragged.connect(lambda dx, dy: self._nav("zoom", dx, dy))
+        pan = DragButton("pan", "Drag to pan")
+        pan.dragged.connect(lambda dx, dy: self._nav("pan", dx, dy))
+        self.ortho_btn = QToolButton(objectName="gizmo")
+        self.ortho_btn.setCheckable(True)
+        self.ortho_btn.setFixedSize(30, 30)
+        self.ortho_btn.setIcon(theme.ui_icon("persp"))
+        self.ortho_btn.setToolTip("Perspective / orthographic (5)")
+        self.ortho_btn.clicked.connect(self.toggle_ortho)
+        fit = QToolButton(objectName="gizmo")
+        fit.setFixedSize(30, 30)
+        fit.setIcon(theme.ui_icon("frame"))
+        fit.setToolTip("Frame all (F)")
+        fit.clicked.connect(self.frame_all)
+        for b in (zoom, pan, self.ortho_btn, fit):
+            b.setFocusPolicy(Qt.NoFocus)
+            v.addWidget(b)
+        g.adjustSize()
+        self.gizmo = g
+        self._place_gizmo()
+
+    def _place_gizmo(self):
+        if self.view is not None and getattr(self, "gizmo", None) is not None:
+            self.gizmo.move(self.view.width() - self.gizmo.width() - 10, 10)
+            self.gizmo.raise_()
+
+    def eventFilter(self, obj, event):
+        if obj is self.view and event.type() == QEvent.Resize:
+            self._place_gizmo()
+        return super().eventFilter(obj, event)
+
+    def _nav(self, how, dx, dy):
+        v = self.view
+        if self.model.stage is None:
+            return
+        v.switchToFreeCamera()
+        cam = self.model.viewSettings.freeCamera
+        if how == "zoom":
+            v.zoom_about(None, 1 + 0.005 * dy)
+        else:
+            per_pixel = cam.ComputePixelsToWorldFactor(float(v.GetPhysicalWindowSize()[1])) * v.devicePixelRatioF()
+            cam.Truck(-dx * per_pixel, dy * per_pixel)
+        v.updateGL()
+
+    def toggle_ortho(self):
+        v = self.view
+        if self.model.stage is None:
+            return
+        v.switchToFreeCamera()
+        cam = self.model.viewSettings.freeCamera
+        if cam.orthographic:
+            cam.orthographic = False
+            cam.fov = self.persp_fov or 60.0
+        else:
+            self.persp_fov = cam.fov
+            height = 2 * cam.dist * math.tan(math.radians(cam.fov / 2))
+            cam.orthographic = True
+            cam.fov = height
+        self._sync_ortho()
+        v.updateGL()
+
+    def _sync_ortho(self):
+        cam = self.model.viewSettings.freeCamera if self.model else None
+        on = bool(cam and cam.orthographic)
+        self.ortho_btn.setChecked(on)
+        self.ortho_btn.setIcon(theme.ui_icon("ortho" if on else "persp"))
+        self.a_ortho.setChecked(on)
+
+    def look_from(self, name):
+        """Blender's numpad views: Front, Right, Top and their opposites, about the camera's centre."""
+        if self.model.stage is None:
+            return
+        self.view.switchToFreeCamera()
+        cam = self.model.viewSettings.freeCamera
+        cam.rotTheta, cam.rotPhi = VIEW_ANGLES[name]
+        cam._rotPsi = 0.0
+        self.view.updateGL()
+        self.view._settle_clipping()
+
+    # ------------------------------------------------------------------ stage
+    def set_stage(self, stage, frame=True):
+        """Show stage. With frame=False (the same document, recomposed after an edit) the camera, the
+        chosen scene camera and the frame stay where they were."""
+        from pxr import Usd, UsdGeom
+        if frame and self.shown:                    # another document: start from a fresh view
+            self.new_view()
+        self.shown = stage is not None
+        vs = self.model.viewSettings
+        keep_cam = vs.freeCamera.clone() if (not frame and vs.freeCamera is not None) else None
+        keep_path = self.camera_path() if not frame else ""
+        keep_frame = self.frame.value()
+        vs.cameraPrim = None                        # replacing the stage under a scene camera breaks Storm's lights
+        if stage is not self.model.stage:
+            # Storm's engine fills itself from the first stage it draws and never looks at another.
+            # A recomposed stage (Payloads toggled, an edit) needs a new engine, or the view keeps
+            # drawing the old one: geometry that should be gone, variants that never change.
+            self.close_renderer()
+        self.model.stage = stage
+        self._materials()
+        if stage is None:
+            return
+        if stage.HasAuthoredTimeCodeRange():
+            start, end = int(stage.GetStartTimeCode()), int(stage.GetEndTimeCode())
+        else:
+            start = end = 0
+        self.frame.blockSignals(True)
+        self.frame.setRange(start, max(start, end))
+        self.frame.setValue(keep_frame if (not frame and start <= keep_frame <= end) else start)
+        self.frame.blockSignals(False)
+        for w in (self.frame, self.frame_label):
+            w.setVisible(end > start)
+        self.model.currentFrame = Usd.TimeCode(self.frame.value()) if stage.HasAuthoredTimeCodeRange() \
+            else Usd.TimeCode.EarliestTime()
+        cameras = [str(p.GetPath()) for p in stage.Traverse() if p.IsA(UsdGeom.Camera)]
+        self._fill_cameras(cameras, keep_path if keep_path in cameras else "")
+        if keep_cam is not None:
+            vs.freeCamera = keep_cam
+        self._fit(reset=frame)
+        self._sync_ortho()
+        if keep_path and keep_path in cameras:      # back to the scene camera once the new stage has drawn
+            QTimer.singleShot(0, lambda: self.use_camera(keep_path))
+
+    def _fill_cameras(self, cameras, current):
+        self.camera_menu.clear()
+        for a in self.camera_group.actions():
+            self.camera_group.removeAction(a)
+        for path in [""] + cameras:
+            a = self.camera_menu.addAction(path or "Free camera", lambda p=path: self.use_camera(p))
+            a.setCheckable(True)
+            a.setData(path)
+            a.setChecked(path == current)
+            self.camera_group.addAction(a)
+            if not path and cameras:
+                self.camera_menu.addSeparator()
+        self._camera_label(current)
+
+    def _camera_label(self, path):
+        self.camera_btn.setText(path.rsplit("/", 1)[-1] if path else "Free camera")
+        self.camera_btn.setToolTip(path or "The free camera. Pick a camera in the stage here")
+
+    def camera_path(self):
+        a = self.camera_group.checkedAction()
+        return a.data() if a else ""
+
+    def use_camera(self, path):
+        stage = self.model.stage
+        for a in self.camera_group.actions():
+            a.setChecked(a.data() == path)
+        self._camera_label(path)
+        self.model.viewSettings.cameraPrim = stage.GetPrimAtPath(path) if (stage and path) else None
+        self.view.updateView()
+
+    def frame_all(self):
+        self.model.selection.clearPrims()
+        self.use_camera("")
+        self._fit(reset=True)
+
+    def frame_selected(self):
+        """Frame what's picked in the tree or the view; with nothing picked, everything."""
+        if self.model.stage is None:
+            return
+        if not self.model.selection.getPrimPaths():
+            return self.frame_all()
+        self.use_camera("")
+        self._fit(reset=True)
+
+    def refresh(self):
+        """Redraw after the stage changed in place (a variant shown): new bounds, the camera kept."""
+        self._materials()
+        self._fit(reset=False)
+
+    def _materials(self):
+        """In Material shading, let Storm draw materials made only for Karma (see show_karma_materials).
+        Undone first, so it follows the stage, and undone for good in any other shading."""
+        undo_karma_materials(self.material_edits)
+        self.material_edits = []
+        stage = self.model.stage if self.model else None
+        if stage is not None and self.shading == "material":
+            try:
+                self.material_edits = show_karma_materials(stage)
+            except Exception:
+                self.material_edits = []
+
+    def _fit(self, reset):
+        """Recompute the bounds, scale the camera's near plane to them, then draw (and frame, with reset)."""
+        v = self.view
+        try:
+            # usdview caches bounds and only clears them when the stage is replaced, not when it changes
+            # (a variant switch, an edit): without this the box shows the first variant looked at.
+            self.model._clearCaches()
+            v.recomputeBBox()
+            r = v._bbox.ComputeAlignedRange()
+            v.fit_clipping_to(0.0 if r.IsEmpty() else max(r.GetSize()))
+        except Exception:
+            pass
+        v.updateView(resetCam=reset)
+
+    def select(self, path):
+        """Highlight the prim at path (a string), or clear the highlight for ""."""
+        from pxr import Sdf
+        try:
+            if path:
+                self.model.selection.setPrimPath(Sdf.Path(path))
+            else:
+                self.model.selection.clearPrims()
+        except Exception:
+            pass                                  # a prim the view doesn't draw: nothing to highlight
+
+    def close_renderer(self):
+        undo_karma_materials(self.material_edits)
+        self.material_edits = []
+        try:
+            self.view.closeRenderer()
+        except Exception:
+            pass
+
+    # ------------------------------------------------------------------ settings
+    def set_purpose(self, name):
+        self.purpose = name
+        for n, a in self.purpose_actions.items():
+            a.setChecked(n == name)
+        self.purpose_btn.setText(name.capitalize())
+        vs = self.model.viewSettings
+        vs.displayProxy, vs.displayRender, vs.displayGuide = (name == "proxy", name == "render", name == "guide")
+        self.view.update()
+
+    def set_shading(self, name):
+        self.shading = name
+        for n, b in self.shade_btns.items():
+            b.setChecked(n == name)
+        self._materials()
+        self._apply()
+
+    def _apply(self, *_):
+        """The header's shading and overlay choices, onto the view."""
+        from pxr.Usdviewq.common import RenderModes
+        vs = self.model.viewSettings
+        ov = self.overlays.isChecked()
+        for a in (self.a_wire, self.a_bbox, self.a_axes):
+            a.setEnabled(ov)
+        if self.shading == "wire":
+            vs.renderMode = RenderModes.WIREFRAME
+        elif ov and self.a_wire.isChecked():
+            vs.renderMode = RenderModes.WIREFRAME_ON_SURFACE
+        else:
+            vs.renderMode = RenderModes.SMOOTH_SHADED
+        vs.enableSceneMaterials = self.shading == "material"
+        vs.showBBoxes = ov and self.a_bbox.isChecked()
+        vs.enableSceneLights = self.a_lights.isChecked()  # off by default: Karma-scaled lights often render black in Storm
+        vs.cullBackfaces = self.a_cull.isChecked()
+        self.view.show_axes = ov and self.a_axes.isChecked()
+        self.view.update()
+
+    # ------------------------------------------------------------------ slots
+    def _picked(self, path, *_):
+        if path and not path.isEmpty:
+            self.primPicked.emit(str(path))
+
+    def _to_free_camera(self):
+        """A drag through a scene camera leaves it for a free camera at the same view."""
+        for a in self.camera_group.actions():
+            a.setChecked(not a.data())
+        self._camera_label("")
+
+    def _frame_changed(self, value):
+        from pxr import Usd
+        self.model.currentFrame = Usd.TimeCode(value)
+        self.view.updateView()

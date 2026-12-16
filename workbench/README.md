@@ -1,0 +1,182 @@
+# Workbench
+
+One window for composing entities, assembling fragment front doors and looking at any USD file. It writes composition only, and nothing else. This is a prototype, for getting a feel for the workflow.
+
+It reads left to right, in the order you work:
+
+1. **Project** (left): pick a file. Assets, sets, shots and fragments, as they are on disk. **Go to file** (Ctrl+P) finds any file by a few letters of its name or folder (`column geo`).
+2. **Stage** (middle): the open file, seen one way at a time. The header names the file, its status and kind, goes **‹ back** and **› forward** through the files you've opened (Alt+← and Alt+→), and holds **Save** and **Revert**.
+3. **Details** (right, hidden until you want it: `N`, the panel button at the header's right, or a click on the checks): whatever you picked on the stage, explained.
+
+The stage's views (Ctrl+1 to Ctrl+4):
+
+| View | Shows | Details (`N`) shows |
+| --- | --- | --- |
+| **Compose** / **Assemble** | the entity's composer, or the fragment's assembler (editable files only) | the checks, as Save would write the file, and the files it brings in |
+| **Graph** | what the file uses, or what uses it | the picked file: publish record, what it uses and what uses it |
+| **Scene** | the prim tree, every variant set to explore, and the 3D viewport, side by side | the picked prim: variants and opinions |
+| **Source** | the file as text | the file |
+
+Opening another file keeps the view you're in: if you're looking at the viewport, the next file opens in the viewport too. A file without that view falls back (a data file has nothing to compose, so it opens in Scene; a texture has only its graph), and the next file that has it goes back to it.
+
+**One file at a time**, like a browser: opening a file replaces the open one, asking first if it has unsaved changes, and back and forward walk the files you've opened. To keep several open, tick **Keep files open in tabs** in the **⋯** menu at the top of the project.
+
+Every view shows an editor's unsaved version, composed in memory: edit in Compose, press Ctrl+2 or Ctrl+4, and you see the result before anything is written. Read-only files (data files, textures, files outside the project) open on their graph.
+
+Colour means two things only, as in usd-refgraph: **tier** (the colours the LOP networks carry in Houdini: purple asset, green set, yellow shot) and **status** (amber placeholder, blue production ready, green locked).
+
+## Install once
+
+Pick one. Both are for your Windows user only, and `uninstall.bat` removes either.
+
+- **`setup.bat`**: everything except the 3D viewport. It creates a Python environment in `%LOCALAPPDATA%\EntityComposer\venv` with PySide6 and OpenUSD (`usd-core` from pip). It needs Python 3 installed and pip access to PyPI.
+- **`setup_viewport.bat`**: everything, including the viewport. It downloads micromamba (a single-file conda package manager) from GitHub, then creates `%LOCALAPPDATA%\EntityComposer\viewenv` from conda-forge with Python 3.12, OpenUSD 26.08 with imaging and usdview, PySide6 and PyOpenGL. That's about 380 MB to download and about 1.5 GB on disk. It needs no installed Python and no admin rights. Run it again to update.
+
+Both add the same right-click entries to Explorer (`register.bat` writes them), pointing at whichever environment was set up last. Every entry opens the workbench; if it's already open, the file goes to that window instead of starting another.
+- **Open in workbench**, on any `.usda`, `.usdc` or `.usd` file.
+- **Where used (workbench)**, on any `.exr` file.
+- **New entity here**, on a folder, or on the empty space inside one.
+- **Assemble fragment**, on a folder, or on the empty space inside one.
+
+On Windows 11 the entries are under **Show more options**.
+
+The scripts stay where they are. If this folder moves, run the setup again so the menu points at the new place.
+
+## Use
+
+Open files from the project (double-click; right-click for more), with **Go to file** (Ctrl+P), from **Recent** on the start page, from Explorer, or by double-clicking any file on the stage or in the inspector: a card in the graph, a row in Uses or Used by, an opinion. Ctrl+click an `@asset path@` in Source to open it.
+
+- **Saving.** **Save** (Ctrl+S) and **Revert** in the stage header act on the open file; each file saves on its own. When Save is off, the reason is beside it; click it for the checks. The title shows ● while there are unsaved changes, and opening another file or closing the window asks about them.
+- **New entities.** Right-click `assets/<sub-folder>/`, `sets/`, `shots/` or `shots/<sequence>/` in the project (or in Explorer) and choose **New entity here**. It asks for a name and checks it as you type. In `shots/` itself, the sequence folder comes from the name: `kilo-0010` goes to `shots/kilo/`. Nothing is written until you save.
+- **Front doors.** Double-click a geo fragment folder (or choose **Assemble front door**) to open the assembler, even when it has no front door yet. Double-clicking a single-file fragment folder (mtl, nodegraph, binding…) opens its one file instead; the tree lists that file by its own name.
+- **The project tree.** The dot on the right of an entity or fragment is its status. Fragment types carry Houdini's icon for what they hold (mesh, material, light, camera…). Inside a fragment folder, files drop the fragment's own name (`damaged_proxy.usdc`), and the front door is marked as such.
+
+### The composer
+
+- **Fragment library** lists only the fragment types this kind of entity may use, from `fragment_types.json`. Double-click a fragment to add it.
+- **Composition** is the ordered list, strongest first.
+  - In sets and shots, double-click **Lands on** to change where a referenced fragment lands. Defaults come from the registry: a camera named `test-0010-cam-a` in shot `test-0010` lands on `/World/Cameras/CamA`.
+  - A shot also picks its set (always the weakest layer) and its frame range.
+  - **Variant selections** lists the variant sets the composed result offers, so you can choose, for example, `model = damaged`. That choice is saved in the entity, unlike the variant menus in the Scene view.
+- Checks run on every change. The header says how they stand (click it to see them in the details panel). Save stays disabled while there are errors, and the **Source** view shows exactly what Save will write.
+
+## Materials and bindings
+
+An asset lists its geo and its look, the `binding` fragment. The binding fragment holds the material bindings, which point at named slots like `/Root/Mtl/Stone`, and fills each slot by referencing an `mtl` fragment there. An asset doesn't list `mtl` fragments itself, and the library doesn't offer them for assets.
+
+The fragment ROP checks that a binding fills every slot it binds. The composer checks what crosses files, because both fail silently in USD:
+- every bound slot holds a Material once composed
+- every binding sits on a prim the geometry actually has (a stale binding is an error)
+
+## Assemble fragment
+
+Open a fragment folder (`_fragments/<type>/<name>/`) from the tree or Explorer. The assembler lists every data file in it, one row each. The values come from the existing front door, else the file's metadata, else its filename. **Filled from** shows which, and guessed rows are marked.
+
+For each row, you set:
+- whether the file is used
+- its variant set and variant
+- its purpose
+- the prim it lands on under `/Root`
+
+Below the table:
+- **Default variants:** pick one per variant set. A default that was picked alphabetically is flagged.
+- **Bounds:** recomputes `extentsHint` from the geometry, one pair per purpose as USD defines it, at the earliest time sample.
+- **Opinions the assembler doesn't manage:** anything else in the existing front door, such as Houdini's root transforms, visibility and `__class__` inherit. It's kept by default. Unticking drops it, and the checks say what that means.
+
+Checks:
+- every used geo file's default prim is `/Root`, a Scope that carries nothing (where it lands follows from its purpose: `Geo/Render`, `Geo/Proxy`, or `Geo` without one)
+- no two files land on the same prim in the same variant
+- variants of one set load the same prims (a warning, so a shared proxy is possible)
+- metadata that disagrees with a row, and filenames that don't match the pattern (warnings)
+- the result composes
+
+**Single-file fragments.** Only a fragment with data files beside it has a front door: geo (`<name>_geo_<variant>_<purpose>.usdc`), scatter (`<name>_scatter_<variant>_<purpose>.usdc`, payloaded onto `/Root/Instances/Render|Proxy`), a binding with several looks (`<name>_binding_<look>.usda`) and a light rig with alternatives (`<name>_lightrig_<variant>.usda`, in `lightVariant`). Every other fragment (mtl, nodegraph, binding, lightrig, placement, camera, edit) is one file, `<name>_<type>.usda` or `.usdc`, and that file *is* the fragment's data. The workbench opens it read-only and shows it as it is on disk, references included (mtl-stone → mtlf-flakes). It never sends it to the assembler, which would rebuild it as an empty front door and drop what it references.
+
+**Looks.** A binding folder with look files (`env-column_binding_clean.usda`, `env-column_binding_mossy.usda`) assembles like geo, with three differences, all from `variants` in `fragment_types.json`. Each file is a whole look, so it lands on `/Root` itself, inside its variant of `lookVariant`. The front door references it rather than payloading it. And there are no purposes or bounds, so those columns and the Bounds box are hidden. The checks warn when the looks bind different prims (usually a look that wasn't republished after the geometry changed). They also warn when `<name>_binding.usda` is still the one-file look from before there were looks, since saving writes the front door over it.
+
+**Don't drop the root transform stack lightly.** When Houdini places an asset, it writes only `xformOp` values and relies on the asset root's own `xformOpOrder` to apply them. Rebuilding the copy's front doors without that order put the set's three fences at the origin, with no error. The assembler now warns by name when you're about to drop it.
+
+## The graph
+
+Drawn the way usd-refgraph draws it. Files flow left to right as a tree: every file has one parent, the layer that first brings it in, and sits in that parent's band, so a subtree is a run of rows. Arcs leave a card's right edge, run to a trunk in the gutter (one per arc kind, sublayers first) and turn into each child. A file brought in by several layers is drawn once, with a `2×` badge; its other arcs land beside the main one.
+
+- **Cards** are tinted by tier (entities only). Front doors and entities have bright names, data files and textures step back. A missing file is a dashed red card with its name struck through. The dot is the status; the second line is the kind and the artist.
+- **Lines** are one grey, told apart by rhythm: sublayer the one solid line, reference long dashes, payload short dashes, texture a faint stipple. A line to a missing file is red.
+- **Hover** a card to light everything it reaches and everything that reaches it.
+- **What it uses / What uses it** turns the tree around. The second reads every layer in the project once, then only what changes.
+- **Navigating** works like usd-refgraph: drag empty space (left or middle button) to pan, one to one with the pointer, and let go to throw it: it glides on and eases to a stop, and it can't be thrown out of sight. The **wheel** zooms about the pointer (12 % to 260 %), **Shift+wheel** pans. **F** frames everything, **+** and **−** zoom, **0** goes back to 100 %; the readout in the corner does too when clicked. Moves animate with a spring you can grab mid-flight. **Drag a card** to move it with everything hanging off it (**Alt**: the card alone); its wires follow. A new file starts framed.
+- **Fragments** (off by default) folds fragments away. The graph then shows entities, and the opened file's own first level: a set's light rig and placement, an asset's geo and look. What sits between two entities is folded into one wire, and its tooltip names the files it runs through. An entity with folded files shows **▸** and how many; **click it** to unfold everything it pulls in, down to the next entities, which stay folded. Click again to fold it. A file several entities share is drawn once. With Fragments on, everything is shown.
+- **Textures** and **Missing** (with its count) filter the graph. An **arc chip** isolates that kind: only what it brings in, with the path to each. Click it again for everything.
+- The graph opens on the file at a readable size. The wheel zooms, dragging pans, **Fit** (or F) frames it all.
+
+## The scene
+
+The prim tree and the viewport side by side, with the variant sets under the tree.
+
+**The tree** speaks Houdini's visual language:
+- Each prim has the icon Solaris's Scene Graph Tree gives its type. On an Xform, a Scope or a typeless prim with a kind, the kind's stars stand in.
+- Flags follow the name: the Set Variant icon with the selection, the Reference icon, the payload icon (grey while unloaded) and the instance icon. On a narrow tree the variant pill drops its text; hover the row for it.
+- Overs are italic; classes, deactivated prims (struck through) and prims inside instances are grey. Connector lines run from each open prim to its children.
+- Materials stay closed over their shaders. **Expand all** and **Collapse all** sit above the tree, and **Payloads** turns payload loading off for a heavy shot.
+
+**Variants** lists every variant set in the stage, prims inside instances included, with a menu and **‹ ›** to step through the variants. Choices go into the session layer: they change what you see, never a file, and they survive edits in the composer. A blue dot marks a set you've changed; **Reset** puts them all back to what the files say. To keep a choice, set it in Compose's **Variant selections**.
+
+**The viewport** is usdview's own (Storm), after `setup_viewport.bat`; without it, its side explains this and the tree and variants still work. It's for looking, and it's laid out like Blender's 3D viewport:
+- **The header**, left: **View** (Frame All `F`, Frame Selected `.`, Orthographic `5`, the viewpoints Front `1`, Right `3`, Top `7` and their opposites, and Orbit at Pointer), the **camera** (the free camera or any camera in the stage; orbiting from a scene camera leaves it for a free camera at the same view), the **purpose** (proxy, render or guide, one at a time; geometry with no purpose always shows), and **Frame**, for stages with a range.
+- **The header**, right: **Overlays** (on or off; its arrow: Wireframe `W`, Bounding Box, Axes) and **Shading**: wireframe, solid (the default grey) or material. Its arrow: Scene Lights (off by default, because lights set up for Karma often render black in Storm) and Backface Culling.
+- **Material shading** draws what Storm can read: a material's preview (`outputs:surface`, a UsdPreviewSurface) or its MaterialX (`outputs:mtlx:surface`), through all-purpose or preview bindings. Storm never reads Karma's `outputs:kma:surface`, so a material made only for Karma would be grey. For those, the viewer finds the MaterialX surface shader Karma's output leads to and connects it for Storm, leaving out what sits inside node graphs (Karma-only layers such as flakes, and Karma's own nodes). It does that in the material's own layer, in memory, because materials inside instances can't be edited from the stage, and takes it out when you leave Material shading or open another file. Nothing is saved. Displacement isn't drawn.
+- **The round buttons** at the top right: drag to zoom, drag to pan, perspective or orthographic, frame all.
+- **Drag** to orbit, **Shift-drag** or **middle-drag** to pan, **right-drag** or the **wheel** to zoom. usdview's Alt combinations still work. **Ctrl+click** picks a prim: it's selected in the tree, and the details panel (`N`) explains it. Picking in the tree highlights it in the view.
+- **Orbit at Pointer** (on by default) works like Blender's Auto Depth and Zoom to Mouse Position: orbiting turns about the surface under the pointer, zooming moves towards it, and panning keeps it under the pointer. Over empty space, orbit uses the camera's centre and zoom the point under the pointer at that depth.
+- **Clipping** follows what's in view: the near and far planes come from the scene's bounds and the closest surface, and framing scales to the scene, so a 2 cm object frames as closely as a set. The bounding box follows the variant shown.
+- It follows edits while keeping the camera. It's a GL preview, not Karma: MaterialX looks approximate. Its bounding boxes come from standalone OpenUSD, so they don't have Houdini's 2× bug.
+
+The details panel (`N`) lists the picked prim's **opinions**: every layer with something to say about it, strongest first, each with the Houdini icon of the arc that brought it in. Arcs that reach the prim without saying anything are listed below.
+
+## Source
+
+The file as text, highlighted. For an editor it's exactly what Save will write. A binary `.usdc` is shown converted to text, with a note saying so. **Wrap** and **Copy** sit above it; Ctrl+click an `@asset path@` to open that file.
+
+## What it will and won't do
+
+It writes only what an entity file is allowed to hold:
+- name and kind
+- the ordered fragment list
+- landing prims
+- the set and the frame range, for shots
+- variant selections
+
+Anything with a transform, a light value or a mesh is a fragment, and fragments are made in Houdini.
+
+When it opens a file that holds anything else, it reports the content as unmanaged and refuses to save, so nothing is ever dropped silently.
+
+Checks it runs:
+- Names follow the filename grammar and the tier's naming rule.
+- Every fragment exists, is allowed for this tier, and enters the stage by the arc it declares.
+- Referenced fragments land on `/Root` (assets) or under `/World` (sets and shots).
+- An edit's `fragment_base` matches the set the shot uses.
+- Landing prims of placement, scatter and light rigs get `kind = "group"` (`landing_kind` in the registry), so the model hierarchy runs from `/World` down to the assets.
+- The file wasn't changed on disk after it was opened.
+- The result composes without errors.
+
+In a shot, prims the set already defines are written as `over`, so a shot never retypes the set's `/World/Lighting` or anything else.
+
+## Files
+
+- `entity_model.py`: reading, checking and writing entity files. No GUI, so it can be tested and used by scripts.
+- `fragment_model.py`: the same for fragment front doors.
+- `rename.py`: renames a fragment, an entity or prims in one layer, and re-points every path in the tree that refers to them. Used by scripts for now; not in the workbench yet.
+- `dependency_model.py`: what a file uses and what uses it, and a prim's arcs and opinions. No GUI.
+- `workbench.py`: the window: project tree, back and forward, optional tabs, start page, Go to file, and handing files to an already-open window.
+- `theme.py`: the look: the dark palette, the stylesheet, and every colour that means something (tiers, fragment types, statuses, arcs, checks). Modelled on the usd-viewer's panel.
+- `editors.py`: the composer, the assembler and the read-only page, behind one interface the window, the stage and the inspector use.
+- `stage.py`: the stage: header, view switch, and keeping the views in step with the open file.
+- `graphview.py`: the graph (a port of usd-refgraph's layout).
+- `sceneview.py`: the prim tree and the variants panel.
+- `sourceview.py`: the text view.
+- `inspector.py`: the inspector.
+- `icons/houdini/`: SideFX's Scene Graph Tree and LOP icons, copied from usd-refgraph. They're SideFX's artwork, for use in the studio under the Houdini licence.
+- `viewport.py`: the viewport: usdview's StageView, with plain-drag navigation and one purpose at a time.
+- `conda_env.py`: lets the tools run from the conda environment without activating it.
+- `entity_composer.py`: the entry point the right-click entries run. It starts the workbench.
+- `setup.bat`, `setup_viewport.bat`, `register.bat`, `uninstall.bat`: the install.

@@ -1,0 +1,180 @@
+#usda 1.0
+(
+    defaultPrim = "root"
+    endTimeCode = 1059
+    startTimeCode = 954
+)
+
+def Xform "root" (
+    al_usdmaya_lock = "transform"
+)
+{
+    custom uniform float rigScale = 1
+    uniform token[] xformOpOrder = []
+
+    def Xform "renderCam_hrc"
+    {
+        uniform matrix4d xformOp:transform:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform:transform"]
+
+        def Xform "renderCam_buffer"
+        {
+            uniform float3 xformOp:rotateZXY:rotate = (5.490469, -22.053701, 0.80086094)
+            uniform float3 xformOp:scale = (1, 1, 1)
+            uniform double3 xformOp:translate = (49.48174214442699, 109.47017729296171, 97.5042665366176)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZXY:rotate", "xformOp:scale"]
+
+            def Xform "renderCam_srt"
+            {
+                custom uniform string notes = "need this extra transform in the middle to stop weird shit happening when tumbling the camera in the viewport."
+                uniform float3 xformOp:rotateZXY:rotate = (0, 0, 0)
+                uniform float3 xformOp:scale = (1, 1, 1)
+                uniform double3 xformOp:translate = (0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZXY:rotate", "xformOp:scale"]
+
+                def Camera "renderCam"
+                {
+                    uniform bool al_auto_focal_length = 0
+                    uniform float al_bokeh_aspect = 1
+                    uniform float al_bokeh_blade_angle = 0
+                    uniform int al_bokeh_blade_count = 6
+                    uniform float al_bokeh_blade_roundness = 1
+                    uniform float al_bokeh_radius_bias = 0
+                    uniform float al_bottom_pole_merge_angle = 0
+                    uniform float al_bottom_pole_merge_exp = 2
+                    uniform string al_camera_format_name = "blender_36_x_24"
+                    uniform float al_cinema_film_back_h = 1.41732
+                    uniform float al_cinema_film_back_v = 0.944882
+                    uniform int al_cinema_image_res_h = 2048
+                    uniform int al_cinema_image_res_v = 1365
+                    uniform float al_distort_anamorphic_squeeze = 1
+                    uniform bool al_distort_auto = 0
+                    uniform float al_distort_auto_gain = 0.3
+                    uniform float al_distort_center_x = 0
+                    uniform float al_distort_center_y = 0
+                    uniform float al_distort_curvature_x = 0
+                    uniform float al_distort_curvature_y = 0
+                    uniform float al_distort_distortion = 0.047466766
+                    uniform bool al_distort_enabled = 1
+                    uniform float al_distort_lens_breathing_multiply = 1
+                    uniform token al_distort_model = "AL_3DE_Classic_LD_Model"
+                    uniform bool al_distort_pin_edges = 0
+                    uniform float al_distort_quartic_distortion = 0
+                    uniform float al_filmback_offset_motion_blur_scale = 1
+                    uniform bool al_focus_range_enabled = 0
+                    uniform float al_focus_range_far = 0
+                    uniform float al_focus_range_near = 0
+                    uniform float al_framewise_time_shift = 0
+                    uniform asset al_front_lens_dirt_map = @@
+                    uniform float al_image_plane_depth = 500
+                    uniform bool al_lens_flare_occlusion = 1
+                    uniform string al_lens_id = ""
+                    uniform asset al_lens_system = @@
+                    uniform asset al_lens_system_coatings = @@
+                    uniform string al_mask_presets = ""
+                    uniform bool al_motionReferenceEnabled = 0
+                    uniform int al_overscan_bottom = 0
+                    uniform int al_overscan_left = 0
+                    uniform int al_overscan_right = 0
+                    uniform int al_overscan_top = 0
+                    uniform float al_raw_film_back_h = 1.41732
+                    uniform float al_raw_film_back_v = 0.944882
+                    uniform float al_raw_film_offset_h = 0
+                    uniform float al_raw_film_offset_v = 0
+                    uniform int al_raw_image_res_h = 0
+                    uniform int al_raw_image_res_v = 0
+                    uniform float al_render_film_back_h = 1.41732
+                    uniform float al_render_film_back_v = 0.944882
+                    uniform int al_render_image_res_h = 2048
+                    uniform int al_render_image_res_v = 1365
+                    uniform bool al_rolling_shutter_compensation = 0
+                    uniform float al_shutter_duration = 0.4
+                    uniform float al_stereo_separation = 0
+                    uniform string al_token = ""
+                    uniform float al_top_pole_merge_angle = 0
+                    uniform float al_top_pole_merge_exp = 2
+                    uniform float al_track_focus_distance = 0
+                    uniform float al_user_film_offset_h = 0
+                    uniform float al_user_film_offset_v = 0
+                    uniform float al_userzoom = 1
+                    uniform float al_working_film_back_h = 1.41732
+                    uniform float al_working_film_back_v = 0.944882
+                    uniform float al_working_film_offset_h = 0
+                    uniform float al_working_film_offset_v = 0
+                    uniform int al_working_image_res_h = 2048
+                    uniform int al_working_image_res_v = 1365
+                    uniform bool burnIn_enabled = 1
+                    uniform float burnIn_frameInsetBotCinema = 0.5
+                    uniform float burnIn_frameInsetBotRender = 0.5
+                    uniform float burnIn_frameInsetLeftCinema = 0.5
+                    uniform float burnIn_frameInsetLeftRender = 0.5
+                    uniform float burnIn_frameInsetRightCinema = 0.5
+                    uniform float burnIn_frameInsetRightRender = 0.5
+                    uniform float burnIn_frameInsetTopCinema = 0.5
+                    uniform float burnIn_frameInsetTopRender = 0.5
+                    uniform float burnIn_hardCodedInnerRatio = 0
+                    uniform float burnIn_hardCodedOuterRatio = 0
+                    uniform float burnIn_innerRatio = 1.4999969
+                    uniform float burnIn_outerRatio = 1.2903806
+                    uniform bool burnIn_showAimCam = 0
+                    uniform bool burnIn_showAimRig = 0
+                    uniform bool burnIn_showInsetCinema = 1
+                    uniform bool burnIn_showInsetRender = 1
+                    uniform bool burnIn_showTumbleLines = 0
+                    uniform bool burnIn_showTumbleSquare = 0
+                    uniform float2 clippingRange = (1, 10000)
+                    uniform bool depthOfField = 0
+                    uniform float focalLength = 24.137976
+                    uniform float focalLengthUser = 24
+                    uniform float focusDistance = 71.06494
+                    uniform float focusRegionScale = 1
+                    uniform float fStop = 14.3
+                    uniform float horizontalAperture = 35.99991
+                    uniform float horizontalApertureOffset = 0
+                    uniform float lens_overscan = 1.4
+                    custom uniform bool manipState = 0
+                    uniform float orthographicWidth = 10
+                    uniform token projection = "perspective"
+                    uniform bool renderable = 1
+                    uniform token stereoRole = "mono"
+                    uniform float verticalAperture = 23.999989
+                    uniform float verticalApertureOffset = 0
+                    uniform float3 xformOp:rotateZXY:rotate = (0, 0, 0)
+                    uniform float3 xformOp:scale = (1, 1, 1)
+                    uniform double3 xformOp:translate = (0, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZXY:rotate", "xformOp:scale"]
+
+                    def Xform "renderCam_noiseNegate"
+                    {
+                        uniform float3 xformOp:rotateZXY:rotate = (0, 0, 0)
+                        uniform float3 xformOp:scale = (1, 1, 1)
+                        uniform double3 xformOp:translate = (0, 0, 0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateZXY:rotate", "xformOp:scale"]
+                    }
+                }
+            }
+        }
+    }
+
+    def Xform "GEO"
+    {
+        custom uniform string alusd_originalName = "cam_generic01_base_NS:GEO"
+        uniform matrix4d xformOp:transform:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform:transform"]
+
+        def Mesh "projectionPlane_M_geo"
+        {
+            uniform float3[] extent = [(-5, -1.110223e-16, 0), (5, 10, 1.110223e-15)]
+            uniform int[] faceVertexCounts = []
+            uniform int[] faceVertexIndices = []
+            uniform normal3f[] normals = []
+            uniform point3f[] points = []
+            uniform float2[] primvars:st = [] (
+                interpolation = "vertex"
+            )
+            uniform token visibility = "invisible"
+            uniform token[] xformOpOrder = []
+        }
+    }
+}
+

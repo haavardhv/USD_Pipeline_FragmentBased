@@ -1,0 +1,541 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+)
+
+def Xform "GEO"
+{
+    custom string alusd_originalName = "chemistry_microscope01_base_NS:chemistry_microscope_geo"
+    uniform token[] xformOpOrder = []
+
+    def Mesh "dish_geo"
+    {
+        custom string alusd_originalName = "chemistry_microscope01_base_NS:dish_geo"
+        float3[] extent = [(-1.499263, 6.938422, -7.387498), (1.499267, 7.444721, -4.402994)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        bool glimpse:subdiv:keepUvBoundary = 0
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.78431374, 0.78431374, 0.78431374)] (
+            interpolation = "constant"
+        )
+        float[] primvars:displayOpacity = [1] (
+            interpolation = "constant"
+        )
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token[] xformOpOrder = []
+    }
+
+    def Mesh "label_geo"
+    {
+        custom string alusd_originalName = "chemistry_microscope01_base_NS:label_geo"
+        float3[] extent = [(-1.291581, 17.579304, -2.063258), (1.412928, 21.114336, 0.27827)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        bool glimpse:subdiv:keepUvBoundary = 0
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.047, 0.046963584, 0.046953)] (
+            interpolation = "constant"
+        )
+        float[] primvars:displayOpacity = [1] (
+            interpolation = "constant"
+        )
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token[] xformOpOrder = []
+    }
+
+    def Mesh "eye_lens_geo"
+    {
+        custom string alusd_originalName = "chemistry_microscope01_base_NS:eye_lens_geo"
+        float3[] extent = [(-0.605737, 24.681822, 2.644805), (0.605737, 25.348103, 3.7699)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        bool glimpse:subdiv:keepUvBoundary = 0
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.20392157, 0.20392157, 0.20392157)] (
+            interpolation = "constant"
+        )
+        float[] primvars:displayOpacity = [1] (
+            interpolation = "constant"
+        )
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token[] xformOpOrder = []
+    }
+
+    def Xform "Metal_grp"
+    {
+        custom string alusd_originalName = "chemistry_microscope01_base_NS:Metal_grp"
+        uniform token[] xformOpOrder = []
+
+        def Mesh "adjustmentKnob_geo"
+        {
+            custom string alusd_originalName = "chemistry_microscope01_base_NS:adjustmentKnob_geo"
+            float3[] extent = [(-2.927673, 17.064362, 0.227896), (2.927673, 19.86511, 3.028643)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.47843137, 0.47843137, 0.4745098)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "metal_scope_geo"
+        {
+            custom string alusd_originalName = "chemistry_microscope01_base_NS:metal_scope_geo"
+            float3[] extent = [(-1.123237, 14.53915, -2.902428), (1.123237, 25.296825, 4.000314)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.47843137, 0.47843137, 0.4745098)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "specimen_holder_geo"
+        {
+            custom string alusd_originalName = "chemistry_microscope01_base_NS:specimen_holder_geo"
+            float3[] extent = [(-3.051204, 10.03002, -4.338783), (3.239771, 12.450916, -0.417732)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.627451, 0.627451, 0.627451)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "Screws_geo"
+        {
+            custom string alusd_originalName = "chemistry_microscope01_base_NS:Screws_geo"
+            float3[] extent = [(-2.880448, 7.02323, -7.702135), (3.020957, 19.408035, 2.751217)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.47843137, 0.47843137, 0.4745098)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "dish_bracing_geo"
+        {
+            custom string alusd_originalName = "chemistry_microscope01_base_NS:dish_bracing_geo"
+            float3[] extent = [(-2.001732, 5.021302, -6.253724), (2.001732, 7.663429, -0.966162)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.47843137, 0.47843137, 0.4745098)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "hexNuts_geo"
+        {
+            custom string alusd_originalName = "chemistry_microscope01_base_NS:hexNuts_geo"
+            float3[] extent = [(-2.135669, 7.005738, -6.051457), (-1.392451, 7.725236, -0.833033)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.20392157, 0.20392157, 0.20392157)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "Lensy_mary_geo"
+        {
+            custom string alusd_originalName = "chemistry_microscope01_base_NS:Lensy_mary_geo"
+            float3[] extent = [(-2.306353, 12.973174, -5.498394), (2.306362, 15.827365, -1.603771)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.47843137, 0.47843137, 0.4745098)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Xform "Lenses_grp"
+        {
+            custom string alusd_originalName = "chemistry_microscope01_base_NS:Lenses_grp"
+            uniform token[] xformOpOrder = []
+
+            def Mesh "Lens1_geo"
+            {
+                custom string alusd_originalName = "chemistry_microscope01_base_NS:Lens1_geo"
+                float3[] extent = [(0.765541, 12.822532, -4.472538), (2.109632, 14.324629, -2.993262)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                bool glimpse:subdiv:enabled = 1
+                bool glimpse:subdiv:keepUvBoundary = 0
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(0.47843137, 0.47843137, 0.4745098)] (
+                    interpolation = "constant"
+                )
+                float[] primvars:displayOpacity = [1] (
+                    interpolation = "constant"
+                )
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+                uniform token[] xformOpOrder = []
+            }
+
+            def Mesh "Lens2geo"
+            {
+                custom string alusd_originalName = "chemistry_microscope01_base_NS:Lens2geo"
+                float3[] extent = [(-1.580884, 12.575738, -3.866844), (-0.285253, 13.876524, -2.457469)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                bool glimpse:subdiv:enabled = 1
+                bool glimpse:subdiv:keepUvBoundary = 0
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(0.47843137, 0.47843137, 0.4745098)] (
+                    interpolation = "constant"
+                )
+                float[] primvars:displayOpacity = [1] (
+                    interpolation = "constant"
+                )
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+                uniform token[] xformOpOrder = []
+            }
+
+            def Mesh "Lens3_geo"
+            {
+                custom string alusd_originalName = "chemistry_microscope01_base_NS:Lens3_geo"
+                float3[] extent = [(-0.902585, 14.147323, -5.579224), (0.267853, 15.339318, -4.423183)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                bool glimpse:subdiv:enabled = 1
+                bool glimpse:subdiv:keepUvBoundary = 0
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(0.47843137, 0.47843137, 0.4745098)] (
+                    interpolation = "constant"
+                )
+                float[] primvars:displayOpacity = [1] (
+                    interpolation = "constant"
+                )
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+                uniform token[] xformOpOrder = []
+            }
+        }
+    }
+
+    def Xform "Plastic_grp"
+    {
+        custom string alusd_originalName = "chemistry_microscope01_base_NS:Plastic_grp"
+        uniform token[] xformOpOrder = []
+
+        def Mesh "Lens_housing_geo"
+        {
+            custom string alusd_originalName = "chemistry_microscope01_base_NS:Lens_housing_geo"
+            float3[] extent = [(-2.294078, 13.285965, -5.282577), (2.294078, 16.256247, -1.103249)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.06, 0.05995351, 0.05994)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "eyePiece_geo"
+        {
+            custom string alusd_originalName = "chemistry_microscope01_base_NS:eyePiece_geo"
+            float3[] extent = [(-0.983261, 24.355635, 2.231163), (0.983261, 25.661016, 4.173962)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.06, 0.05995351, 0.05994)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Xform "body_grp"
+        {
+            custom string alusd_originalName = "chemistry_microscope01_base_NS:body_grp"
+            uniform token[] xformOpOrder = []
+
+            def Mesh "platform_geo"
+            {
+                custom string alusd_originalName = "chemistry_microscope01_base_NS:platform_geo"
+                float3[] extent = [(-3.363871, 9.168891, -6.353168), (3.364667, 13.005067, -0.221181)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                bool glimpse:subdiv:enabled = 1
+                bool glimpse:subdiv:keepUvBoundary = 0
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(0.06, 0.05995351, 0.05994)] (
+                    interpolation = "constant"
+                )
+                float[] primvars:displayOpacity = [1] (
+                    interpolation = "constant"
+                )
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+                uniform token[] xformOpOrder = []
+            }
+
+            def Mesh "base_geo"
+            {
+                custom string alusd_originalName = "chemistry_microscope01_base_NS:base_geo"
+                float3[] extent = [(-2.7644, 1.793642, -8.383669), (2.7644, 8.443933, 3.856462)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                bool glimpse:subdiv:enabled = 1
+                bool glimpse:subdiv:keepUvBoundary = 0
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(0.06, 0.05995351, 0.05994)] (
+                    interpolation = "constant"
+                )
+                float[] primvars:displayOpacity = [1] (
+                    interpolation = "constant"
+                )
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+                uniform token[] xformOpOrder = []
+            }
+
+            def Mesh "arm_geo"
+            {
+                custom string alusd_originalName = "chemistry_microscope01_base_NS:arm_geo"
+                float3[] extent = [(-0.677108, 5.627842, -3.323619), (0.635898, 18.28975, 3.991626)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                bool glimpse:subdiv:enabled = 1
+                bool glimpse:subdiv:keepUvBoundary = 0
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(0.06, 0.05995351, 0.05994)] (
+                    interpolation = "constant"
+                )
+                float[] primvars:displayOpacity = [1] (
+                    interpolation = "constant"
+                )
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+                uniform token[] xformOpOrder = []
+            }
+        }
+
+        def Xform "dish_grp"
+        {
+            custom string alusd_originalName = "chemistry_microscope01_base_NS:dish_grp"
+            uniform token[] xformOpOrder = []
+
+            def Mesh "dish_holder_geo"
+            {
+                custom string alusd_originalName = "chemistry_microscope01_base_NS:dish_holder_geo"
+                float3[] extent = [(-1.835364, 6.701739, -7.713866), (1.835364, 7.646459, -4.068168)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                bool glimpse:subdiv:enabled = 1
+                bool glimpse:subdiv:keepUvBoundary = 0
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(0.06, 0.05995351, 0.05994)] (
+                    interpolation = "constant"
+                )
+                float[] primvars:displayOpacity = [1] (
+                    interpolation = "constant"
+                )
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+                uniform token[] xformOpOrder = []
+            }
+        }
+
+        def Mesh "main_scope_geo"
+        {
+            custom string alusd_originalName = "chemistry_microscope01_base_NS:main_scope_geo"
+            float3[] extent = [(-1.75224, 16.002068, -2.341433), (1.75224, 21.663906, 2.941256)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.06, 0.05995351, 0.05994)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+}
+

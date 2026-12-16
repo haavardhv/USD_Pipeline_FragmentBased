@@ -1,0 +1,36 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+)
+
+def Xform "GEO"
+{
+    custom string alusd_originalName = "toy_box01_base_NS:GEO"
+    uniform token[] xformOpOrder = []
+
+    def Mesh "toyBox_01_M_geo"
+    {
+        float3[] extent = [(-8.667658, -0.04619547, -8.328663), (8.667658, 15.028328, 8.328661)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        bool glimpse:subdiv:keepUvBoundary = 0
+        point3f[] points = []
+        color4f[] primvars:colorSet1 = [(0.533, 0.39397946, 0.247312, 1)] (
+            interpolation = "constant"
+        )
+        texCoord2f[] primvars:perfuv = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:perfuv:indices = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token[] xformOpOrder = []
+    }
+}
+

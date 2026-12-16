@@ -1,0 +1,505 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+)
+
+def Xform "GEO"
+{
+    custom string alusd_originalName = "chemistry_magnetic_stirrer01_base_NS:GEO"
+    uniform token[] xformOpOrder = []
+
+    def Mesh "feet_geo"
+    {
+        custom string alusd_originalName = "chemistry_magnetic_stirrer01_base_NS:feet_geo"
+        float3[] extent = [(-8.646273, 0.8813035, -7.586097), (8.6003895, 1.2443432, 10.21254)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        bool glimpse:subdiv:keepUvBoundary = 0
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.20392157, 0.20392157, 0.20392157)] (
+            interpolation = "constant"
+        )
+        float[] primvars:displayOpacity = [1] (
+            interpolation = "constant"
+        )
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token[] xformOpOrder = []
+    }
+
+    def Mesh "power_prongs_geo"
+    {
+        custom string alusd_originalName = "electronics_audio_generator01_base_NS:power_prongs_geo"
+        float3[] extent = [(-1.9253596, 3.3778722, -8.261034), (-0.4140243, 4.196699, -6.8385086)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        bool glimpse:subdiv:keepUvBoundary = 0
+        point3f[] points = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token[] xformOpOrder = []
+    }
+
+    def Mesh "power_socket_geo"
+    {
+        custom string alusd_originalName = "electronics_audio_generator01_base_NS:power_socket_geo"
+        float3[] extent = [(-3.6286898, 1.6757989, -9.031223), (1.267887, 4.9378495, -7.1050835)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        bool glimpse:subdiv:keepUvBoundary = 0
+        point3f[] points = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token[] xformOpOrder = []
+    }
+
+    def Mesh "io_switchBack_geo"
+    {
+        custom string alusd_originalName = "electronics_audio_generator01_base_NS:io_switch_geo"
+        float3[] extent = [(2.7909846, 2.2412136, -9.195952), (4.384978, 3.2021804, -8.151512)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        bool glimpse:subdiv:keepUvBoundary = 0
+        point3f[] points = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token[] xformOpOrder = []
+    }
+
+    def Mesh "io_switchBack_trim_geo"
+    {
+        custom string alusd_originalName = "electronics_audio_generator01_base_NS:io_switch_trim_geo"
+        float3[] extent = [(2.5295596, 1.9779272, -8.914016), (4.6179395, 3.4654307, -8.749693)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        bool glimpse:subdiv:keepUvBoundary = 0
+        point3f[] points = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token[] xformOpOrder = []
+    }
+
+    def Mesh "box_geo"
+    {
+        custom string alusd_originalName = "chemistry_magnetic_stirrer01_base_NS:box_geo"
+        float3[] extent = [(-9.383908, 1.1994003, -8.775967), (9.383908, 7.144058, 10.601774)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        bool glimpse:subdiv:keepUvBoundary = 0
+        point3f[] points = []
+        color3f[] primvars:displayColor = [] (
+            interpolation = "vertex"
+        )
+        float[] primvars:displayOpacity = [] (
+            interpolation = "vertex"
+        )
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token[] xformOpOrder = []
+    }
+
+    def Xform "platform_geo"
+    {
+        custom string alusd_originalName = "chemistry_magnetic_stirrer01_base_NS:platform_geo"
+        uniform token[] xformOpOrder = []
+
+        def Mesh "polySurface1"
+        {
+            custom string alusd_originalName = "chemistry_magnetic_stirrer01_base_NS:polySurface1"
+            float3[] extent = [(-8.466983, 7.521524, -8.383095), (8.466983, 7.944502, 8.55087)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.5427581, 0.46923593, 0.33199385)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Xform "polySurface3"
+        {
+            custom string alusd_originalName = "chemistry_magnetic_stirrer01_base_NS:polySurface3"
+            uniform token[] xformOpOrder = []
+
+            def Mesh "polySurface8"
+            {
+                custom string alusd_originalName = "chemistry_magnetic_stirrer01_base_NS:polySurface8"
+                float3[] extent = [(-8.496684, 7.01994, -8.42864), (8.527945, 14.295351, 8.594463)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                bool glimpse:subdiv:enabled = 1
+                bool glimpse:subdiv:keepUvBoundary = 0
+                point3f[] points = []
+                color3f[] primvars:displayColor = [] (
+                    interpolation = "uniform"
+                )
+                float[] primvars:displayOpacity = [] (
+                    interpolation = "uniform"
+                )
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+                uniform token[] xformOpOrder = []
+            }
+
+            def Mesh "polySurface9"
+            {
+                custom string alusd_originalName = "chemistry_magnetic_stirrer01_base_NS:polySurface9"
+                float3[] extent = [(-3.6004956, 8.452601, 7.692312), (3.600495, 12.43458, 8.586103)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                bool glimpse:subdiv:enabled = 1
+                bool glimpse:subdiv:keepUvBoundary = 0
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(0.47843137, 0.47843137, 0.4745098)] (
+                    interpolation = "constant"
+                )
+                float[] primvars:displayOpacity = [1] (
+                    interpolation = "constant"
+                )
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+                uniform token[] xformOpOrder = []
+            }
+        }
+
+        def Mesh "polySurface12"
+        {
+            custom string alusd_originalName = "chemistry_magnetic_stirrer01_base_NS:polySurface12"
+            float3[] extent = [(-8.465501, 12.80267, -8.381556), (8.465501, 13.2549715, 8.55068)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.5427581, 0.46923593, 0.33199385)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+
+    def Xform "screws_geo"
+    {
+        custom string alusd_originalName = "chemistry_magnetic_stirrer01_base_NS:screws_geo"
+        uniform token[] xformOpOrder = []
+
+        def Mesh "polySurface4"
+        {
+            custom string alusd_originalName = "chemistry_magnetic_stirrer01_base_NS:polySurface4"
+            float3[] extent = [(-2.8786757, 4.6625805, 9.928025), (-2.5625489, 4.9678354, 10.093188)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.33333334, 0.33333334, 0.33333334)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "polySurface5"
+        {
+            custom string alusd_originalName = "chemistry_magnetic_stirrer01_base_NS:polySurface5"
+            float3[] extent = [(-6.294988, 3.0195124, -8.994398), (5.1867623, 5.7630076, 10.093188)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.33333334, 0.33333334, 0.33333334)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "polySurface6"
+        {
+            custom string alusd_originalName = "chemistry_magnetic_stirrer01_base_NS:polySurface6"
+            float3[] extent = [(2.6547952, 4.6625805, 9.928025), (2.970922, 4.9678354, 10.093188)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.33333334, 0.33333334, 0.33333334)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "polySurface7"
+        {
+            custom string alusd_originalName = "chemistry_magnetic_stirrer01_base_NS:polySurface7"
+            float3[] extent = [(6.29985, 4.6625805, 9.928025), (6.615977, 4.9678354, 10.093188)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.33333334, 0.33333334, 0.33333334)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Xform "group1"
+        {
+            custom string alusd_originalName = "chemistry_magnetic_stirrer01_base_NS:group1"
+            uniform token[] xformOpOrder = []
+
+            def Mesh "polySurface11"
+            {
+                custom string alusd_originalName = "chemistry_magnetic_stirrer01_base_NS:polySurface11"
+                float3[] extent = [(-3.1978478, 10.351515, 7.886813), (3.1868114, 10.668777, 8.046288)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                bool glimpse:subdiv:enabled = 1
+                bool glimpse:subdiv:keepUvBoundary = 0
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(0.33333334, 0.33333334, 0.33333334)] (
+                    interpolation = "constant"
+                )
+                float[] primvars:displayOpacity = [1] (
+                    interpolation = "constant"
+                )
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+                uniform token[] xformOpOrder = []
+            }
+        }
+    }
+
+    def Mesh "inner_geo"
+    {
+        custom string alusd_originalName = "chemistry_magnetic_stirrer01_base_NS:inner_geo"
+        float3[] extent = [(-8.107286, 2.6439848, -6.83957), (8.107286, 4.765403, 8.499114)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        bool glimpse:subdiv:keepUvBoundary = 0
+        point3f[] points = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token[] xformOpOrder = []
+    }
+
+    def Mesh "button2_geo"
+    {
+        custom string alusd_originalName = "chemistry_magnetic_stirrer01_base_NS:button2_geo"
+        float3[] extent = [(3.301847, 4.4031453, 9.529904), (6.0743704, 5.2058353, 10.218555)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        bool glimpse:subdiv:keepUvBoundary = 0
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.72, 0.1867881, 0.08423999)] (
+            interpolation = "constant"
+        )
+        float[] primvars:displayOpacity = [1] (
+            interpolation = "constant"
+        )
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token[] xformOpOrder = []
+    }
+
+    def Mesh "button1_geo"
+    {
+        custom string alusd_originalName = "chemistry_magnetic_stirrer01_base_NS:button1_geo"
+        float3[] extent = [(-5.8299885, 4.4031453, 9.529904), (-3.057465, 5.2058353, 10.218555)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        bool glimpse:subdiv:keepUvBoundary = 0
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.3562421, 0.38173103, 0.28499967)] (
+            interpolation = "constant"
+        )
+        float[] primvars:displayOpacity = [1] (
+            interpolation = "constant"
+        )
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token[] xformOpOrder = []
+    }
+
+    def Mesh "dial_geo"
+    {
+        custom string alusd_originalName = "chemistry_magnetic_stirrer01_base_NS:dial_geo"
+        float3[] extent = [(-1.2892311, 9.238772, 8.23638), (1.2991936, 11.804375, 9.420983)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        bool glimpse:subdiv:keepUvBoundary = 0
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.6905797, 0.7095204, 0.6127131)] (
+            interpolation = "constant"
+        )
+        float[] primvars:displayOpacity = [1] (
+            interpolation = "constant"
+        )
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token[] xformOpOrder = []
+    }
+
+    def Mesh "dial2_geo"
+    {
+        custom string alusd_originalName = "chemistry_magnetic_stirrer01_base_NS:dial2_geo"
+        float3[] extent = [(-1.2937572, 3.5034666, 9.369817), (1.287173, 5.957538, 11.096216)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        bool glimpse:subdiv:keepUvBoundary = 0
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.6905797, 0.7095204, 0.6127131)] (
+            interpolation = "constant"
+        )
+        float[] primvars:displayOpacity = [1] (
+            interpolation = "constant"
+        )
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token[] xformOpOrder = []
+    }
+}
+

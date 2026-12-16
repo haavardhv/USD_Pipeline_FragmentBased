@@ -1,0 +1,332 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+    subLayers = [
+        @../../render_high/mesh/geo_modelling_electronics_camera02_render_high_mesh.usdc@
+    ]
+)
+
+over "GEO"
+{
+    over "browncase01_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "metalcase01_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "browncasecap01_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "metalcasecap01_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "interiorcap01_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "squaredframe01_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "frontalpanel01_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "knob01_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "switcher01_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "swticherframe01_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "squaredinterior01_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "scressides01_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "metalstrips01_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "metallocktop01_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "insideblackcapside01_M_geo"
+    {
+        point3f[] points = [(2.541268, 9.572256, 5.2859936), (2.3962564, 9.57243, 5.2850604), (2.3968325, 8.744974, 5.2807245), (2.541964, 8.744764, 5.2814794), (2.7287908, 9.572451, 5.2308207), (2.7293193, 8.745222, 5.2263126), (2.5413454, 9.667255, 5.28649), (2.3011918, 9.6675415, 5.2850146), (2.3019004, 8.650114, 5.279665), (2.541936, 8.649765, 5.280965), (2.8198636, 9.667543, 5.2045116), (2.8205152, 8.650446, 5.1989746)]
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "metrometermark01_M_geo"
+    {
+        point3f[] points = [(3.163165, 13.445986, -2.9294815), (3.1530125, 14.309294, -2.9308069), (3.1559837, 14.309339, 0.2690708), (3.1655865, 13.4460335, 0.2688847), (3.1545196, 14.309315, -1.3308681), (3.164368, 13.446009, -1.3302983), (3.160769, 13.8776865, 0.26897773), (3.1594622, 13.877661, -1.3305835), (3.1580844, 13.877638, -2.9301438)]
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "metrometerinnerframe01_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "metrometermainframe01_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "leverringbase01_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "lock01_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "levercylinder01_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "leverrestcap01_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "rearlensglass01_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "lockfrontalpanel01_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "metrometeroutterframe01_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "rearlenscylinder01_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "rearlensrubber01_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "lensHood_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "lensglass01_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "lensGlass02_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "ovalPlates_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "dial_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "lens01_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "lens02_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "lens03_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "bodyScrews_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "washer02_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "arm01_M_hrc"
+    {
+        over "levercylinderhandle01_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "leverscrew01_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "arm01_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+    }
+
+    over "armHinge01_M_hrc"
+    {
+        over "hinge01_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "hingepin01_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "pin01_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "washers01_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "hingescrew01_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+    }
+}
+

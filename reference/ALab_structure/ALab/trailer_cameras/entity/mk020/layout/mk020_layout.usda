@@ -1,0 +1,259 @@
+#usda 1.0
+(
+    defaultPrim = "root"
+)
+
+def "root"
+{
+    def Xform "cameras" (
+        customData = {
+            string ASSET_TYPE = "AL_fragment"
+        }
+    )
+    {
+        def Xform "camera_mk020_0020" (
+            customData = {
+                string ASSET_TYPE = "AL_fragment"
+            }
+            prepend references = @../../../fragment/cameracache/layout/cameras/mk020_0020_cameracache_layout_camera01.usda@
+            
+        )
+        {
+        }
+
+        def Xform "camera_mk020_0030" (
+            customData = {
+                string ASSET_TYPE = "AL_fragment"
+            }
+            prepend references = @../../../fragment/cameracache/layout/cameras/mk020_0030_cameracache_layout_camera01.usda@
+        )
+        {
+        }
+
+        def Xform "camera_mk020_0040" (
+            customData = {
+                string ASSET_TYPE = "AL_fragment"
+            }
+            prepend references = @../../../fragment/cameracache/layout/cameras/mk020_0040_cameracache_layout_camera01.usda@
+        )
+        {
+        }
+
+        def Xform "camera_mk020_0050" (
+            customData = {
+                string ASSET_TYPE = "AL_fragment"
+            }
+            prepend references = @../../../fragment/cameracache/layout/cameras/mk020_0050_cameracache_layout_camera01.usda@
+        )
+        {
+        }
+
+        def Xform "camera_mk020_0060" (
+            customData = {
+                string ASSET_TYPE = "AL_fragment"
+            }
+            prepend references = @../../../fragment/cameracache/layout/cameras/mk020_0060_cameracache_layout_camera01.usda@
+        )
+        {
+        }
+
+        def Xform "camera_mk020_0070" (
+            customData = {
+                string ASSET_TYPE = "AL_fragment"
+            }
+            prepend references = @../../../fragment/cameracache/layout/cameras/mk020_0070_cameracache_layout_camera01.usda@
+        )
+        {
+        }
+
+        def Xform "camera_mk020_0080" (
+            customData = {
+                string ASSET_TYPE = "AL_fragment"
+            }
+            prepend references = @../../../fragment/cameracache/layout/cameras/mk020_0080_cameracache_layout_camera01.usda@
+        )
+        {
+        }
+
+        def Xform "camera_mk020_0090" (
+            customData = {
+                string ASSET_TYPE = "AL_fragment"
+            }
+            prepend references = @../../../fragment/cameracache/layout/cameras/mk020_0090_cameracache_layout_camera01.usda@
+        )
+        {
+        }
+
+        def Xform "camera_mk020_0100" (
+            customData = {
+                string ASSET_TYPE = "AL_fragment"
+            }
+            prepend references = @../../../fragment/cameracache/layout/cameras/mk020_0100_cameracache_layout_camera01.usda@
+        )
+        {
+        }
+
+        def Xform "camera_mk020_0110" (
+            customData = {
+                string ASSET_TYPE = "AL_fragment"
+            }
+            prepend references = @../../../fragment/cameracache/layout/cameras/mk020_0110_cameracache_layout_camera01.usda@
+        )
+        {
+        }
+
+        def Xform "camera_mk020_0120" (
+            customData = {
+                string ASSET_TYPE = "AL_fragment"
+            }
+            prepend references = @../../../fragment/cameracache/layout/cameras/mk020_0120_cameracache_layout_camera01.usda@
+        )
+        {
+        }
+
+        def Xform "camera_mk020_0130" (
+            customData = {
+                string ASSET_TYPE = "AL_fragment"
+            }
+            prepend references = @../../../fragment/cameracache/layout/cameras/mk020_0130_cameracache_layout_camera01.usda@
+        )
+        {
+        }
+
+        def Xform "camera_mk020_0140" (
+            customData = {
+                string ASSET_TYPE = "AL_fragment"
+            }
+            prepend references = @../../../fragment/cameracache/layout/cameras/mk020_0140_cameracache_layout_camera01.usda@
+        )
+        {
+        }
+
+        def Xform "camera_mk020_0150" (
+            customData = {
+                string ASSET_TYPE = "AL_fragment"
+            }
+            prepend references = @../../../fragment/cameracache/layout/cameras/mk020_0150_cameracache_layout_camera01.usda@
+        )
+        {
+        }
+
+        def Xform "camera_mk020_0160" (
+            customData = {
+                string ASSET_TYPE = "AL_fragment"
+            }
+            prepend references = @../../../fragment/cameracache/layout/cameras/mk020_0160_cameracache_layout_camera01.usda@
+        )
+        {
+        }
+
+        def Xform "camera_mk020_0170" (
+            customData = {
+                string ASSET_TYPE = "AL_fragment"
+            }
+            prepend references = @../../../fragment/cameracache/layout/cameras/mk020_0170_cameracache_layout_camera01.usda@
+        )
+        {
+        }
+
+        def Xform "camera_mk020_0180" (
+            customData = {
+                string ASSET_TYPE = "AL_fragment"
+            }
+            prepend references = @../../../fragment/cameracache/layout/cameras/mk020_0180_cameracache_layout_camera01.usda@
+        )
+        {
+        }
+
+        def Xform "camera_mk020_0190" (
+            customData = {
+                string ASSET_TYPE = "AL_fragment"
+            }
+            prepend references = @../../../fragment/cameracache/layout/cameras/mk020_0190_cameracache_layout_camera01.usda@
+        )
+        {
+        }
+
+        def Xform "camera_mk020_0200" (
+            customData = {
+                string ASSET_TYPE = "AL_fragment"
+            }
+            prepend references = @../../../fragment/cameracache/layout/cameras/mk020_0200_cameracache_layout_camera01.usda@
+        )
+        {
+        }
+
+        def Xform "camera_mk020_0210" (
+            customData = {
+                string ASSET_TYPE = "AL_fragment"
+            }
+            prepend references = @../../../fragment/cameracache/layout/cameras/mk020_0210_cameracache_layout_camera01.usda@
+        )
+        {
+        }
+
+        def Xform "camera_mk020_0220" (
+            customData = {
+                string ASSET_TYPE = "AL_fragment"
+            }
+            prepend references = @../../../fragment/cameracache/layout/cameras/mk020_0220_cameracache_layout_camera01.usda@
+        )
+        {
+        }
+
+        def Xform "camera_mk020_0230" (
+            customData = {
+                string ASSET_TYPE = "AL_fragment"
+            }
+            prepend references = @../../../fragment/cameracache/layout/cameras/mk020_0230_cameracache_layout_camera01.usda@
+        )
+        {
+        }
+
+        def Xform "camera_mk020_0240" (
+            customData = {
+                string ASSET_TYPE = "AL_fragment"
+            }
+            prepend references = @../../../fragment/cameracache/layout/cameras/mk020_0240_cameracache_layout_camera01.usda@
+        )
+        {
+        }
+
+        def Xform "camera_mk020_0250" (
+            customData = {
+                string ASSET_TYPE = "AL_fragment"
+            }
+            prepend references = @../../../fragment/cameracache/layout/cameras/mk020_0250_cameracache_layout_camera01.usda@
+        )
+        {
+        }
+
+        def Xform "camera_mk020_0260" (
+            customData = {
+                string ASSET_TYPE = "AL_fragment"
+            }
+            prepend references = @../../../fragment/cameracache/layout/cameras/mk020_0260_cameracache_layout_camera01.usda@
+        )
+        {
+        }
+
+        def Xform "camera_mk020_0270" (
+            customData = {
+                string ASSET_TYPE = "AL_fragment"
+            }
+            prepend references = @../../../fragment/cameracache/layout/cameras/mk020_0270_cameracache_layout_camera01.usda@
+        )
+        {
+        }
+
+        def Xform "camera_mk020_0280" (
+            customData = {
+                string ASSET_TYPE = "AL_fragment"
+            }
+            prepend references = @../../../fragment/cameracache/layout/cameras/mk020_0280_cameracache_layout_camera01.usda@
+        )
+        {
+        }
+    }
+}
+

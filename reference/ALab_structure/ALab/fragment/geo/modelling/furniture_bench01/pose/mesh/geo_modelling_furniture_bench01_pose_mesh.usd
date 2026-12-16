@@ -1,0 +1,105 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+    subLayers = [
+        @../../render_high/mesh/geo_modelling_furniture_bench01_render_high_mesh.usdc@
+    ]
+)
+
+over "GEO"
+{
+    over "benchTop_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "feet1_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "feet2_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "bar_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "bolts_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "rubber_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "woodenBoard_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "woodenBar_M_geo"
+    {
+        point3f[] points = []
+        texCoord2f[] primvars:perfuv
+        texCoord2f[] primvars:st
+    }
+
+    over "drawer_M_hrc"
+    {
+        over "keyHole_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "frame_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "drawer1_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "drawer2_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "drawer3_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+    }
+}
+

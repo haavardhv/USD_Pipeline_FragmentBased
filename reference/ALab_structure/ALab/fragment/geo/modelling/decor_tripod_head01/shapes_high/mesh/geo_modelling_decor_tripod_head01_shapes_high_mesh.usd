@@ -1,0 +1,434 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+)
+
+def Xform "GEO"
+{
+    uniform token[] xformOpOrder = []
+
+    def Xform "tripodHeadUpper01_M_hrc"
+    {
+        uniform token[] xformOpOrder = []
+
+        def Mesh "tripodHeadSideCap01_M_geo"
+        {
+            float3[] extent = [(-0.87328017, 2.6250412, 1.246846), (-0.7352209, 3.566303, 2.188108)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            normal3f[] normals = [] (
+                interpolation = "vertex"
+            )
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.627451, 0.627451, 0.627451)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "vertex"
+            )
+            uniform token subdivisionScheme = "none"
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "tripodHeadPlateAttachment01_M_geo"
+        {
+            float3[] extent = [(-0.000018342735, 2.1464071, 0.6571665), (1.7183857, 4.5975285, 2.775098)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            normal3f[] normals = [] (
+                interpolation = "vertex"
+            )
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.34117648, 0.42352942, 0.2627451)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token subdivisionScheme = "none"
+            uniform token[] xformOpOrder = []
+        }
+
+        def Xform "tripodHeadHandle01_M_hrc"
+        {
+            uniform token[] xformOpOrder = []
+
+            def Mesh "tripodHeadRodAttach01_M_geo"
+            {
+                float3[] extent = [(0.94213325, 3.9353004, 0.27889112), (1.5533642, 4.5465317, 0.8233659)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                normal3f[] normals = [] (
+                    interpolation = "vertex"
+                )
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(0.627451, 0.627451, 0.627451)] (
+                    interpolation = "constant"
+                )
+                float[] primvars:displayOpacity = [1] (
+                    interpolation = "constant"
+                )
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+                uniform token subdivisionScheme = "none"
+                uniform token[] xformOpOrder = []
+            }
+
+            def Mesh "tripodHeadRod01_M_geo"
+            {
+                float3[] extent = [(1.0490205, 2.0459883, -9.4906435), (1.4464757, 4.4396434, 0.94987035)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                normal3f[] normals = [] (
+                    interpolation = "vertex"
+                )
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(0.627451, 0.627451, 0.627451)] (
+                    interpolation = "constant"
+                )
+                float[] primvars:displayOpacity = [1] (
+                    interpolation = "constant"
+                )
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+                uniform token subdivisionScheme = "none"
+                uniform token[] xformOpOrder = []
+            }
+
+            def Mesh "tripodHeadHandle01_M_geo"
+            {
+                float3[] extent = [(0.31877232, -1.3140498, -18.312729), (2.176724, 2.6763396, -9.143619)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                normal3f[] normals = [] (
+                    interpolation = "vertex"
+                )
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(0.20392157, 0.20392157, 0.20392157)] (
+                    interpolation = "constant"
+                )
+                float[] primvars:displayOpacity = [1] (
+                    interpolation = "constant"
+                )
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+                uniform token subdivisionScheme = "none"
+                uniform token[] xformOpOrder = []
+            }
+        }
+
+        def Xform "tripodHeadPlatform01_M_hrc"
+        {
+            uniform token[] xformOpOrder = []
+
+            def Mesh "tripodHeadPlatform01_M_geo"
+            {
+                float3[] extent = [(-2.161675, 4.599368, -3.5581093), (2.161675, 5.0561123, 3.3389778)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                normal3f[] normals = [] (
+                    interpolation = "vertex"
+                )
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(0.627451, 0.627451, 0.627451)] (
+                    interpolation = "constant"
+                )
+                float[] primvars:displayOpacity = [1] (
+                    interpolation = "constant"
+                )
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+                uniform token subdivisionScheme = "none"
+                uniform token[] xformOpOrder = []
+            }
+
+            def Mesh "tripodHeadPlatformRubber01_M_geo"
+            {
+                float3[] extent = [(-2.1319592, 5.0106688, -3.494217), (2.1445622, 5.2441044, 3.2940059)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                normal3f[] normals = [] (
+                    interpolation = "vertex"
+                )
+                point3f[] points = []
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+                uniform token subdivisionScheme = "none"
+                uniform token[] xformOpOrder = []
+            }
+
+            def Mesh "tripodHeadPlatformPin01_M_geo"
+            {
+                float3[] extent = [(-0.32, 4.761062, 1.3892281), (0.32, 5.262079, 2.029228)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                normal3f[] normals = [] (
+                    interpolation = "vertex"
+                )
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(0.627451, 0.627451, 0.627451)] (
+                    interpolation = "constant"
+                )
+                float[] primvars:displayOpacity = [1] (
+                    interpolation = "constant"
+                )
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+                uniform token subdivisionScheme = "none"
+                uniform token[] xformOpOrder = []
+            }
+
+            def Mesh "tripodHeadPlatformMountKnob01_M_geo"
+            {
+                float3[] extent = [(-0.71266174, 4.2698727, -1.9450136), (0.7126627, 5.6703763, -0.5196886)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                normal3f[] normals = [] (
+                    interpolation = "vertex"
+                )
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(0.627451, 0.627451, 0.627451)] (
+                    interpolation = "constant"
+                )
+                float[] primvars:displayOpacity = [1] (
+                    interpolation = "constant"
+                )
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+                uniform token subdivisionScheme = "none"
+                uniform token[] xformOpOrder = []
+            }
+        }
+
+        def Mesh "tripodHeadTiltKnob01_M_geo"
+        {
+            float3[] extent = [(0.6306951, 2.380505, 1.00347), (2.2173064, 3.8058295, 2.4287949)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            normal3f[] normals = [] (
+                interpolation = "vertex"
+            )
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.627451, 0.627451, 0.627451)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token subdivisionScheme = "none"
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "tripodHeadScrewhead01_M_geo"
+        {
+            float3[] extent = [(1.0202019, 3.7814531, 1.4892809), (1.4752958, 3.939609, 1.942984)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            normal3f[] normals = [] (
+                interpolation = "vertex"
+            )
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.627451, 0.627451, 0.627451)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token subdivisionScheme = "none"
+            uniform token[] xformOpOrder = []
+        }
+    }
+
+    def Mesh "tripodHeadBaseMid01_M_geo"
+    {
+        float3[] extent = [(-2.8925567, 0.41722536, -2.8925555), (2.8925571, 0.9542084, 2.8801308)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        normal3f[] normals = [] (
+            interpolation = "vertex"
+        )
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.627451, 0.627451, 0.627451)] (
+            interpolation = "constant"
+        )
+        float[] primvars:displayOpacity = [1] (
+            interpolation = "constant"
+        )
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token subdivisionScheme = "none"
+        uniform token[] xformOpOrder = []
+    }
+
+    def Mesh "tripodHeadBaseLower01_M_geo"
+    {
+        float3[] extent = [(-2.7313294, 1.1920929e-7, -2.731329), (2.7313302, 0.5029067, 2.7313294)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        normal3f[] normals = [] (
+            interpolation = "vertex"
+        )
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.33333334, 0.33333334, 0.33333334)] (
+            interpolation = "constant"
+        )
+        float[] primvars:displayOpacity = [1] (
+            interpolation = "constant"
+        )
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token subdivisionScheme = "none"
+        uniform token[] xformOpOrder = []
+    }
+
+    def Mesh "tripodHeadBaseCentre01_M_geo"
+    {
+        float3[] extent = [(-0.39958787, 1.8178878, -0.39958787), (0.39958787, 2.0542893, 0.39958787)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        normal3f[] normals = [] (
+            interpolation = "vertex"
+        )
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.6862745, 0.21176471, 0.23529412)] (
+            interpolation = "constant"
+        )
+        float[] primvars:displayOpacity = [1] (
+            interpolation = "constant"
+        )
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token subdivisionScheme = "none"
+        uniform token[] xformOpOrder = []
+    }
+
+    def Mesh "tripodHeadBaseMain01_M_geo"
+    {
+        float3[] extent = [(-2.837961, 0.9353874, -2.837964), (2.837962, 4.0334263, 2.8379593)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        normal3f[] normals = [] (
+            interpolation = "vertex"
+        )
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.34117648, 0.42352942, 0.2627451)] (
+            interpolation = "constant"
+        )
+        float[] primvars:displayOpacity = [1] (
+            interpolation = "constant"
+        )
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token subdivisionScheme = "none"
+        uniform token[] xformOpOrder = []
+    }
+
+    def Mesh "tripodHeadBaseKnob01_M_geo"
+    {
+        float3[] extent = [(-2.2858634, 1.2963829, -1.9354064), (-1.233593, 2.0851865, -0.8831358)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        normal3f[] normals = [] (
+            interpolation = "vertex"
+        )
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.627451, 0.627451, 0.627451)] (
+            interpolation = "constant"
+        )
+        float[] primvars:displayOpacity = [1] (
+            interpolation = "constant"
+        )
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token subdivisionScheme = "none"
+        uniform token[] xformOpOrder = []
+    }
+}
+

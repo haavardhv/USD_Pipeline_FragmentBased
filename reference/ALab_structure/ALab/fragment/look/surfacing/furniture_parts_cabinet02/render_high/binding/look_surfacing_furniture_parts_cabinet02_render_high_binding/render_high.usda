@@ -1,0 +1,285 @@
+#usda 1.0
+(
+    defaultPrim = "root"
+    framesPerSecond = 24
+    metersPerUnit = 1
+    timeCodesPerSecond = 24
+)
+
+over "root"
+{
+    def Scope "MATERIAL"
+    {
+        def Material "usd_preview_proxy"
+        {
+            token outputs:displacement.connect = </root/MATERIAL/usd_preview_proxy/preview_material2.outputs:displacement>
+            token outputs:surface.connect = </root/MATERIAL/usd_preview_proxy/preview_material2.outputs:surface>
+
+            def Shader "preview_material2"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.18, 0.18, 0.18)
+                color3f inputs:diffuseColor.connect = </root/MATERIAL/usd_preview_proxy/preview_color_usduvtexture.outputs:rgb>
+                float inputs:ior = 1.4
+                float inputs:roughness = 0.6
+                token outputs:displacement
+                token outputs:surface
+            }
+
+            def Shader "preview_color_usduvtexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../texture/look_surfacing_furniture_parts_cabinet02_render_high_texture/furniture_parts_cabinet02_proxy_role_preview_texture.jpg@
+                float2 inputs:st.connect = </root/MATERIAL/usd_preview_proxy/preview_usdprimvarreader.outputs:result>
+                custom token inputs:wrapS = "repeat"
+                custom token inputs:wrapT = "repeat"
+                vector3f outputs:rgb
+            }
+
+            def Shader "preview_usdprimvarreader"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                string inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+
+        def Material "usd_preview"
+        {
+            token outputs:displacement.connect = </root/MATERIAL/usd_preview/preview_material.outputs:displacement>
+            token outputs:surface.connect = </root/MATERIAL/usd_preview/preview_material.outputs:surface>
+
+            def Shader "preview_material"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0.18, 0.18, 0.18)
+                color3f inputs:diffuseColor.connect = </root/MATERIAL/usd_preview/preview_color_usduvtexture.outputs:rgb>
+                float inputs:ior = 1.4
+                float inputs:opacity.connect = </root/MATERIAL/usd_preview/preview_opacity_usduvtexture.outputs:r>
+                float inputs:roughness = 0.6
+                token outputs:displacement
+                token outputs:surface
+            }
+
+            def Shader "preview_color_usduvtexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../texture/look_surfacing_furniture_parts_cabinet02_render_high_texture/furniture_parts_cabinet02_role_preview_texture.jpg@
+                float2 inputs:st.connect = </root/MATERIAL/usd_preview/preview_usdprimvarreader.outputs:result>
+                custom token inputs:wrapS = "repeat"
+                custom token inputs:wrapT = "repeat"
+                vector3f outputs:rgb
+            }
+
+            def Shader "preview_usdprimvarreader"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                string inputs:varname = "perfuv"
+                float2 outputs:result
+            }
+
+            def Shader "preview_opacity_usduvtexture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../texture/look_surfacing_furniture_parts_cabinet02_render_high_texture/furniture_parts_cabinet02_opacity_role_preview_texture.jpg@
+                float2 inputs:st.connect = </root/MATERIAL/usd_preview/preview_usdprimvarreader.outputs:result>
+                custom token inputs:wrapS = "repeat"
+                custom token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+
+        def Material "usd_full" (
+            active = true
+        )
+        {
+            token outputs:displacement.connect = </root/MATERIAL/usd_full/full_generic_material.outputs:displacement>
+            token outputs:surface.connect = </root/MATERIAL/usd_full/full_generic_material.outputs:surface>
+
+            def Shader "full_generic_material"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor.connect = </root/MATERIAL/usd_full/full_color_texture.outputs:rgb>
+                float inputs:ior.connect = </root/MATERIAL/usd_full/full_ior_texture.outputs:r>
+                float inputs:metallic.connect = </root/MATERIAL/usd_full/full_metallic_texture.outputs:r>
+                normal3f inputs:normal.connect = </root/MATERIAL/usd_full/full_normal_texture.outputs:rgb>
+                float inputs:occlusion.connect = </root/MATERIAL/usd_full/full_ao_texture.outputs:r>
+                float inputs:opacity.connect = </root/MATERIAL/usd_full/full_opacity_texture.outputs:r>
+                float inputs:roughness.connect = </root/MATERIAL/usd_full/full_roughness_texture.outputs:r>
+                token outputs:displacement
+                token outputs:surface
+            }
+
+            def Shader "full_color_texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../texture/look_surfacing_furniture_parts_cabinet02_render_high_texture/furniture_parts_cabinet02_surfaceColor.<UDIM>.exr@
+                float2 inputs:st.connect = </root/MATERIAL/usd_full/full_usdprimvarreader.outputs:result>
+                custom token inputs:wrapS = "repeat"
+                custom token inputs:wrapT = "repeat"
+                vector3f outputs:rgb
+            }
+
+            def Shader "full_usdprimvarreader"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                string inputs:varname = "st"
+                float2 outputs:result
+            }
+
+            def Shader "full_metallic_texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../texture/look_surfacing_furniture_parts_cabinet02_render_high_texture/furniture_parts_cabinet02_metallic.<UDIM>.exr@
+                float2 inputs:st.connect = </root/MATERIAL/usd_full/full_usdprimvarreader.outputs:result>
+                custom token inputs:wrapS = "repeat"
+                custom token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+
+            def Shader "full_roughness_texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../texture/look_surfacing_furniture_parts_cabinet02_render_high_texture/furniture_parts_cabinet02_roughness.<UDIM>.exr@
+                float2 inputs:st.connect = </root/MATERIAL/usd_full/full_usdprimvarreader.outputs:result>
+                custom token inputs:wrapS = "repeat"
+                custom token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+
+            def Shader "full_opacity_texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../texture/look_surfacing_furniture_parts_cabinet02_render_high_texture/furniture_parts_cabinet02_opacity.<UDIM>.exr@
+                float2 inputs:st.connect = </root/MATERIAL/usd_full/full_usdprimvarreader.outputs:result>
+                custom token inputs:wrapS = "repeat"
+                custom token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+
+            def Shader "full_ior_texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../texture/look_surfacing_furniture_parts_cabinet02_render_high_texture/furniture_parts_cabinet02_ior.<UDIM>.exr@
+                float2 inputs:st.connect = </root/MATERIAL/usd_full/full_usdprimvarreader.outputs:result>
+                custom token inputs:wrapS = "repeat"
+                custom token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+
+            def Shader "full_normal_texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                float4 inputs:bias = (-1, -1, -1, -1)
+                asset inputs:file = @../../texture/look_surfacing_furniture_parts_cabinet02_render_high_texture/furniture_parts_cabinet02_ntu.<UDIM>.exr@
+                float4 inputs:scale = (2, 2, 2, 2)
+                float2 inputs:st.connect = </root/MATERIAL/usd_full/full_usdprimvarreader.outputs:result>
+                custom token inputs:wrapS = "repeat"
+                custom token inputs:wrapT = "repeat"
+                vector3f outputs:rgb
+            }
+
+            def Shader "full_ao_texture"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file = @../../texture/look_surfacing_furniture_parts_cabinet02_render_high_texture/furniture_parts_cabinet02_ao.<UDIM>.exr@
+                float2 inputs:st.connect = </root/MATERIAL/usd_full/full_usdprimvarreader.outputs:result>
+                custom token inputs:wrapS = "repeat"
+                custom token inputs:wrapT = "repeat"
+                float outputs:r
+            }
+        }
+    }
+
+    over "GEO" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding:full = </root/MATERIAL/usd_full>
+        rel material:binding:preview = </root/MATERIAL/usd_preview>
+
+        over "cabinet02_M_hrc"
+        {
+            over "cabinet02_M_drawers_hrc"
+            {
+                over "cabinet02_M_drawer01_geo"
+                {
+                    token primvars:glimpse:mode:shadow = "transparent"
+                }
+
+                over "cabinet02_M_drawer02_geo"
+                {
+                    token primvars:glimpse:mode:shadow = "transparent"
+                }
+
+                over "cabinet02_M_drawer03_geo"
+                {
+                    token primvars:glimpse:mode:shadow = "transparent"
+                }
+
+                over "cabinet02_M_drawer04_geo"
+                {
+                    token primvars:glimpse:mode:shadow = "transparent"
+                }
+
+                over "cabinet02_M_drawer05_geo"
+                {
+                    token primvars:glimpse:mode:shadow = "transparent"
+                }
+
+                over "cabinet02_M_drawer06_geo"
+                {
+                    token primvars:glimpse:mode:shadow = "transparent"
+                }
+
+                over "cabinet02_M_drawer07_geo"
+                {
+                    token primvars:glimpse:mode:shadow = "transparent"
+                }
+
+                over "cabinet02_M_drawer08_geo"
+                {
+                    token primvars:glimpse:mode:shadow = "transparent"
+                }
+
+                over "cabinet02_M_drawer09_geo"
+                {
+                    token primvars:glimpse:mode:shadow = "transparent"
+                }
+
+                over "cabinet02_M_drawer10_geo"
+                {
+                    token primvars:glimpse:mode:shadow = "transparent"
+                }
+
+                over "cabinet02_M_drawer11_geo"
+                {
+                    token primvars:glimpse:mode:shadow = "transparent"
+                }
+
+                over "cabinet02_M_drawer12_geo"
+                {
+                    token primvars:glimpse:mode:shadow = "transparent"
+                }
+            }
+        }
+    }
+
+    over "GEO_PROXY" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding:preview = </root/MATERIAL/usd_preview_proxy>
+
+        over "mesh"
+        {
+            float[] primvars:displayOpacity = None
+        }
+
+        over "transparent_mesh"
+        {
+            float[] primvars:displayOpacity = None
+        }
+    }
+}
+

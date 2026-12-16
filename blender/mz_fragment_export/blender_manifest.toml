@@ -1,0 +1,16 @@
+schema_version = "1.0.0"
+
+id = "mz_fragment_export"
+version = "1.0.0"
+name = "Mz Fragment Export"
+tagline = "Publish the collections under Export as geo fragment files"
+maintainer = "Havard"
+type = "add-on"
+tags = ["Import-Export", "Pipeline"]
+
+blender_version_min = "5.3.0"
+
+license = ["SPDX:GPL-3.0-or-later"]
+
+[permissions]
+files = "Writes geo fragment files into the project tree"

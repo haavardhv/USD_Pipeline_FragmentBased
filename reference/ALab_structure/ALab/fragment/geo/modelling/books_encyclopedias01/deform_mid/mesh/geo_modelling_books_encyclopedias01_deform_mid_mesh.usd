@@ -1,0 +1,497 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+)
+
+def Xform "GEO"
+{
+    custom string alusd_originalName = "books_encyclopedias01_base_NS:GEO"
+    uniform token[] xformOpOrder = []
+
+    def Xform "encyclopedia_01"
+    {
+        custom string alusd_originalName = "books_encyclopedias01_base_NS:encyclopedia_01"
+        uniform token[] xformOpOrder = []
+
+        def Mesh "encyclopedia1_cover_M_geo"
+        {
+            custom string alusd_originalName = "books_encyclopedias01_base_NS:cover_M_geo"
+            float3[] extent = [(-6.79881, -0.040903993, -7.7824764), (6.7623343, 18.345064, -5.0101833)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.4418654, 0.30812287, 0.11552661)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "encyclopedia1_labels_M_geo"
+        {
+            custom string alusd_originalName = "books_encyclopedias01_base_NS:labels_M_geo"
+            float3[] extent = [(6.370297, 2.868897, -7.5891848), (6.7939324, 5.923019, -5.2167025)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.76, 0.50163424, 0.17480001)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "encyclopedia1_pages_M_geo"
+        {
+            custom string alusd_originalName = "books_encyclopedias01_base_NS:pages_M_geo"
+            float3[] extent = [(-6.5850973, 0.18591312, -7.562548), (6.5013185, 18.197655, -5.228514)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.78431374, 0.78431374, 0.78431374)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+
+    def Xform "encyclopedia_02"
+    {
+        custom string alusd_originalName = "books_encyclopedias01_base_NS:encyclopedia_02"
+        uniform token[] xformOpOrder = []
+
+        def Mesh "encyclopedia2_cover_M_geo"
+        {
+            custom string alusd_originalName = "books_encyclopedias01_base_NS:cover_M_geo"
+            float3[] extent = [(-6.432662, -0.0217932, -5.028889), (7.1174936, 18.339758, -2.7240381)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.4418654, 0.30812287, 0.11552661)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "encyclopedia2_labels_M_geo"
+        {
+            custom string alusd_originalName = "books_encyclopedias01_base_NS:labels_M_geo"
+            float3[] extent = [(6.738586, 2.8905568, -5.0372887), (7.1490936, 5.9155283, -2.715908)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.76, 0.50163424, 0.17480001)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "encyclopedia2_pages_M_geo"
+        {
+            custom string alusd_originalName = "books_encyclopedias01_base_NS:pages_M_geo"
+            float3[] extent = [(-6.221609, 0.20109907, -4.817807), (6.85646, 18.204239, -2.93512)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.78431374, 0.78431374, 0.78431374)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+
+    def Xform "encyclopedia_03"
+    {
+        custom string alusd_originalName = "books_encyclopedias01_base_NS:encyclopedia_03"
+        uniform token[] xformOpOrder = []
+
+        def Mesh "encyclopedia3_pages_M_geo"
+        {
+            custom string alusd_originalName = "books_encyclopedias01_base_NS:pages_M_geo"
+            float3[] extent = [(-6.4896173, 0.19311827, -2.5329556), (6.588463, 18.194366, -0.56076217)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.78431374, 0.78431374, 0.78431374)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "encyclopedia3_labels_M_geo"
+        {
+            custom string alusd_originalName = "books_encyclopedias01_base_NS:labels_M_geo"
+            float3[] extent = [(6.4706044, 2.878959, -2.7146637), (6.8810964, 5.920711, -0.47970092)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.76, 0.50163424, 0.17480001)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "encyclopedia3_cover_M_geo"
+        {
+            custom string alusd_originalName = "books_encyclopedias01_base_NS:cover_M_geo"
+            float3[] extent = [(-6.7006736, -0.032010674, -2.736714), (6.8494964, 18.344128, -0.3587885)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.4418654, 0.30812287, 0.11552661)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+
+    def Xform "encyclopedia_04"
+    {
+        custom string alusd_originalName = "books_encyclopedias01_base_NS:encyclopedia_04"
+        uniform token[] xformOpOrder = []
+
+        def Mesh "encyclopedia4_pages_M_geo"
+        {
+            custom string alusd_originalName = "books_encyclopedias01_base_NS:pages_M_geo"
+            float3[] extent = [(-6.4287944, 0.20109907, -0.10168886), (6.657929, 18.204239, 1.9340171)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.78431374, 0.78431374, 0.78431374)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "encyclopedia4_labels_M_geo"
+        {
+            custom string alusd_originalName = "books_encyclopedias01_base_NS:labels_M_geo"
+            float3[] extent = [(6.5488977, 2.8905568, -0.32284957), (6.9505415, 5.9155283, 1.9985733)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.76, 0.50163424, 0.17480001)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "encyclopedia4_cover_M_geo"
+        {
+            custom string alusd_originalName = "books_encyclopedias01_base_NS:cover_M_geo"
+            float3[] extent = [(-6.6426163, -0.0217932, -0.31642193), (6.9189434, 18.339758, 2.1485548)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.4418654, 0.30812287, 0.11552661)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+
+    def Xform "encyclopedia_05"
+    {
+        custom string alusd_originalName = "books_encyclopedias01_base_NS:encyclopedia_05"
+        uniform token[] xformOpOrder = []
+
+        def Mesh "encyclopedia5_cover_M_geo"
+        {
+            custom string alusd_originalName = "books_encyclopedias01_base_NS:cover_M_geo"
+            float3[] extent = [(-6.3093176, -0.0217932, 2.0132284), (7.240838, 18.339758, 4.3180795)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.4418654, 0.30812287, 0.11552661)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "encyclopedia5_labels_M_geo"
+        {
+            custom string alusd_originalName = "books_encyclopedias01_base_NS:labels_M_geo"
+            float3[] extent = [(6.8619304, 2.8905568, 2.0048287), (7.272438, 5.9155283, 4.3262095)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.76, 0.50163424, 0.17480001)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "encyclopedia5_pages_M_geo"
+        {
+            custom string alusd_originalName = "books_encyclopedias01_base_NS:pages_M_geo"
+            float3[] extent = [(-6.0982647, 0.20109907, 2.2243104), (6.9798045, 18.204239, 4.1069975)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.78431374, 0.78431374, 0.78431374)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+
+    def Xform "encyclopedia_06"
+    {
+        custom string alusd_originalName = "books_encyclopedias01_base_NS:encyclopedia_06"
+        uniform token[] xformOpOrder = []
+
+        def Mesh "encyclopedia6_pages_M_geo"
+        {
+            custom string alusd_originalName = "books_encyclopedias01_base_NS:pages_M_geo"
+            float3[] extent = [(-6.493762, 0.19662851, 4.5317817), (6.597429, 18.208942, 6.7246103)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.78431374, 0.78431374, 0.78431374)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "encyclopedia6_labels_M_geo"
+        {
+            custom string alusd_originalName = "books_encyclopedias01_base_NS:labels_M_geo"
+            float3[] extent = [(6.482497, 2.8840978, 4.3771014), (6.8897886, 5.9184413, 6.715068)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.76, 0.50163424, 0.17480001)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "encyclopedia6_cover_M_geo"
+        {
+            custom string alusd_originalName = "books_encyclopedias01_base_NS:cover_M_geo"
+            float3[] extent = [(-6.708669, -0.027520709, 4.314436), (6.85846, 18.34248, 6.9421234)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.4418654, 0.30812287, 0.11552661)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+}
+

@@ -1,0 +1,98 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+)
+
+def Xform "GEO"
+{
+    custom string alusd_originalName = "electronics_wire_spool02_base_NS:GEO"
+    uniform token[] xformOpOrder = []
+
+    def Mesh "innerWire_M_geo"
+    {
+        custom string alusd_originalName = "electronics_wire_spool01_base_NS:innerWire_M_geo"
+        float3[] extent = [(-1.7087077, 0.08388356, -2.48386), (3.8291938, 6.4035163, 2.4653642)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        bool glimpse:subdiv:keepUvBoundary = 0
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.28, 0.13682921, 0.09408001)] (
+            interpolation = "constant"
+        )
+        float[] primvars:displayOpacity = [1] (
+            interpolation = "constant"
+        )
+        texCoord2f[] primvars:perfuv = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:perfuv:indices = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token[] xformOpOrder = []
+    }
+
+    def Mesh "wire_M_geo"
+    {
+        custom string alusd_originalName = "electronics_wire_spool01_base_NS:wire_M_geo"
+        float3[] extent = [(-2.5080028, -0.19467866, -4.9895473), (4.252323, 6.586585, 3.5832558)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        bool glimpse:subdiv:keepUvBoundary = 0
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.527, 0.174731, 0.096441016)] (
+            interpolation = "constant"
+        )
+        float[] primvars:displayOpacity = [1] (
+            interpolation = "constant"
+        )
+        texCoord2f[] primvars:perfuv = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:perfuv:indices = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token[] xformOpOrder = []
+    }
+
+    def Mesh "spool_M_geo"
+    {
+        custom string alusd_originalName = "electronics_wire_spool01_base_NS:spool_M_geo"
+        float3[] extent = [(-3.167358, -0.5231711, -3.8332758), (4.4871006, 7.070677, 3.8603725)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        bool glimpse:subdiv:keepUvBoundary = 0
+        point3f[] points = []
+        color3f[] primvars:displayColor = [] (
+            interpolation = "faceVarying"
+        )
+        float[] primvars:displayOpacity = [] (
+            interpolation = "faceVarying"
+        )
+        texCoord2f[] primvars:perfuv = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:perfuv:indices = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token[] xformOpOrder = []
+    }
+}
+

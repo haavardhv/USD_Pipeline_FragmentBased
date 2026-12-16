@@ -1,0 +1,184 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+    upAxis = "Y"
+)
+
+def Xform "GEO"
+{
+    def Mesh "sheetInsp05_M_geo"
+    {
+        uniform bool doubleSided = 1
+        float3[] extent = [(-243.23831, 0.14807078, 310.78864), (-141.30925, 221.73883, 417.21194)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.627451, 0.627451, 0.627451)] (
+            customData = {
+                dictionary Maya = {
+                    bool clamped = 1
+                }
+            }
+        )
+        int[] primvars:displayColor:indices = [0]
+        texCoord2f[] primvars:perfuv = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:perfuv:indices = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Mesh "sheetInsp04_M_geo"
+    {
+        uniform bool doubleSided = 1
+        float3[] extent = [(-170.0805, -2.1681697, 322.80392), (27.178299, 103.828316, 410.44983)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.627451, 0.627451, 0.627451)] (
+            customData = {
+                dictionary Maya = {
+                    bool clamped = 1
+                }
+            }
+        )
+        int[] primvars:displayColor:indices = [0]
+        texCoord2f[] primvars:perfuv = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:perfuv:indices = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Mesh "sheetInsp03_M_geo"
+    {
+        uniform bool doubleSided = 1
+        float3[] extent = [(-176.57773, 0.14839968, 270.4308), (-97.7776, 70.373856, 357.12662)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.627451, 0.627451, 0.627451)] (
+            customData = {
+                dictionary Maya = {
+                    bool clamped = 1
+                }
+            }
+        )
+        int[] primvars:displayColor:indices = [0]
+        texCoord2f[] primvars:perfuv = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:perfuv:indices = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Mesh "sheetInsp02_M_geo"
+    {
+        uniform bool doubleSided = 1
+        float3[] extent = [(-34.144165, 0.14223261, 299.3611), (81.699356, 103.273636, 390.67767)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.627451, 0.627451, 0.627451)] (
+            customData = {
+                dictionary Maya = {
+                    bool clamped = 1
+                }
+            }
+        )
+        int[] primvars:displayColor:indices = [0]
+        texCoord2f[] primvars:perfuv = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:perfuv:indices = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Mesh "sheetInsp01_M_geo"
+    {
+        uniform bool doubleSided = 1
+        float3[] extent = [(-78.29421, 0.030035568, 235.37505), (55.516087, 113.89812, 352.6036)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.627451, 0.627451, 0.627451)] (
+            customData = {
+                dictionary Maya = {
+                    bool clamped = 1
+                }
+            }
+        )
+        int[] primvars:displayColor:indices = [0]
+        texCoord2f[] primvars:perfuv = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:perfuv:indices = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+}
+

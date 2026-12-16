@@ -1,0 +1,38 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+)
+
+def Xform "GEO"
+{
+    custom string alusd_originalName = "vegetation_bonsai_twig03_base_NS:GEO"
+    uniform token[] xformOpOrder = []
+
+    def Mesh "vegetation_bonsai_twig03_base_geo"
+    {
+        custom string alusd_originalName = "vegetation_bonsai_twig03_base_NS:vegetation_bonsai_twig03_base_geo"
+        float3[] extent = [(-0.37162408, -0.070813805, -0.102386236), (0.06337621, 0.9774742, 0.099542856)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        normal3f[] normals = [] (
+            interpolation = "faceVarying"
+        )
+        point3f[] points = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        color4f[] primvars:SculptFreezeColorTemp = [(0.18, 0.18, 0.18, 1)] (
+            interpolation = "constant"
+        )
+        color4f[] primvars:SculptMaskColorTemp = [(0.18, 0.18, 0.18, 1)] (
+            interpolation = "constant"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token subdivisionScheme = "none"
+        uniform token[] xformOpOrder = []
+    }
+}
+

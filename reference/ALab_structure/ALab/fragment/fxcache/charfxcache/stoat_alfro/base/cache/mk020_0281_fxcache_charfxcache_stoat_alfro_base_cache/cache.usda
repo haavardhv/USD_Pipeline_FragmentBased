@@ -1,0 +1,86 @@
+#usda 1.0
+(
+    framesPerSecond = 24
+    metersPerUnit = 1
+    timeCodesPerSecond = 24
+    upAxis = "Y"
+)
+
+over "root"
+{
+    over "stoat" (
+        variants = {
+            string hasanimfx = "off"
+        }
+        append variantSets = "geo"
+    )
+    {
+        variantSet "geo" = {
+            "render_high" (
+                append variantSets = "geo"
+            ) {
+                over "body_M_hrc" (
+                    append variantSets = "geo"
+                )
+                {
+                    variantSet "geo" = {
+                        "render_high" {
+                            over "GEO" (
+                                prepend payload = @./clip.usda@</root/stoat/body_M_hrc/GEO>
+                            )
+                            {
+                                over "alfro_tail_main" (
+                                    customData = {
+                                        string charFxRigId = "1832146464"
+                                    }
+                                )
+                                {
+                                    custom token hasDynamics = "charfx"
+
+                                    over "procedural"
+                                    {
+                                        string primvarFilter = "* ^pCaptPts* ^pCaptWeights* ^full_groom_length ^segementPercentOfHair ^procedural_path ^binding_mode"
+
+                                        over "GeometryImportParameters"
+                                        {
+                                            string alf:param:primpathRenderCurves = "../curves"
+                                        }
+
+                                        over "RenderParameters"
+                                        {
+                                            int alf:param:bindingMode = 2
+                                            int alf:param:levelOfDetail = 100
+                                        }
+                                    }
+                                }
+                            }
+
+                        }
+                    }
+                }
+                variantSet "geo" = {
+                    "render_high" {
+                        over "body_M_hrc" (
+                            append variantSets = "geo"
+                        )
+                        {
+                            variantSet "geo" = {
+                                "render_high" {
+                                    over "GEO" (
+                                        prepend payload = @./clip.usda@</root/stoat/body_M_hrc/GEO>
+                                    )
+                                    {
+                                    }
+
+                                }
+                            }
+                        }
+
+                    }
+                }
+
+            }
+        }
+    }
+}
+

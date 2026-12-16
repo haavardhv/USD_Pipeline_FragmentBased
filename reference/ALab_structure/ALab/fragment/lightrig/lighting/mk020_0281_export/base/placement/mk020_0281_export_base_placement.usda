@@ -1,0 +1,2126 @@
+#usda 1.0
+(
+    defaultPrim = "root"
+)
+
+def "root"
+{
+    def Xform "lightrig01" (
+        kind = "lightrig"
+    )
+    {
+        def Xform "lights" (
+            kind = "lights"
+        )
+        {
+            bool gripPrim = 1
+            double gripPrimNodeCount = 2
+            token visibility = "inherited"
+            float3 xformOp:rotateXYZ = (0, 0, 0)
+            float3 xformOp:scale = (1, 1, 1)
+            float3 xformOp:translate = (0, 0, 0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+
+            def Xform "set"
+            {
+                bool gripPrim = 1
+                double gripPrimNodeCount = 2
+                token visibility = "inherited"
+                float3 xformOp:rotateXYZ = (0, 0, 0)
+                float3 xformOp:scale = (1, 1, 1)
+                float3 xformOp:translate = (0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+
+                def Xform "exterior"
+                {
+                    bool gripPrim = 1
+                    double gripPrimNodeCount = 1
+                    token visibility = "inherited"
+                    float3 xformOp:rotateXYZ = (0, 0, 0)
+                    float3 xformOp:scale = (1, 1, 1)
+                    float3 xformOp:translate = (0, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+
+                    def DomeLight "lgt_env_dome" (
+                        prepend apiSchemas = ["GlimpseDomeLightAPI", "CollectionAPI:lightLink", "CollectionAPI:shadowLink", "LuxShadowAPI"]
+                    )
+                    {
+                        bool collection:lightLink:includeRoot = 1
+                        add rel collection:shadowLink:excludes = </root/dmp_skydome_alab01>
+                        uniform bool collection:shadowLink:includeRoot = 1
+                        rel collection:shadowLink:includes
+                        bool displayMap = 0
+                        float drawScale = 10
+                        rel filters
+                        bool glimpse:generateLensFlares = 0
+                        float glimpse:lensFlareIntensityStops = 0
+                        asset glimpse:lightMap = None
+                        bool glimpse:maintainPower = 1
+                        int glimpse:maxBounces = -1
+                        uniform bool glimpse:shadowLink:exclusive = 1
+                        float glimpse:shadowMaxDist = None
+                        bool glimpse:useFilters = 1
+                        bool glimpse:usePortals = 1
+                        bool gripPrim = 1
+                        double gripPrimNodeCount = 1
+                        float3 inputs:color = (1, 1, 1)
+                        float inputs:intensity = 1
+                        asset inputs:texture:file = @../texture/dmp_skydome_alab01_std01_render_high_texture/nuke_texture_export.exr@
+                        float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                        float primvars:glimpse:lightCullingDistance = -1
+                        string primvars:glimpse:lightGroup = "env"
+                        bool primvars:glimpse:visibility:diffuse = 1
+                        bool primvars:glimpse:visibility:specular = 1
+                        bool primvars:glimpse:visibility:transmission = 1
+                        token visibility = "inherited"
+                        float3 xformOp:rotateXYZ = (0, 0, 0)
+                        float3 xformOp:translate = (0, 0, 0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                    }
+
+                    def DistantLight "lgt_sun_distant" (
+                        prepend apiSchemas = ["GlimpseDistantLightAPI", "GlimpseProjectionLightAPI", "CollectionAPI:lightLink", "CollectionAPI:shadowLink", "LuxShadowAPI"]
+                    )
+                    {
+                        bool collection:lightLink:includeRoot = 1
+                        rel collection:shadowLink:excludes = [
+                            </root/alab_set01/lab_structure01_0001/wall04/structure_window_louvered02_0001>,
+                            </root/alab_set01/lab_structure01_0001/wall04/structure_window_louvered02_0002>,
+                            </root/dmp_skydome_alab01>,
+                        ]
+                        uniform bool collection:shadowLink:includeRoot = 1
+                        rel collection:shadowLink:includes
+                        float drawScale = 100
+                        rel filters
+                        bool glimpse:enableShadowFringe = 0
+                        bool glimpse:generateLensFlares = 0
+                        float glimpse:lensFlareIntensityStops = 0
+                        asset glimpse:lightMap = None
+                        bool glimpse:maintainPower = 1
+                        token glimpse:mapMode = "black"
+                        float2 glimpse:mapOffset = (0, 0)
+                        float2 glimpse:mapScale = (0, 0)
+                        int glimpse:maxBounces = -1
+                        token glimpse:projectionMode = "gel"
+                        float glimpse:shadowFringeSize = 1
+                        uniform bool glimpse:shadowLink:exclusive = 1
+                        float glimpse:shadowMaxDist = None
+                        token glimpse:shape = "circle"
+                        bool glimpse:useFilters = 1
+                        bool gripPrim = 1
+                        double gripPrimNodeCount = 1
+                        float inputs:angle = 20
+                        float3 inputs:color = (1.3, 0.9, 0.4)
+                        float inputs:intensity = 256.48273
+                        asset inputs:texture:file = @@
+                        float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                        float primvars:glimpse:lightCullingDistance = -1
+                        string primvars:glimpse:lightGroup = "sun_dist"
+                        bool primvars:glimpse:visibility:diffuse = 1
+                        bool primvars:glimpse:visibility:specular = 1
+                        bool primvars:glimpse:visibility:transmission = 1
+                        token visibility = "inherited"
+                        float3 xformOp:rotateXYZ = (-15.203389, 38.033924, 1.8245751)
+                        float3 xformOp:translate = (418.00958, 168.26164, 217.9665)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                    }
+
+                    def RectLight "lgt_sun_area_01" (
+                        prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI", "CollectionAPI:lightLink", "CollectionAPI:shadowLink", "LuxShadowAPI"]
+                    )
+                    {
+                        bool collection:lightLink:includeRoot = 1
+                        rel collection:shadowLink:excludes = [
+                            </root/alab_set01/lab_structure01_0001/wall04/structure_window_louvered02_0001>,
+                            </root/alab_set01/lab_structure01_0001/wall04/structure_window_louvered02_0002>,
+                        ]
+                        uniform bool collection:shadowLink:includeRoot = 1
+                        #rel collection:shadowLink:includes
+                        rel filters
+                        bool glimpse:enableShadowFringe = 0
+                        bool glimpse:generateLensFlares = 0
+                        float glimpse:lensFlareIntensityStops = 0
+                        asset glimpse:lightMap = None
+                        bool glimpse:maintainPower = 1
+                        int glimpse:maxBounces = -1
+                        float glimpse:radius = 1
+                        float glimpse:shadowFringeSize = 1
+                        uniform bool glimpse:shadowLink:exclusive = 1
+                        float glimpse:shadowMaxDist = None
+                        bool glimpse:useFilters = 1
+                        bool gripPrim = 1
+                        double gripPrimNodeCount = 1
+                        float3 inputs:color = (1.3, 0.9, 0.4)
+                        float inputs:height = 10
+                        float inputs:intensity = 11585.237
+                        asset inputs:shaping:ies:file = @@
+                        bool inputs:shaping:ies:normalize = 0
+                        asset inputs:texture:file = @@
+                        float inputs:width = 10
+                        float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                        float primvars:glimpse:lightCullingDistance = -1
+                        string primvars:glimpse:lightGroup = "sun"
+                        bool primvars:glimpse:visibility:diffuse = 1
+                        bool primvars:glimpse:visibility:specular = 1
+                        bool primvars:glimpse:visibility:transmission = 1
+                        token visibility = "inherited"
+                        float3 xformOp:rotateXYZ = (-69.04334, 18.848923, -7.0941067)
+                        float3 xformOp:translate = (342.881, 193.14362, 188.57973)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                    }
+
+                    def RectLight "lgt_sun_area_02" (
+                        prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI", "CollectionAPI:lightLink", "CollectionAPI:shadowLink", "LuxShadowAPI"]
+                    )
+                    {
+                        bool collection:lightLink:includeRoot = 1
+                        rel collection:shadowLink:excludes = [
+                            </root/alab_set01/lab_structure01_0001/wall04/structure_window_louvered02_0001>,
+                            </root/alab_set01/lab_structure01_0001/wall04/structure_window_louvered02_0002>,
+                        ]
+                        uniform bool collection:shadowLink:includeRoot = 1
+                        rel collection:shadowLink:includes
+                        rel filters
+                        bool glimpse:enableShadowFringe = 0
+                        bool glimpse:generateLensFlares = 0
+                        float glimpse:lensFlareIntensityStops = 0
+                        asset glimpse:lightMap = None
+                        bool glimpse:maintainPower = 1
+                        int glimpse:maxBounces = -1
+                        float glimpse:radius = 1
+                        float glimpse:shadowFringeSize = 1
+                        uniform bool glimpse:shadowLink:exclusive = 1
+                        float glimpse:shadowMaxDist = None
+                        bool glimpse:useFilters = 1
+                        bool gripPrim = 1
+                        double gripPrimNodeCount = 1
+                        float3 inputs:color = (1.3, 0.9, 0.4)
+                        float inputs:height = 10
+                        float inputs:intensity = 4096
+                        asset inputs:shaping:ies:file = @@
+                        bool inputs:shaping:ies:normalize = 0
+                        asset inputs:texture:file = @@
+                        float inputs:width = 10
+                        float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                        float primvars:glimpse:lightCullingDistance = -1
+                        string primvars:glimpse:lightGroup = "sun_02"
+                        bool primvars:glimpse:visibility:diffuse = 1
+                        bool primvars:glimpse:visibility:specular = 1
+                        bool primvars:glimpse:visibility:transmission = 1
+                        token visibility = "inherited"
+                        float3 xformOp:rotateXYZ = (-66.98278, 79.42752, 13.64588)
+                        float3 xformOp:translate = (373.79953, 232.44676, 338.8901)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                    }
+                }
+
+                def Xform "interior"
+                {
+                    bool gripPrim = 1
+                    double gripPrimNodeCount = 2
+                    token visibility = "inherited"
+                    float3 xformOp:rotateXYZ = (0, 0, 0)
+                    float3 xformOp:scale = (1, 1, 1)
+                    float3 xformOp:translate = (0, 0, 0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+
+                    def RectLight "lgt_fill_top" (
+                        prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI", "CollectionAPI:lightLink", "CollectionAPI:shadowLink", "LuxShadowAPI"]
+                    )
+                    {
+                        bool collection:lightLink:includeRoot = 1
+                        bool collection:shadowLink:includeRoot = 1
+                        rel filters
+                        bool glimpse:enableShadowFringe = 0
+                        bool glimpse:generateLensFlares = 0
+                        float glimpse:lensFlareIntensityStops = 0
+                        asset glimpse:lightMap = None
+                        bool glimpse:maintainPower = 1
+                        int glimpse:maxBounces = -1
+                        float glimpse:radius = 100
+                        float glimpse:shadowFringeSize = 1
+                        float glimpse:shadowMaxDist = None
+                        bool glimpse:useFilters = 1
+                        bool gripPrim = 1
+                        double gripPrimNodeCount = 2
+                        float3 inputs:color = (1, 1, 1)
+                        float inputs:height = 400
+                        float inputs:intensity = 0.25
+                        asset inputs:shaping:ies:file = @@
+                        bool inputs:shaping:ies:normalize = 0
+                        asset inputs:texture:file = @@
+                        float inputs:width = 400
+                        float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                        float primvars:glimpse:lightCullingDistance = -1
+                        string primvars:glimpse:lightGroup = "fill"
+                        bool primvars:glimpse:visibility:diffuse = 1
+                        bool primvars:glimpse:visibility:specular = 1
+                        bool primvars:glimpse:visibility:transmission = 1
+                        token visibility = "inherited"
+                        float3 xformOp:rotateXYZ = (-94.287506, -0, 0)
+                        float3 xformOp:translate = (102.00692, 236.00574, 191.43883)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                    }
+
+                    def RectLight "lgt_fill_window_01" (
+                        prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI", "CollectionAPI:lightLink", "CollectionAPI:shadowLink", "LuxShadowAPI"]
+                    )
+                    {
+                        bool collection:lightLink:includeRoot = 1
+                        bool collection:shadowLink:includeRoot = 1
+                        rel filters
+                        bool glimpse:enableShadowFringe = 0
+                        bool glimpse:generateLensFlares = 0
+                        float glimpse:lensFlareIntensityStops = 0
+                        asset glimpse:lightMap = None
+                        bool glimpse:maintainPower = 1
+                        int glimpse:maxBounces = -1
+                        float glimpse:radius = 30
+                        float glimpse:shadowFringeSize = 1
+                        float glimpse:shadowMaxDist = None
+                        bool glimpse:useFilters = 1
+                        bool gripPrim = 1
+                        double gripPrimNodeCount = 1
+                        float3 inputs:color = (1, 1, 1)
+                        float inputs:height = 120
+                        float inputs:intensity = 2.7777858
+                        asset inputs:shaping:ies:file = @@
+                        bool inputs:shaping:ies:normalize = 0
+                        asset inputs:texture:file = @@
+                        float inputs:width = 120
+                        float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                        float primvars:glimpse:lightCullingDistance = -1
+                        string primvars:glimpse:lightGroup = "fill"
+                        bool primvars:glimpse:visibility:diffuse = 1
+                        bool primvars:glimpse:visibility:specular = 1
+                        bool primvars:glimpse:visibility:transmission = 1
+                        token visibility = "invisible"
+                        float3 xformOp:rotateXYZ = (-51.213837, 11.768581, 72.86109)
+                        float3 xformOp:translate = (157.37389, 159.79079, 189.57729)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                    }
+
+                    def RectLight "lgt_bounce_01" (
+                        prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI", "CollectionAPI:lightLink", "CollectionAPI:shadowLink", "LuxShadowAPI"]
+                    )
+                    {
+                        bool collection:lightLink:includeRoot = 1
+                        bool collection:shadowLink:includeRoot = 1
+                        rel filters
+                        bool glimpse:enableShadowFringe = 0
+                        bool glimpse:generateLensFlares = 0
+                        float glimpse:lensFlareIntensityStops = 0
+                        asset glimpse:lightMap = None
+                        bool glimpse:maintainPower = 1
+                        int glimpse:maxBounces = -1
+                        float glimpse:radius = 50
+                        float glimpse:shadowFringeSize = 1
+                        float glimpse:shadowMaxDist = None
+                        bool glimpse:useFilters = 1
+                        bool gripPrim = 1
+                        double gripPrimNodeCount = 1
+                        float3 inputs:color = (1, 0.81078935, 0.45962977)
+                        float inputs:height = 100
+                        float inputs:intensity = 2
+                        asset inputs:shaping:ies:file = @@
+                        bool inputs:shaping:ies:normalize = 0
+                        asset inputs:texture:file = @@
+                        float inputs:width = 100
+                        float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                        float primvars:glimpse:lightCullingDistance = -1
+                        string primvars:glimpse:lightGroup = "bounce"
+                        bool primvars:glimpse:visibility:diffuse = 1
+                        bool primvars:glimpse:visibility:specular = 1
+                        bool primvars:glimpse:visibility:transmission = 1
+                        token visibility = "invisible"
+                        float3 xformOp:rotateXYZ = (134.5149, 23.226492, 71.13698)
+                        float3 xformOp:translate = (149.72652, 52.00674, 320.549)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                    }
+
+                    def RectLight "lgt_turntable_bounce" (
+                        prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI", "CollectionAPI:lightLink", "CollectionAPI:shadowLink", "LuxShadowAPI"]
+                    )
+                    {
+                        bool collection:lightLink:includeRoot = 1
+                        bool collection:shadowLink:includeRoot = 1
+                        rel filters
+                        bool glimpse:enableShadowFringe = 0
+                        bool glimpse:generateLensFlares = 0
+                        float glimpse:lensFlareIntensityStops = 0
+                        asset glimpse:lightMap = None
+                        bool glimpse:maintainPower = 1
+                        int glimpse:maxBounces = -1
+                        float glimpse:radius = 1
+                        float glimpse:shadowFringeSize = 1
+                        float glimpse:shadowMaxDist = None
+                        bool glimpse:useFilters = 1
+                        bool gripPrim = 1
+                        double gripPrimNodeCount = 1
+                        float3 inputs:color = (1, 1, 1)
+                        float inputs:height = 2
+                        float inputs:intensity = 1
+                        asset inputs:shaping:ies:file = @@
+                        bool inputs:shaping:ies:normalize = 0
+                        asset inputs:texture:file = @@
+                        float inputs:width = 2
+                        float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                        float primvars:glimpse:lightCullingDistance = -1
+                        string primvars:glimpse:lightGroup = "bounce"
+                        bool primvars:glimpse:visibility:diffuse = 1
+                        bool primvars:glimpse:visibility:specular = 1
+                        bool primvars:glimpse:visibility:transmission = 1
+                        token visibility = "invisible"
+                        float3 xformOp:rotateXYZ = (0, 0, 0)
+                        float3 xformOp:translate = (0, 0, 0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                    }
+                }
+            }
+
+            def Xform "char"
+            {
+                bool gripPrim = 1
+                double gripPrimNodeCount = 2
+                token visibility = "inherited"
+                float3 xformOp:rotateXYZ = (0, 0, 0)
+                float3 xformOp:scale = (1, 1, 1)
+                float3 xformOp:translate = (0, 0, 0)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+
+                def RectLight "lgt_bounce_goggles" (
+                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI", "CollectionAPI:lightLink", "CollectionAPI:shadowLink", "LuxShadowAPI"]
+                )
+                {
+                    bool collection:lightLink:includeRoot = 1
+                    bool collection:shadowLink:includeRoot = 1
+                    rel filters
+                    bool glimpse:enableShadowFringe = 0
+                    bool glimpse:generateLensFlares = 0
+                    float glimpse:lensFlareIntensityStops = 0
+                    asset glimpse:lightMap = None
+                    bool glimpse:maintainPower = 1
+                    int glimpse:maxBounces = -1
+                    float glimpse:radius = 8
+                    float glimpse:shadowFringeSize = 1
+                    float glimpse:shadowMaxDist = None
+                    bool glimpse:useFilters = 1
+                    bool gripPrim = 1
+                    double gripPrimNodeCount = 1
+                    float3 inputs:color = (1, 1, 1)
+                    float inputs:height = 16
+                    float inputs:intensity = 2
+                    asset inputs:shaping:ies:file = @@
+                    bool inputs:shaping:ies:normalize = 0
+                    asset inputs:texture:file = @@
+                    float inputs:width = 16
+                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                    float primvars:glimpse:lightCullingDistance = -1
+                    string primvars:glimpse:lightGroup = "char_bounce"
+                    bool primvars:glimpse:visibility:diffuse = 1
+                    bool primvars:glimpse:visibility:specular = 1
+                    bool primvars:glimpse:visibility:transmission = 1
+                    token visibility = "inherited"
+                    float3 xformOp:rotateXYZ = (58.044434, -54.757366, -5.344441)
+                    float3 xformOp:translate = (76.75253, 108.46889, 43.406544)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                }
+            }
+
+            over "lgt_owl_light_sphere" (
+                active = false
+            )
+            {
+            }
+        }
+
+        def Xform "beamFilters" (
+            kind = "beamFilters"
+        )
+        {
+        }
+
+        def Xform "distantFilters" (
+            kind = "distantFilters"
+        )
+        {
+        }
+
+        def Xform "portals" (
+            kind = "portals"
+        )
+        {
+        }
+
+        def Xform "volumes" (
+            kind = "volumes"
+        )
+        {
+        }
+
+        def Xform "geometry" (
+            kind = "geometry"
+        )
+        {
+        }
+
+        def Xform "cameras" (
+            kind = "cameras"
+        )
+        {
+        }
+
+        def Xform "blockers" (
+            kind = "blockers"
+        )
+        {
+        }
+    }
+
+    over "alab_set01"
+    {
+        string primvars:glimpse:lightGroup = "screens"
+
+        over "lab_electronics01_0001"
+        {
+            over "bench01"
+            {
+                over "shelf01"
+                {
+                    over "electronics_ham_equipment01_0001" (
+                        instanceable = false
+                    )
+                    {
+                        def Xform "lightrig01" (
+                            kind = "lightrig"
+                        )
+                        {
+                            def Xform "lights" (
+                                kind = "lights"
+                            )
+                            {
+                                bool gripPrim = 1
+                                double gripPrimNodeCount = 1
+                                string primvars:glimpse:lightGroup = "electronics_ham_equiptment01"
+                                token visibility = "inherited"
+                                float3 xformOp:rotateXYZ = (0, 0, 0)
+                                float3 xformOp:scale = (1, 1, 1)
+                                float3 xformOp:translate = (0, 0, 0)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+
+                                def CylinderLight "lgt_buttonLight" (
+                                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                                )
+                                {
+                                    bool glimpse:enableShadowFringe = 0
+                                    bool glimpse:generateLensFlares = 0
+                                    float glimpse:lensFlareIntensityStops = 0
+                                    asset glimpse:lightMap = @@
+                                    bool glimpse:maintainPower = 1
+                                    int glimpse:maxBounces = -1
+                                    float glimpse:shadowFringeSize = 1
+                                    float glimpse:shadowMaxDist = 0
+                                    bool glimpse:useFilters = 1
+                                    bool gripPrim = 1
+                                    double gripPrimNodeCount = 1
+                                    float3 inputs:color = (1, 0.2971354, 0.25891966)
+                                    float inputs:intensity = 4
+                                    float inputs:length = 1.7
+                                    float inputs:radius = 0.5
+                                    asset inputs:shaping:ies:file = @@
+                                    bool inputs:shaping:ies:normalize = 0
+                                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                    float primvars:glimpse:lightCullingDistance = -1
+                                    bool primvars:glimpse:visibility:diffuse = 1
+                                    bool primvars:glimpse:visibility:specular = 1
+                                    bool primvars:glimpse:visibility:transmission = 1
+                                    bool treatAsLine = 0
+                                    token visibility = "inherited"
+                                    float3 xformOp:rotateXYZ = (0, -0, -90)
+                                    float3 xformOp:translate = (5.491213, 11.602244, 7.763348)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                }
+
+                                def CylinderLight "lgt_buttonLight01" (
+                                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                                )
+                                {
+                                    bool glimpse:enableShadowFringe = 0
+                                    bool glimpse:generateLensFlares = 0
+                                    float glimpse:lensFlareIntensityStops = 0
+                                    asset glimpse:lightMap = @@
+                                    bool glimpse:maintainPower = 1
+                                    int glimpse:maxBounces = -1
+                                    float glimpse:shadowFringeSize = 1
+                                    float glimpse:shadowMaxDist = 0
+                                    bool glimpse:useFilters = 1
+                                    bool gripPrim = 1
+                                    double gripPrimNodeCount = 1
+                                    float3 inputs:color = (1, 0.8908385, 0.34700692)
+                                    float inputs:intensity = 4
+                                    float inputs:length = 1.7
+                                    float inputs:radius = 0.5
+                                    asset inputs:shaping:ies:file = @@
+                                    bool inputs:shaping:ies:normalize = 0
+                                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                    float primvars:glimpse:lightCullingDistance = -1
+                                    bool primvars:glimpse:visibility:diffuse = 1
+                                    bool primvars:glimpse:visibility:specular = 1
+                                    bool primvars:glimpse:visibility:transmission = 1
+                                    bool treatAsLine = 0
+                                    token visibility = "inherited"
+                                    float3 xformOp:rotateXYZ = (0, -0, -90)
+                                    float3 xformOp:translate = (7.6044083, 11.602244, 7.763348)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                }
+
+                                def CylinderLight "lgt_buttonLight02" (
+                                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                                )
+                                {
+                                    bool glimpse:enableShadowFringe = 0
+                                    bool glimpse:generateLensFlares = 0
+                                    float glimpse:lensFlareIntensityStops = 0
+                                    asset glimpse:lightMap = @@
+                                    bool glimpse:maintainPower = 1
+                                    int glimpse:maxBounces = -1
+                                    float glimpse:shadowFringeSize = 1
+                                    float glimpse:shadowMaxDist = 0
+                                    bool glimpse:useFilters = 1
+                                    bool gripPrim = 1
+                                    double gripPrimNodeCount = 1
+                                    float3 inputs:color = (0.4096611, 1, 0.98089784)
+                                    float inputs:intensity = 4
+                                    float inputs:length = 1.7
+                                    float inputs:radius = 0.5
+                                    asset inputs:shaping:ies:file = @@
+                                    bool inputs:shaping:ies:normalize = 0
+                                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                    float primvars:glimpse:lightCullingDistance = -1
+                                    bool primvars:glimpse:visibility:diffuse = 1
+                                    bool primvars:glimpse:visibility:specular = 1
+                                    bool primvars:glimpse:visibility:transmission = 1
+                                    bool treatAsLine = 0
+                                    token visibility = "inherited"
+                                    float3 xformOp:rotateXYZ = (0, -0, -90)
+                                    float3 xformOp:translate = (-10.405091, 1.9148928, 6.963011)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                }
+
+                                def CylinderLight "lgt_buttonLight03" (
+                                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                                )
+                                {
+                                    bool glimpse:enableShadowFringe = 0
+                                    bool glimpse:generateLensFlares = 0
+                                    float glimpse:lensFlareIntensityStops = 0
+                                    asset glimpse:lightMap = @@
+                                    bool glimpse:maintainPower = 1
+                                    int glimpse:maxBounces = -1
+                                    float glimpse:shadowFringeSize = 1
+                                    float glimpse:shadowMaxDist = 0
+                                    bool glimpse:useFilters = 1
+                                    bool gripPrim = 1
+                                    double gripPrimNodeCount = 1
+                                    float3 inputs:color = (0.36187774, 1, 0.38523018)
+                                    float inputs:intensity = 4
+                                    float inputs:length = 1.7
+                                    float inputs:radius = 0.5
+                                    asset inputs:shaping:ies:file = @@
+                                    bool inputs:shaping:ies:normalize = 0
+                                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                    float primvars:glimpse:lightCullingDistance = -1
+                                    bool primvars:glimpse:visibility:diffuse = 1
+                                    bool primvars:glimpse:visibility:specular = 1
+                                    bool primvars:glimpse:visibility:transmission = 1
+                                    bool treatAsLine = 0
+                                    token visibility = "inherited"
+                                    float3 xformOp:rotateXYZ = (0, -0, -90)
+                                    float3 xformOp:translate = (-8.291896, 1.9324671, 6.963011)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                }
+
+                                def SphereLight "lgt_miniLight" (
+                                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                                )
+                                {
+                                    bool glimpse:enableShadowFringe = 0
+                                    bool glimpse:generateLensFlares = 0
+                                    float glimpse:lensFlareIntensityStops = 0
+                                    asset glimpse:lightMap = @@
+                                    bool glimpse:maintainPower = 1
+                                    int glimpse:maxBounces = -1
+                                    float glimpse:shadowFringeSize = 1
+                                    float glimpse:shadowMaxDist = 0
+                                    bool glimpse:useFilters = 1
+                                    bool gripPrim = 1
+                                    double gripPrimNodeCount = 1
+                                    float3 inputs:color = (0.3699206, 1, 0.43251386)
+                                    float inputs:intensity = 6
+                                    float inputs:radius = 0.5
+                                    asset inputs:shaping:ies:file = @@
+                                    bool inputs:shaping:ies:normalize = 0
+                                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                    float primvars:glimpse:lightCullingDistance = -1
+                                    bool primvars:glimpse:visibility:diffuse = 1
+                                    bool primvars:glimpse:visibility:specular = 1
+                                    bool primvars:glimpse:visibility:transmission = 1
+                                    token visibility = "inherited"
+                                    float3 xformOp:rotateXYZ = (0, 0, 0)
+                                    float3 xformOp:translate = (10.103611, 11.531832, 8.322755)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                }
+
+                                def SphereLight "lgt_miniLight01" (
+                                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                                )
+                                {
+                                    bool glimpse:enableShadowFringe = 0
+                                    bool glimpse:generateLensFlares = 0
+                                    float glimpse:lensFlareIntensityStops = 0
+                                    asset glimpse:lightMap = @@
+                                    bool glimpse:maintainPower = 1
+                                    int glimpse:maxBounces = -1
+                                    float glimpse:shadowFringeSize = 1
+                                    float glimpse:shadowMaxDist = 0
+                                    bool glimpse:useFilters = 1
+                                    bool gripPrim = 1
+                                    double gripPrimNodeCount = 1
+                                    float3 inputs:color = (0.3699206, 1, 0.43251386)
+                                    float inputs:intensity = 6
+                                    float inputs:radius = 0.5
+                                    asset inputs:shaping:ies:file = @@
+                                    bool inputs:shaping:ies:normalize = 0
+                                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                    float primvars:glimpse:lightCullingDistance = -1
+                                    bool primvars:glimpse:visibility:diffuse = 1
+                                    bool primvars:glimpse:visibility:specular = 1
+                                    bool primvars:glimpse:visibility:transmission = 1
+                                    token visibility = "inherited"
+                                    float3 xformOp:rotateXYZ = (0, 0, 0)
+                                    float3 xformOp:translate = (11.661455, 11.531832, 8.322755)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                }
+                            }
+                        }
+                    }
+
+                    over "electronics_ham_equipment03_0001" (
+                        instanceable = false
+                    )
+                    {
+                        def Xform "lightrig01" (
+                            kind = "lightrig"
+                        )
+                        {
+                            def Xform "lights" (
+                                kind = "lights"
+                            )
+                            {
+                                bool gripPrim = 1
+                                double gripPrimNodeCount = 1
+                                string primvars:glimpse:lightGroup = "ham_equipment03"
+                                token visibility = "inherited"
+                                float3 xformOp:rotateXYZ = (0, 0, 0)
+                                float3 xformOp:scale = (1, 1, 1)
+                                float3 xformOp:translate = (0, 0, 0)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+
+                                def SphereLight "lgt_redLight" (
+                                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                                )
+                                {
+                                    bool glimpse:enableShadowFringe = 0
+                                    bool glimpse:generateLensFlares = 0
+                                    float glimpse:lensFlareIntensityStops = 0
+                                    asset glimpse:lightMap = @@
+                                    bool glimpse:maintainPower = 1
+                                    int glimpse:maxBounces = -1
+                                    float glimpse:shadowFringeSize = 1
+                                    float glimpse:shadowMaxDist = 0
+                                    bool glimpse:useFilters = 1
+                                    bool gripPrim = 1
+                                    double gripPrimNodeCount = 1
+                                    float3 inputs:color = (1, 0.058671236, 0.106440306)
+                                    float inputs:intensity = 10
+                                    float inputs:radius = 0.4
+                                    asset inputs:shaping:ies:file = @@
+                                    bool inputs:shaping:ies:normalize = 0
+                                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                    float primvars:glimpse:lightCullingDistance = -1
+                                    bool primvars:glimpse:visibility:diffuse = 1
+                                    bool primvars:glimpse:visibility:specular = 1
+                                    bool primvars:glimpse:visibility:transmission = 1
+                                    token visibility = "inherited"
+                                    float3 xformOp:rotateXYZ = (0, 0, 0)
+                                    float3 xformOp:translate = (13.14604, 11.748767, 6.683119)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                }
+
+                                def RectLight "lgt_screenLights" (
+                                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                                )
+                                {
+                                    rel collection:lightLink:excludes
+                                    uniform bool collection:lightLink:includeRoot = 0
+                                    rel collection:lightLink:includes = [
+                                        </root/electronics_ham_equipment03/GEO/displayScreens_M_hrc/displayScreen01_M_hrc/screen01_M_geo>,
+                                        </root/electronics_ham_equipment03/GEO/displayScreens_M_hrc/displayScreen01_M_hrc/screen02_M_geo>,
+                                    ]
+                                    bool glimpse:enableShadowFringe = 0
+                                    bool glimpse:generateLensFlares = 0
+                                    float glimpse:lensFlareIntensityStops = 0
+                                    uniform bool glimpse:lightLink:exclusive = 0
+                                    asset glimpse:lightMap = @@
+                                    bool glimpse:maintainPower = 1
+                                    int glimpse:maxBounces = -1
+                                    float glimpse:radius = 4
+                                    float glimpse:shadowFringeSize = 1
+                                    float glimpse:shadowMaxDist = 0
+                                    bool glimpse:useFilters = 1
+                                    bool gripPrim = 1
+                                    double gripPrimNodeCount = 1
+                                    float3 inputs:color = (0.22590438, 0.28847814, 0.21096332)
+                                    float inputs:height = 1
+                                    float inputs:intensity = 5
+                                    asset inputs:shaping:ies:file = @@
+                                    bool inputs:shaping:ies:normalize = 0
+                                    float inputs:width = 1
+                                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                    float primvars:glimpse:lightCullingDistance = -1
+                                    bool primvars:glimpse:visibility:diffuse = 1
+                                    bool primvars:glimpse:visibility:specular = 1
+                                    bool primvars:glimpse:visibility:transmission = 1
+                                    token visibility = "inherited"
+                                    float3 xformOp:rotateXYZ = (0, 0, 0)
+                                    float3 xformOp:translate = (0, 12.545201, 6.6451015)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                }
+
+                                def RectLight "lgt_screenLights01" (
+                                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                                )
+                                {
+                                    rel collection:lightLink:excludes
+                                    uniform bool collection:lightLink:includeRoot = 0
+                                    rel collection:lightLink:includes = </root/electronics_ham_equipment03/GEO/displayScreens_M_hrc/displayScreen02_M_hrc/screen03_M_geo>
+                                    bool glimpse:enableShadowFringe = 0
+                                    bool glimpse:generateLensFlares = 0
+                                    float glimpse:lensFlareIntensityStops = 0
+                                    uniform bool glimpse:lightLink:exclusive = 0
+                                    asset glimpse:lightMap = @@
+                                    bool glimpse:maintainPower = 1
+                                    int glimpse:maxBounces = -1
+                                    float glimpse:radius = 4
+                                    float glimpse:shadowFringeSize = 1
+                                    float glimpse:shadowMaxDist = 0
+                                    bool glimpse:useFilters = 1
+                                    bool gripPrim = 1
+                                    double gripPrimNodeCount = 1
+                                    float3 inputs:color = (0.22590438, 0.28847814, 0.21096332)
+                                    float inputs:height = 1
+                                    float inputs:intensity = 5
+                                    asset inputs:shaping:ies:file = @@
+                                    bool inputs:shaping:ies:normalize = 0
+                                    float inputs:width = 1
+                                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                    float primvars:glimpse:lightCullingDistance = -1
+                                    bool primvars:glimpse:visibility:diffuse = 1
+                                    bool primvars:glimpse:visibility:specular = 1
+                                    bool primvars:glimpse:visibility:transmission = 1
+                                    token visibility = "inherited"
+                                    float3 xformOp:rotateXYZ = (0, 0, 0)
+                                    float3 xformOp:translate = (11.578239, 13.081685, 6.86595)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            over "wall_dressing01"
+            {
+                over "decor_party_lights01_0001" (
+                    instanceable = false
+                )
+                {
+                    def Xform "lightrig01" (
+                        kind = "lightrig"
+                    )
+                    {
+                        def Xform "lights" (
+                            kind = "lights"
+                        )
+                        {
+                            bool gripPrim = 1
+                            double gripPrimNodeCount = 1
+                            token visibility = "inherited"
+                            float3 xformOp:rotateXYZ = (0, 0, 0)
+                            float3 xformOp:scale = (1, 1, 1)
+                            float3 xformOp:translate = (0, 0, 0)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+
+                            def SphereLight "lgt_owl_light_sphere" (
+                                prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                            )
+                            {
+                                bool glimpse:enableShadowFringe = 0
+                                bool glimpse:generateLensFlares = 0
+                                float glimpse:lensFlareIntensityStops = 0
+                                asset glimpse:lightMap = @@
+                                bool glimpse:maintainPower = 1
+                                int glimpse:maxBounces = -1
+                                float glimpse:shadowFringeSize = 1
+                                float glimpse:shadowMaxDist = 0
+                                bool glimpse:useFilters = 1
+                                bool gripPrim = 1
+                                double gripPrimNodeCount = 1
+                                float3 inputs:color = (1, 1, 1)
+                                float inputs:intensity = 1
+                                float inputs:radius = 5
+                                asset inputs:shaping:ies:file = @@
+                                bool inputs:shaping:ies:normalize = 0
+                                float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                float primvars:glimpse:lightCullingDistance = -1
+                                bool primvars:glimpse:visibility:diffuse = 1
+                                bool primvars:glimpse:visibility:specular = 1
+                                bool primvars:glimpse:visibility:transmission = 1
+                                token visibility = "inherited"
+                                float3 xformOp:rotateXYZ = (0, 0, 0)
+                                float3 xformOp:translate = (0, 0, 0)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                            }
+                        }
+
+                        def Xform "propagated"
+                        {
+                            bool gripPrim = 1
+                            double gripPrimNodeCount = 1
+                            token visibility = "inherited"
+                            float3 xformOp:rotateXYZ = (0, 0, 0)
+                            float3 xformOp:scale = (1, 1, 1)
+                            float3 xformOp:translate = (0, 0, 0)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+
+                            def "lgt_owl_light_sphere_owl01_M_geo" (
+                                active = true
+                                add inherits = </root/alab_set01/lab_electronics01_0001/wall_dressing01/decor_party_lights01_0001/lightrig01/lights/lgt_owl_light_sphere>
+                            )
+                            {
+                                string UsingTheseTargets = "/root/alab_set01/lab_electronics01_0001/wall_dressing01/decor_party_lights01_0001/GEO/owl01_M_geo"
+                                matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (259.27369689941406, 176.24578857421875, -1.3318819999694824, 1) )
+                                uniform token[] xformOpOrder = ["xformOp:transform"]
+                            }
+
+                            def "lgt_owl_light_sphere_owl02_M_geo" (
+                                active = true
+                                add inherits = </root/alab_set01/lab_electronics01_0001/wall_dressing01/decor_party_lights01_0001/lightrig01/lights/lgt_owl_light_sphere>
+                            )
+                            {
+                                string UsingTheseTargets = "/root/alab_set01/lab_electronics01_0001/wall_dressing01/decor_party_lights01_0001/GEO/owl01_M_geo"
+                                matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (277.44122314453125, 172.42800903320312, -1.0004432201385498, 1) )
+                                uniform token[] xformOpOrder = ["xformOp:transform"]
+                            }
+
+                            def "lgt_owl_light_sphere_owl03_M_geo" (
+                                active = true
+                                add inherits = </root/alab_set01/lab_electronics01_0001/wall_dressing01/decor_party_lights01_0001/lightrig01/lights/lgt_owl_light_sphere>
+                            )
+                            {
+                                string UsingTheseTargets = "/root/alab_set01/lab_electronics01_0001/wall_dressing01/decor_party_lights01_0001/GEO/owl01_M_geo"
+                                matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (294.4712371826172, 178.16909790039062, -0.5743846893310547, 1) )
+                                uniform token[] xformOpOrder = ["xformOp:transform"]
+                            }
+
+                            def "lgt_owl_light_sphere_owl04_M_geo" (
+                                active = true
+                                add inherits = </root/alab_set01/lab_electronics01_0001/wall_dressing01/decor_party_lights01_0001/lightrig01/lights/lgt_owl_light_sphere>
+                            )
+                            {
+                                string UsingTheseTargets = "/root/alab_set01/lab_electronics01_0001/wall_dressing01/decor_party_lights01_0001/GEO/owl01_M_geo"
+                                matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (303.1791076660156, 194.6700897216797, 11.293729305267334, 1) )
+                                uniform token[] xformOpOrder = ["xformOp:transform"]
+                            }
+
+                            def "lgt_owl_light_sphere_owl05_M_geo" (
+                                active = true
+                                add inherits = </root/alab_set01/lab_electronics01_0001/wall_dressing01/decor_party_lights01_0001/lightrig01/lights/lgt_owl_light_sphere>
+                            )
+                            {
+                                string UsingTheseTargets = "/root/alab_set01/lab_electronics01_0001/wall_dressing01/decor_party_lights01_0001/GEO/owl01_M_geo"
+                                matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (310.59107971191406, 211.40890502929688, 27.990638732910156, 1) )
+                                uniform token[] xformOpOrder = ["xformOp:transform"]
+                            }
+
+                            def "lgt_owl_light_sphere_owl06_M_geo" (
+                                active = true
+                                add inherits = </root/alab_set01/lab_electronics01_0001/wall_dressing01/decor_party_lights01_0001/lightrig01/lights/lgt_owl_light_sphere>
+                            )
+                            {
+                                string UsingTheseTargets = "/root/alab_set01/lab_electronics01_0001/wall_dressing01/decor_party_lights01_0001/GEO/owl01_M_geo"
+                                matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (310.7438201904297, 212.80996704101562, 45.76190757751465, 1) )
+                                uniform token[] xformOpOrder = ["xformOp:transform"]
+                            }
+
+                            def "lgt_owl_light_sphere_owl07_M_geo" (
+                                active = true
+                                add inherits = </root/alab_set01/lab_electronics01_0001/wall_dressing01/decor_party_lights01_0001/lightrig01/lights/lgt_owl_light_sphere>
+                            )
+                            {
+                                string UsingTheseTargets = "/root/alab_set01/lab_electronics01_0001/wall_dressing01/decor_party_lights01_0001/GEO/owl01_M_geo"
+                                matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (310.7746276855469, 212.27369689941406, 68.28731155395508, 1) )
+                                uniform token[] xformOpOrder = ["xformOp:transform"]
+                            }
+
+                            def "lgt_owl_light_sphere_owl08_M_geo" (
+                                active = true
+                                add inherits = </root/alab_set01/lab_electronics01_0001/wall_dressing01/decor_party_lights01_0001/lightrig01/lights/lgt_owl_light_sphere>
+                            )
+                            {
+                                string UsingTheseTargets = "/root/alab_set01/lab_electronics01_0001/wall_dressing01/decor_party_lights01_0001/GEO/owl01_M_geo"
+                                matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (311.8575744628906, 215.3533706665039, 94.06329345703125, 1) )
+                                uniform token[] xformOpOrder = ["xformOp:transform"]
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        over "lab_workbench01_0001"
+        {
+            over "wall_dressing01"
+            {
+                over "toy_curly_surgery_0001" (
+                    instanceable = false
+                )
+                {
+                    def Xform "lightrig01" (
+                        kind = "lightrig"
+                    )
+                    {
+                        def Xform "lights" (
+                            kind = "lights"
+                        )
+                        {
+                            bool gripPrim = 1
+                            double gripPrimNodeCount = 1
+                            token visibility = "inherited"
+                            float3 xformOp:rotateXYZ = (0, 0, 0)
+                            float3 xformOp:scale = (1, 1, 1)
+                            float3 xformOp:translate = (0, 0, 0)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+
+                            def SphereLight "lgt_red_light" (
+                                prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                            )
+                            {
+                                bool glimpse:enableShadowFringe = 0
+                                bool glimpse:generateLensFlares = 0
+                                float glimpse:lensFlareIntensityStops = 0
+                                asset glimpse:lightMap = @@
+                                bool glimpse:maintainPower = 1
+                                int glimpse:maxBounces = -1
+                                float glimpse:shadowFringeSize = 1
+                                float glimpse:shadowMaxDist = 0
+                                bool glimpse:useFilters = 1
+                                bool gripPrim = 1
+                                double gripPrimNodeCount = 1
+                                float3 inputs:color = (1, 0.13907033, 0.17728144)
+                                float inputs:intensity = 8
+                                float inputs:radius = 0.6
+                                asset inputs:shaping:ies:file = @@
+                                bool inputs:shaping:ies:normalize = 0
+                                float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                float primvars:glimpse:lightCullingDistance = -1
+                                string primvars:glimpse:lightGroup = "toy_curly_surgery"
+                                bool primvars:glimpse:visibility:diffuse = 1
+                                bool primvars:glimpse:visibility:specular = 1
+                                bool primvars:glimpse:visibility:transmission = 1
+                                token visibility = "inherited"
+                                float3 xformOp:rotateXYZ = (0, 0, 0)
+                                float3 xformOp:translate = (-6.770399, 0.6452684, 1.9906698)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                            }
+                        }
+                    }
+                }
+            }
+
+            over "workbench01"
+            {
+                over "benchtop03"
+                {
+                    over "electronics_audio_generator01_0001" (
+                        instanceable = false
+                    )
+                    {
+                        def Xform "lightrig01" (
+                            kind = "lightrig"
+                        )
+                        {
+                            def Xform "lights" (
+                                kind = "lights"
+                            )
+                            {
+                                bool gripPrim = 1
+                                double gripPrimNodeCount = 1
+                                token visibility = "inherited"
+                                float3 xformOp:rotateXYZ = (0, 0, 0)
+                                float3 xformOp:scale = (1, 1, 1)
+                                float3 xformOp:translate = (0, 0, 0)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+
+                                def SphereLight "lgt_powerButtonLight" (
+                                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                                )
+                                {
+                                    bool glimpse:enableShadowFringe = 0
+                                    bool glimpse:generateLensFlares = 0
+                                    float glimpse:lensFlareIntensityStops = 0
+                                    asset glimpse:lightMap = @@
+                                    bool glimpse:maintainPower = 1
+                                    int glimpse:maxBounces = -1
+                                    float glimpse:shadowFringeSize = 1
+                                    float glimpse:shadowMaxDist = 0
+                                    bool glimpse:useFilters = 1
+                                    bool gripPrim = 1
+                                    double gripPrimNodeCount = 1
+                                    float3 inputs:color = (1, 0.10994381, 0.119493484)
+                                    float inputs:intensity = 3
+                                    float inputs:radius = 0.5
+                                    asset inputs:shaping:ies:file = @@
+                                    bool inputs:shaping:ies:normalize = 0
+                                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                    float primvars:glimpse:lightCullingDistance = -1
+                                    string primvars:glimpse:lightGroup = "electronics_audio_generator01"
+                                    bool primvars:glimpse:visibility:diffuse = 1
+                                    bool primvars:glimpse:visibility:specular = 1
+                                    bool primvars:glimpse:visibility:transmission = 1
+                                    token visibility = "inherited"
+                                    float3 xformOp:rotateXYZ = (0, 0, 0)
+                                    float3 xformOp:translate = (4.3838897, 3.3456507, 12.11774)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                }
+
+                                def SphereLight "lgt_noiseButtonLight" (
+                                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                                )
+                                {
+                                    bool glimpse:enableShadowFringe = 0
+                                    bool glimpse:generateLensFlares = 0
+                                    float glimpse:lensFlareIntensityStops = 0
+                                    asset glimpse:lightMap = @@
+                                    bool glimpse:maintainPower = 1
+                                    int glimpse:maxBounces = -1
+                                    float glimpse:shadowFringeSize = 1
+                                    float glimpse:shadowMaxDist = 0
+                                    bool glimpse:useFilters = 1
+                                    bool gripPrim = 1
+                                    double gripPrimNodeCount = 1
+                                    float3 inputs:color = (0.75241166, 1, 0.821062)
+                                    float inputs:intensity = 3
+                                    float inputs:radius = 0.5
+                                    asset inputs:shaping:ies:file = @@
+                                    bool inputs:shaping:ies:normalize = 0
+                                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                    float primvars:glimpse:lightCullingDistance = -1
+                                    string primvars:glimpse:lightGroup = "electronics_audio_generator01"
+                                    bool primvars:glimpse:visibility:diffuse = 1
+                                    bool primvars:glimpse:visibility:specular = 1
+                                    bool primvars:glimpse:visibility:transmission = 1
+                                    token visibility = "inherited"
+                                    float3 xformOp:rotateXYZ = (0, 0, 0)
+                                    float3 xformOp:translate = (4.3838897, 7.6708813, 12.11774)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                }
+                            }
+                        }
+                    }
+
+                    over "electronics_oscilloscope01_0001" (
+                        instanceable = false
+                    )
+                    {
+                        def Xform "lightrig01" (
+                            kind = "lightrig"
+                        )
+                        {
+                            def Xform "lights" (
+                                kind = "lights"
+                            )
+                            {
+                                bool gripPrim = 1
+                                double gripPrimNodeCount = 1
+                                string primvars:glimpse:lightGroup = "oscilloscope_lights"
+                                token visibility = "inherited"
+                                float3 xformOp:rotateXYZ = (0, 0, 0)
+                                float3 xformOp:scale = (1, 1, 1)
+                                float3 xformOp:translate = (0, 0, 0)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+
+                                def SphereLight "lgt_greenStatusLight04" (
+                                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                                )
+                                {
+                                    bool glimpse:enableShadowFringe = 0
+                                    bool glimpse:generateLensFlares = 0
+                                    float glimpse:lensFlareIntensityStops = 0
+                                    asset glimpse:lightMap = @@
+                                    bool glimpse:maintainPower = 1
+                                    int glimpse:maxBounces = -1
+                                    float glimpse:shadowFringeSize = 1
+                                    float glimpse:shadowMaxDist = 0
+                                    bool glimpse:useFilters = 1
+                                    bool gripPrim = 1
+                                    double gripPrimNodeCount = 1
+                                    float3 inputs:color = (0.31203198, 1, 0.3410994)
+                                    float inputs:intensity = 10
+                                    float inputs:radius = 0.2
+                                    asset inputs:shaping:ies:file = @@
+                                    bool inputs:shaping:ies:normalize = 0
+                                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                    float primvars:glimpse:lightCullingDistance = -1
+                                    bool primvars:glimpse:visibility:diffuse = 1
+                                    bool primvars:glimpse:visibility:specular = 1
+                                    bool primvars:glimpse:visibility:transmission = 1
+                                    token visibility = "inherited"
+                                    float3 xformOp:rotateXYZ = (0, 0, 0)
+                                    float3 xformOp:translate = (-7.4564366, -5.0748773, 18.221764)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                }
+
+                                def SphereLight "lgt_greenStatusLight03" (
+                                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                                )
+                                {
+                                    bool glimpse:enableShadowFringe = 0
+                                    bool glimpse:generateLensFlares = 0
+                                    float glimpse:lensFlareIntensityStops = 0
+                                    asset glimpse:lightMap = @@
+                                    bool glimpse:maintainPower = 1
+                                    int glimpse:maxBounces = -1
+                                    float glimpse:shadowFringeSize = 1
+                                    float glimpse:shadowMaxDist = 0
+                                    bool glimpse:useFilters = 1
+                                    bool gripPrim = 1
+                                    double gripPrimNodeCount = 1
+                                    float3 inputs:color = (0.31203198, 1, 0.3410994)
+                                    float inputs:intensity = 10
+                                    float inputs:radius = 0.2
+                                    asset inputs:shaping:ies:file = @@
+                                    bool inputs:shaping:ies:normalize = 0
+                                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                    float primvars:glimpse:lightCullingDistance = -1
+                                    bool primvars:glimpse:visibility:diffuse = 1
+                                    bool primvars:glimpse:visibility:specular = 1
+                                    bool primvars:glimpse:visibility:transmission = 1
+                                    token visibility = "inherited"
+                                    float3 xformOp:rotateXYZ = (0, 0, 0)
+                                    float3 xformOp:translate = (-11.99242, -5.0748773, 18.11066)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                }
+
+                                def SphereLight "lgt_greenStatusLight02" (
+                                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                                )
+                                {
+                                    bool glimpse:enableShadowFringe = 0
+                                    bool glimpse:generateLensFlares = 0
+                                    float glimpse:lensFlareIntensityStops = 0
+                                    asset glimpse:lightMap = @@
+                                    bool glimpse:maintainPower = 1
+                                    int glimpse:maxBounces = -1
+                                    float glimpse:shadowFringeSize = 1
+                                    float glimpse:shadowMaxDist = 0
+                                    bool glimpse:useFilters = 1
+                                    bool gripPrim = 1
+                                    double gripPrimNodeCount = 1
+                                    float3 inputs:color = (0.31203198, 1, 0.3410994)
+                                    float inputs:intensity = 10
+                                    float inputs:radius = 0.2
+                                    asset inputs:shaping:ies:file = @@
+                                    bool inputs:shaping:ies:normalize = 0
+                                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                    float primvars:glimpse:lightCullingDistance = -1
+                                    bool primvars:glimpse:visibility:diffuse = 1
+                                    bool primvars:glimpse:visibility:specular = 1
+                                    bool primvars:glimpse:visibility:transmission = 1
+                                    token visibility = "inherited"
+                                    float3 xformOp:rotateXYZ = (0, 0, 0)
+                                    float3 xformOp:translate = (11.285486, 5.371394, 18.312424)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                }
+
+                                def SphereLight "lgt_greenStatusLight01" (
+                                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                                )
+                                {
+                                    bool glimpse:enableShadowFringe = 0
+                                    bool glimpse:generateLensFlares = 0
+                                    float glimpse:lensFlareIntensityStops = 0
+                                    asset glimpse:lightMap = @@
+                                    bool glimpse:maintainPower = 1
+                                    int glimpse:maxBounces = -1
+                                    float glimpse:shadowFringeSize = 1
+                                    float glimpse:shadowMaxDist = 0
+                                    bool glimpse:useFilters = 1
+                                    bool gripPrim = 1
+                                    double gripPrimNodeCount = 1
+                                    float3 inputs:color = (0.31203198, 1, 0.3410994)
+                                    float inputs:intensity = 10
+                                    float inputs:radius = 0.2
+                                    asset inputs:shaping:ies:file = @@
+                                    bool inputs:shaping:ies:normalize = 0
+                                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                    float primvars:glimpse:lightCullingDistance = -1
+                                    bool primvars:glimpse:visibility:diffuse = 1
+                                    bool primvars:glimpse:visibility:specular = 1
+                                    bool primvars:glimpse:visibility:transmission = 1
+                                    token visibility = "inherited"
+                                    float3 xformOp:rotateXYZ = (0, 0, 0)
+                                    float3 xformOp:translate = (0.35857114, -1.043467, 18.237993)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                }
+
+                                def SphereLight "lgt_greenStatusLight" (
+                                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                                )
+                                {
+                                    bool glimpse:enableShadowFringe = 0
+                                    bool glimpse:generateLensFlares = 0
+                                    float glimpse:lensFlareIntensityStops = 0
+                                    asset glimpse:lightMap = @@
+                                    bool glimpse:maintainPower = 1
+                                    int glimpse:maxBounces = -1
+                                    float glimpse:shadowFringeSize = 1
+                                    float glimpse:shadowMaxDist = 0
+                                    bool glimpse:useFilters = 1
+                                    bool gripPrim = 1
+                                    double gripPrimNodeCount = 1
+                                    float3 inputs:color = (0.31203198, 1, 0.3410994)
+                                    float inputs:intensity = 10
+                                    float inputs:radius = 0.2
+                                    asset inputs:shaping:ies:file = @@
+                                    bool inputs:shaping:ies:normalize = 0
+                                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                    float primvars:glimpse:lightCullingDistance = -1
+                                    bool primvars:glimpse:visibility:diffuse = 1
+                                    bool primvars:glimpse:visibility:specular = 1
+                                    bool primvars:glimpse:visibility:transmission = 1
+                                    token visibility = "inherited"
+                                    float3 xformOp:rotateXYZ = (0, 0, 0)
+                                    float3 xformOp:translate = (11.84467, -1.043467, 18.239584)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                }
+                            }
+
+                            def Xform "beamFilters" (
+                                kind = "beamFilters"
+                            )
+                            {
+                            }
+
+                            def Xform "distantFilters" (
+                                kind = "distantFilters"
+                            )
+                            {
+                            }
+
+                            def Xform "portals" (
+                                kind = "portals"
+                            )
+                            {
+                            }
+
+                            def Xform "volumes" (
+                                kind = "volumes"
+                            )
+                            {
+                            }
+
+                            def Xform "geometry" (
+                                kind = "geometry"
+                            )
+                            {
+                            }
+
+                            def Xform "cameras" (
+                                kind = "cameras"
+                            )
+                            {
+                            }
+
+                            def Xform "blockers" (
+                                kind = "blockers"
+                            )
+                            {
+                            }
+
+                            def Xform "buttons"
+                            {
+                                bool gripPrim = 1
+                                double gripPrimNodeCount = 1
+                                string primvars:glimpse:lightGroup = "oscilloscope_buttons"
+                                token visibility = "inherited"
+                                float3 xformOp:rotateXYZ = (0, 0, 0)
+                                float3 xformOp:scale = (1, 1, 1)
+                                float3 xformOp:translate = (0, 0, 0)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+
+                                def CylinderLight "lgt_redButton" (
+                                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                                )
+                                {
+                                    bool glimpse:enableShadowFringe = 0
+                                    bool glimpse:generateLensFlares = 0
+                                    float glimpse:lensFlareIntensityStops = 0
+                                    asset glimpse:lightMap = @@
+                                    bool glimpse:maintainPower = 1
+                                    int glimpse:maxBounces = -1
+                                    float glimpse:shadowFringeSize = 1
+                                    float glimpse:shadowMaxDist = 0
+                                    bool glimpse:useFilters = 1
+                                    bool gripPrim = 1
+                                    double gripPrimNodeCount = 1
+                                    float3 inputs:color = (1, 0.21897507, 0.25718886)
+                                    float inputs:intensity = 5
+                                    float inputs:length = 0.7
+                                    float inputs:radius = 0.3
+                                    asset inputs:shaping:ies:file = @@
+                                    bool inputs:shaping:ies:normalize = 0
+                                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                    float primvars:glimpse:lightCullingDistance = -1
+                                    bool primvars:glimpse:visibility:diffuse = 1
+                                    bool primvars:glimpse:visibility:specular = 1
+                                    bool primvars:glimpse:visibility:transmission = 1
+                                    bool treatAsLine = 0
+                                    token visibility = "inherited"
+                                    float3 xformOp:rotateXYZ = (0, -0, 90)
+                                    float3 xformOp:translate = (-4.069638, -5.078007, 18.282864)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                }
+
+                                def CylinderLight "lgt_redButton01" (
+                                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                                )
+                                {
+                                    bool glimpse:enableShadowFringe = 0
+                                    bool glimpse:generateLensFlares = 0
+                                    float glimpse:lensFlareIntensityStops = 0
+                                    asset glimpse:lightMap = @@
+                                    bool glimpse:maintainPower = 1
+                                    int glimpse:maxBounces = -1
+                                    float glimpse:shadowFringeSize = 1
+                                    float glimpse:shadowMaxDist = 0
+                                    bool glimpse:useFilters = 1
+                                    bool gripPrim = 1
+                                    double gripPrimNodeCount = 1
+                                    float3 inputs:color = (1, 0.21897507, 0.25718886)
+                                    float inputs:intensity = 5
+                                    float inputs:length = 0.7
+                                    float inputs:radius = 0.3
+                                    asset inputs:shaping:ies:file = @@
+                                    bool inputs:shaping:ies:normalize = 0
+                                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                    float primvars:glimpse:lightCullingDistance = -1
+                                    bool primvars:glimpse:visibility:diffuse = 1
+                                    bool primvars:glimpse:visibility:specular = 1
+                                    bool primvars:glimpse:visibility:transmission = 1
+                                    bool treatAsLine = 0
+                                    token visibility = "inherited"
+                                    float3 xformOp:rotateXYZ = (0, -0, 90)
+                                    float3 xformOp:translate = (-3.1663642, -5.078007, 18.282864)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                }
+
+                                def CylinderLight "lgt_redButton02" (
+                                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                                )
+                                {
+                                    bool glimpse:enableShadowFringe = 0
+                                    bool glimpse:generateLensFlares = 0
+                                    float glimpse:lensFlareIntensityStops = 0
+                                    asset glimpse:lightMap = @@
+                                    bool glimpse:maintainPower = 1
+                                    int glimpse:maxBounces = -1
+                                    float glimpse:shadowFringeSize = 1
+                                    float glimpse:shadowMaxDist = 0
+                                    bool glimpse:useFilters = 1
+                                    bool gripPrim = 1
+                                    double gripPrimNodeCount = 1
+                                    float3 inputs:color = (1, 0.21897507, 0.25718886)
+                                    float inputs:intensity = 5
+                                    float inputs:length = 0.7
+                                    float inputs:radius = 0.3
+                                    asset inputs:shaping:ies:file = @@
+                                    bool inputs:shaping:ies:normalize = 0
+                                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                    float primvars:glimpse:lightCullingDistance = -1
+                                    bool primvars:glimpse:visibility:diffuse = 1
+                                    bool primvars:glimpse:visibility:specular = 1
+                                    bool primvars:glimpse:visibility:transmission = 1
+                                    bool treatAsLine = 0
+                                    token visibility = "inherited"
+                                    float3 xformOp:rotateXYZ = (0, -0, 90)
+                                    float3 xformOp:translate = (-5.0705366, -5.078007, 18.282864)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                }
+
+                                def CylinderLight "lgt_redButton03" (
+                                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                                )
+                                {
+                                    bool glimpse:enableShadowFringe = 0
+                                    bool glimpse:generateLensFlares = 0
+                                    float glimpse:lensFlareIntensityStops = 0
+                                    asset glimpse:lightMap = @@
+                                    bool glimpse:maintainPower = 1
+                                    int glimpse:maxBounces = -1
+                                    float glimpse:shadowFringeSize = 1
+                                    float glimpse:shadowMaxDist = 0
+                                    bool glimpse:useFilters = 1
+                                    bool gripPrim = 1
+                                    double gripPrimNodeCount = 1
+                                    float3 inputs:color = (1, 0.21897507, 0.25718886)
+                                    float inputs:intensity = 5
+                                    float inputs:length = 0.7
+                                    float inputs:radius = 0.3
+                                    asset inputs:shaping:ies:file = @@
+                                    bool inputs:shaping:ies:normalize = 0
+                                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                    float primvars:glimpse:lightCullingDistance = -1
+                                    bool primvars:glimpse:visibility:diffuse = 1
+                                    bool primvars:glimpse:visibility:specular = 1
+                                    bool primvars:glimpse:visibility:transmission = 1
+                                    bool treatAsLine = 0
+                                    token visibility = "inherited"
+                                    float3 xformOp:rotateXYZ = (0, -0, 90)
+                                    float3 xformOp:translate = (-5.9405704, -5.078007, 18.282864)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                }
+
+                                def CylinderLight "lgt_redBigButton" (
+                                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                                )
+                                {
+                                    bool glimpse:enableShadowFringe = 0
+                                    bool glimpse:generateLensFlares = 0
+                                    float glimpse:lensFlareIntensityStops = 0
+                                    asset glimpse:lightMap = @@
+                                    bool glimpse:maintainPower = 1
+                                    int glimpse:maxBounces = -1
+                                    float glimpse:shadowFringeSize = 1
+                                    float glimpse:shadowMaxDist = 0
+                                    bool glimpse:useFilters = 1
+                                    bool gripPrim = 1
+                                    double gripPrimNodeCount = 1
+                                    float3 inputs:color = (1, 0.21897507, 0.25718886)
+                                    float inputs:intensity = 3.3333333
+                                    float inputs:length = 0.9
+                                    float inputs:radius = 0.4
+                                    asset inputs:shaping:ies:file = @@
+                                    bool inputs:shaping:ies:normalize = 0
+                                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                    float primvars:glimpse:lightCullingDistance = -1
+                                    bool primvars:glimpse:visibility:diffuse = 1
+                                    bool primvars:glimpse:visibility:specular = 1
+                                    bool primvars:glimpse:visibility:transmission = 1
+                                    bool treatAsLine = 0
+                                    token visibility = "inherited"
+                                    float3 xformOp:rotateXYZ = (0, -0, 90)
+                                    float3 xformOp:translate = (10.187678, 5.394287, 18.282864)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                }
+                            }
+
+                            def Xform "screen"
+                            {
+                                bool gripPrim = 1
+                                double gripPrimNodeCount = 1
+                                string primvars:glimpse:lightGroup = "oscilloscope_screen"
+                                token visibility = "inherited"
+                                float3 xformOp:rotateXYZ = (0, 0, 0)
+                                float3 xformOp:scale = (1, 1, 1)
+                                float3 xformOp:translate = (0, 0, 0.022215111)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+
+                                def DiskLight "lgt_LightAreaDisk" (
+                                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                                )
+                                {
+                                    bool glimpse:enableShadowFringe = 0
+                                    bool glimpse:generateLensFlares = 0
+                                    float glimpse:height = 4
+                                    float glimpse:lensFlareIntensityStops = 0
+                                    asset glimpse:lightMap = @@
+                                    bool glimpse:maintainPower = 1
+                                    int glimpse:maxBounces = -1
+                                    float glimpse:shadowFringeSize = 1
+                                    float glimpse:shadowMaxDist = 0
+                                    bool glimpse:useFilters = 1
+                                    float glimpse:width = 4
+                                    bool gripPrim = 1
+                                    double gripPrimNodeCount = 1
+                                    float3 inputs:color = (0.687801, 1, 0.650715)
+                                    float inputs:intensity = 1
+                                    float inputs:radius = 1.1
+                                    asset inputs:shaping:ies:file = @@
+                                    bool inputs:shaping:ies:normalize = 0
+                                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                    float primvars:glimpse:lightCullingDistance = -1
+                                    bool primvars:glimpse:visibility:diffuse = 1
+                                    bool primvars:glimpse:visibility:specular = 1
+                                    bool primvars:glimpse:visibility:transmission = 1
+                                    token visibility = "inherited"
+                                    float3 xformOp:rotateXYZ = (0, 0, 0)
+                                    float3 xformOp:translate = (-7.0711594, 1.7205061, 18.837713)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                }
+                            }
+
+                            def Xform "debug"
+                            {
+                                bool gripPrim = 1
+                                double gripPrimNodeCount = 1
+                                string primvars:glimpse:lightGroup = "oscilloscope_debug"
+                                token visibility = "inherited"
+                                float3 xformOp:rotateXYZ = (0, 0, 0)
+                                float3 xformOp:scale = (1, 1, 1)
+                                float3 xformOp:translate = (0, 0, 0)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+
+                                def DomeLight "lgt_LightDome" (
+                                    prepend apiSchemas = ["GlimpseDomeLightAPI"]
+                                )
+                                {
+                                    bool displayMap = 0
+                                    float drawScale = 5
+                                    bool glimpse:generateLensFlares = 0
+                                    float glimpse:lensFlareIntensityStops = 0
+                                    asset glimpse:lightMap = @@
+                                    bool glimpse:maintainPower = 1
+                                    int glimpse:maxBounces = -1
+                                    float glimpse:shadowMaxDist = 0
+                                    bool glimpse:useFilters = 1
+                                    bool glimpse:usePortals = 1
+                                    bool gripPrim = 1
+                                    double gripPrimNodeCount = 1
+                                    float3 inputs:color = (1, 1, 1)
+                                    float inputs:intensity = 0.1
+                                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                    float primvars:glimpse:lightCullingDistance = -1
+                                    bool primvars:glimpse:visibility:diffuse = 1
+                                    bool primvars:glimpse:visibility:specular = 1
+                                    bool primvars:glimpse:visibility:transmission = 1
+                                    token visibility = "invisible"
+                                    float3 xformOp:rotateXYZ = (0, 0, 0)
+                                    float3 xformOp:translate = (0, 0, 0)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                }
+                            }
+                        }
+                    }
+
+                    over "electronics_portable_tv01_0001" (
+                        add inherits = </gripClasses/_1>
+                    )
+                    {
+                    }
+                }
+
+                over "workbench_shelf02"
+                {
+                    over "electronics_ham_equipment01_0002" (
+                        instanceable = false
+                    )
+                    {
+                        def Xform "lightrig01" (
+                            kind = "lightrig"
+                        )
+                        {
+                            def Xform "lights" (
+                                kind = "lights"
+                            )
+                            {
+                                bool gripPrim = 1
+                                double gripPrimNodeCount = 1
+                                string primvars:glimpse:lightGroup = "electronics_ham_equiptment01"
+                                token visibility = "inherited"
+                                float3 xformOp:rotateXYZ = (0, 0, 0)
+                                float3 xformOp:scale = (1, 1, 1)
+                                float3 xformOp:translate = (0, 0, 0)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+
+                                def CylinderLight "lgt_buttonLight" (
+                                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                                )
+                                {
+                                    bool glimpse:enableShadowFringe = 0
+                                    bool glimpse:generateLensFlares = 0
+                                    float glimpse:lensFlareIntensityStops = 0
+                                    asset glimpse:lightMap = @@
+                                    bool glimpse:maintainPower = 1
+                                    int glimpse:maxBounces = -1
+                                    float glimpse:shadowFringeSize = 1
+                                    float glimpse:shadowMaxDist = 0
+                                    bool glimpse:useFilters = 1
+                                    bool gripPrim = 1
+                                    double gripPrimNodeCount = 1
+                                    float3 inputs:color = (1, 0.2971354, 0.25891966)
+                                    float inputs:intensity = 4
+                                    float inputs:length = 1.7
+                                    float inputs:radius = 0.5
+                                    asset inputs:shaping:ies:file = @@
+                                    bool inputs:shaping:ies:normalize = 0
+                                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                    float primvars:glimpse:lightCullingDistance = -1
+                                    bool primvars:glimpse:visibility:diffuse = 1
+                                    bool primvars:glimpse:visibility:specular = 1
+                                    bool primvars:glimpse:visibility:transmission = 1
+                                    bool treatAsLine = 0
+                                    token visibility = "inherited"
+                                    float3 xformOp:rotateXYZ = (0, -0, -90)
+                                    float3 xformOp:translate = (5.491213, 11.602244, 7.763348)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                }
+
+                                def CylinderLight "lgt_buttonLight01" (
+                                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                                )
+                                {
+                                    bool glimpse:enableShadowFringe = 0
+                                    bool glimpse:generateLensFlares = 0
+                                    float glimpse:lensFlareIntensityStops = 0
+                                    asset glimpse:lightMap = @@
+                                    bool glimpse:maintainPower = 1
+                                    int glimpse:maxBounces = -1
+                                    float glimpse:shadowFringeSize = 1
+                                    float glimpse:shadowMaxDist = 0
+                                    bool glimpse:useFilters = 1
+                                    bool gripPrim = 1
+                                    double gripPrimNodeCount = 1
+                                    float3 inputs:color = (1, 0.8908385, 0.34700692)
+                                    float inputs:intensity = 4
+                                    float inputs:length = 1.7
+                                    float inputs:radius = 0.5
+                                    asset inputs:shaping:ies:file = @@
+                                    bool inputs:shaping:ies:normalize = 0
+                                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                    float primvars:glimpse:lightCullingDistance = -1
+                                    bool primvars:glimpse:visibility:diffuse = 1
+                                    bool primvars:glimpse:visibility:specular = 1
+                                    bool primvars:glimpse:visibility:transmission = 1
+                                    bool treatAsLine = 0
+                                    token visibility = "inherited"
+                                    float3 xformOp:rotateXYZ = (0, -0, -90)
+                                    float3 xformOp:translate = (7.6044083, 11.602244, 7.763348)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                }
+
+                                def CylinderLight "lgt_buttonLight02" (
+                                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                                )
+                                {
+                                    bool glimpse:enableShadowFringe = 0
+                                    bool glimpse:generateLensFlares = 0
+                                    float glimpse:lensFlareIntensityStops = 0
+                                    asset glimpse:lightMap = @@
+                                    bool glimpse:maintainPower = 1
+                                    int glimpse:maxBounces = -1
+                                    float glimpse:shadowFringeSize = 1
+                                    float glimpse:shadowMaxDist = 0
+                                    bool glimpse:useFilters = 1
+                                    bool gripPrim = 1
+                                    double gripPrimNodeCount = 1
+                                    float3 inputs:color = (0.4096611, 1, 0.98089784)
+                                    float inputs:intensity = 4
+                                    float inputs:length = 1.7
+                                    float inputs:radius = 0.5
+                                    asset inputs:shaping:ies:file = @@
+                                    bool inputs:shaping:ies:normalize = 0
+                                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                    float primvars:glimpse:lightCullingDistance = -1
+                                    bool primvars:glimpse:visibility:diffuse = 1
+                                    bool primvars:glimpse:visibility:specular = 1
+                                    bool primvars:glimpse:visibility:transmission = 1
+                                    bool treatAsLine = 0
+                                    token visibility = "inherited"
+                                    float3 xformOp:rotateXYZ = (0, -0, -90)
+                                    float3 xformOp:translate = (-10.405091, 1.9148928, 6.963011)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                }
+
+                                def CylinderLight "lgt_buttonLight03" (
+                                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                                )
+                                {
+                                    bool glimpse:enableShadowFringe = 0
+                                    bool glimpse:generateLensFlares = 0
+                                    float glimpse:lensFlareIntensityStops = 0
+                                    asset glimpse:lightMap = @@
+                                    bool glimpse:maintainPower = 1
+                                    int glimpse:maxBounces = -1
+                                    float glimpse:shadowFringeSize = 1
+                                    float glimpse:shadowMaxDist = 0
+                                    bool glimpse:useFilters = 1
+                                    bool gripPrim = 1
+                                    double gripPrimNodeCount = 1
+                                    float3 inputs:color = (0.36187774, 1, 0.38523018)
+                                    float inputs:intensity = 4
+                                    float inputs:length = 1.7
+                                    float inputs:radius = 0.5
+                                    asset inputs:shaping:ies:file = @@
+                                    bool inputs:shaping:ies:normalize = 0
+                                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                    float primvars:glimpse:lightCullingDistance = -1
+                                    bool primvars:glimpse:visibility:diffuse = 1
+                                    bool primvars:glimpse:visibility:specular = 1
+                                    bool primvars:glimpse:visibility:transmission = 1
+                                    bool treatAsLine = 0
+                                    token visibility = "inherited"
+                                    float3 xformOp:rotateXYZ = (0, -0, -90)
+                                    float3 xformOp:translate = (-8.291896, 1.9324671, 6.963011)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                }
+
+                                def SphereLight "lgt_miniLight" (
+                                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                                )
+                                {
+                                    bool glimpse:enableShadowFringe = 0
+                                    bool glimpse:generateLensFlares = 0
+                                    float glimpse:lensFlareIntensityStops = 0
+                                    asset glimpse:lightMap = @@
+                                    bool glimpse:maintainPower = 1
+                                    int glimpse:maxBounces = -1
+                                    float glimpse:shadowFringeSize = 1
+                                    float glimpse:shadowMaxDist = 0
+                                    bool glimpse:useFilters = 1
+                                    bool gripPrim = 1
+                                    double gripPrimNodeCount = 1
+                                    float3 inputs:color = (0.3699206, 1, 0.43251386)
+                                    float inputs:intensity = 6
+                                    float inputs:radius = 0.5
+                                    asset inputs:shaping:ies:file = @@
+                                    bool inputs:shaping:ies:normalize = 0
+                                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                    float primvars:glimpse:lightCullingDistance = -1
+                                    bool primvars:glimpse:visibility:diffuse = 1
+                                    bool primvars:glimpse:visibility:specular = 1
+                                    bool primvars:glimpse:visibility:transmission = 1
+                                    token visibility = "inherited"
+                                    float3 xformOp:rotateXYZ = (0, 0, 0)
+                                    float3 xformOp:translate = (10.103611, 11.531832, 8.322755)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                }
+
+                                def SphereLight "lgt_miniLight01" (
+                                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                                )
+                                {
+                                    bool glimpse:enableShadowFringe = 0
+                                    bool glimpse:generateLensFlares = 0
+                                    float glimpse:lensFlareIntensityStops = 0
+                                    asset glimpse:lightMap = @@
+                                    bool glimpse:maintainPower = 1
+                                    int glimpse:maxBounces = -1
+                                    float glimpse:shadowFringeSize = 1
+                                    float glimpse:shadowMaxDist = 0
+                                    bool glimpse:useFilters = 1
+                                    bool gripPrim = 1
+                                    double gripPrimNodeCount = 1
+                                    float3 inputs:color = (0.3699206, 1, 0.43251386)
+                                    float inputs:intensity = 6
+                                    float inputs:radius = 0.5
+                                    asset inputs:shaping:ies:file = @@
+                                    bool inputs:shaping:ies:normalize = 0
+                                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                    float primvars:glimpse:lightCullingDistance = -1
+                                    bool primvars:glimpse:visibility:diffuse = 1
+                                    bool primvars:glimpse:visibility:specular = 1
+                                    bool primvars:glimpse:visibility:transmission = 1
+                                    token visibility = "inherited"
+                                    float3 xformOp:rotateXYZ = (0, 0, 0)
+                                    float3 xformOp:translate = (11.661455, 11.531832, 8.322755)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                }
+                            }
+                        }
+                    }
+
+                    over "electronics_ham_equipment03_0002" (
+                        instanceable = false
+                    )
+                    {
+                        def Xform "lightrig01" (
+                            kind = "lightrig"
+                        )
+                        {
+                            def Xform "lights" (
+                                kind = "lights"
+                            )
+                            {
+                                bool gripPrim = 1
+                                double gripPrimNodeCount = 1
+                                string primvars:glimpse:lightGroup = "ham_equipment03"
+                                token visibility = "inherited"
+                                float3 xformOp:rotateXYZ = (0, 0, 0)
+                                float3 xformOp:scale = (1, 1, 1)
+                                float3 xformOp:translate = (0, 0, 0)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+
+                                def SphereLight "lgt_redLight" (
+                                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                                )
+                                {
+                                    bool glimpse:enableShadowFringe = 0
+                                    bool glimpse:generateLensFlares = 0
+                                    float glimpse:lensFlareIntensityStops = 0
+                                    asset glimpse:lightMap = @@
+                                    bool glimpse:maintainPower = 1
+                                    int glimpse:maxBounces = -1
+                                    float glimpse:shadowFringeSize = 1
+                                    float glimpse:shadowMaxDist = 0
+                                    bool glimpse:useFilters = 1
+                                    bool gripPrim = 1
+                                    double gripPrimNodeCount = 1
+                                    float3 inputs:color = (1, 0.058671236, 0.106440306)
+                                    float inputs:intensity = 10
+                                    float inputs:radius = 0.4
+                                    asset inputs:shaping:ies:file = @@
+                                    bool inputs:shaping:ies:normalize = 0
+                                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                    float primvars:glimpse:lightCullingDistance = -1
+                                    bool primvars:glimpse:visibility:diffuse = 1
+                                    bool primvars:glimpse:visibility:specular = 1
+                                    bool primvars:glimpse:visibility:transmission = 1
+                                    token visibility = "inherited"
+                                    float3 xformOp:rotateXYZ = (0, 0, 0)
+                                    float3 xformOp:translate = (13.14604, 11.748767, 6.683119)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                }
+
+                                def RectLight "lgt_screenLights" (
+                                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                                )
+                                {
+                                    rel collection:lightLink:excludes
+                                    uniform bool collection:lightLink:includeRoot = 0
+                                    rel collection:lightLink:includes = [
+                                        </root/electronics_ham_equipment03/GEO/displayScreens_M_hrc/displayScreen01_M_hrc/screen01_M_geo>,
+                                        </root/electronics_ham_equipment03/GEO/displayScreens_M_hrc/displayScreen01_M_hrc/screen02_M_geo>,
+                                    ]
+                                    bool glimpse:enableShadowFringe = 0
+                                    bool glimpse:generateLensFlares = 0
+                                    float glimpse:lensFlareIntensityStops = 0
+                                    uniform bool glimpse:lightLink:exclusive = 0
+                                    asset glimpse:lightMap = @@
+                                    bool glimpse:maintainPower = 1
+                                    int glimpse:maxBounces = -1
+                                    float glimpse:radius = 4
+                                    float glimpse:shadowFringeSize = 1
+                                    float glimpse:shadowMaxDist = 0
+                                    bool glimpse:useFilters = 1
+                                    bool gripPrim = 1
+                                    double gripPrimNodeCount = 1
+                                    float3 inputs:color = (0.22590438, 0.28847814, 0.21096332)
+                                    float inputs:height = 1
+                                    float inputs:intensity = 5
+                                    asset inputs:shaping:ies:file = @@
+                                    bool inputs:shaping:ies:normalize = 0
+                                    float inputs:width = 1
+                                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                    float primvars:glimpse:lightCullingDistance = -1
+                                    bool primvars:glimpse:visibility:diffuse = 1
+                                    bool primvars:glimpse:visibility:specular = 1
+                                    bool primvars:glimpse:visibility:transmission = 1
+                                    token visibility = "inherited"
+                                    float3 xformOp:rotateXYZ = (0, 0, 0)
+                                    float3 xformOp:translate = (0, 12.545201, 6.6451015)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                }
+
+                                def RectLight "lgt_screenLights01" (
+                                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                                )
+                                {
+                                    rel collection:lightLink:excludes
+                                    uniform bool collection:lightLink:includeRoot = 0
+                                    rel collection:lightLink:includes = </root/electronics_ham_equipment03/GEO/displayScreens_M_hrc/displayScreen02_M_hrc/screen03_M_geo>
+                                    bool glimpse:enableShadowFringe = 0
+                                    bool glimpse:generateLensFlares = 0
+                                    float glimpse:lensFlareIntensityStops = 0
+                                    uniform bool glimpse:lightLink:exclusive = 0
+                                    asset glimpse:lightMap = @@
+                                    bool glimpse:maintainPower = 1
+                                    int glimpse:maxBounces = -1
+                                    float glimpse:radius = 4
+                                    float glimpse:shadowFringeSize = 1
+                                    float glimpse:shadowMaxDist = 0
+                                    bool glimpse:useFilters = 1
+                                    bool gripPrim = 1
+                                    double gripPrimNodeCount = 1
+                                    float3 inputs:color = (0.22590438, 0.28847814, 0.21096332)
+                                    float inputs:height = 1
+                                    float inputs:intensity = 5
+                                    asset inputs:shaping:ies:file = @@
+                                    bool inputs:shaping:ies:normalize = 0
+                                    float inputs:width = 1
+                                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                                    float primvars:glimpse:lightCullingDistance = -1
+                                    bool primvars:glimpse:visibility:diffuse = 1
+                                    bool primvars:glimpse:visibility:specular = 1
+                                    bool primvars:glimpse:visibility:transmission = 1
+                                    token visibility = "inherited"
+                                    float3 xformOp:rotateXYZ = (0, 0, 0)
+                                    float3 xformOp:translate = (11.578239, 13.081685, 6.86595)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                }
+                            }
+                        }
+                    }
+                }
+
+                over "workbench_shelf08"
+                {
+                    over "electronics_portable_tv01_0002" (
+                        add inherits = </gripClasses/_1>
+                    )
+                    {
+                    }
+                }
+            }
+        }
+    }
+}
+
+class "gripClasses"
+{
+    class "_1"
+    {
+        def Xform "lightrig01" (
+            kind = "lightrig"
+        )
+        {
+            def Xform "lights" (
+                kind = "lights"
+            )
+            {
+            }
+
+            def Xform "TV"
+            {
+                bool gripPrim = 1
+                double gripPrimNodeCount = 1
+                string primvars:glimpse:lightGroup = "portable_tv01"
+                token visibility = "inherited"
+                float3 xformOp:rotateXYZ = (0, 0, 0)
+                float3 xformOp:scale = (1, 1, 1)
+                float3 xformOp:translate = (0, 0, 0.022215111)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+
+                def RectLight "lgt_TV_Inner_Components" (
+                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                )
+                {
+                    bool glimpse:enableShadowFringe = 0
+                    bool glimpse:generateLensFlares = 0
+                    float glimpse:lensFlareIntensityStops = 0
+                    asset glimpse:lightMap = @@
+                    bool glimpse:maintainPower = 1
+                    int glimpse:maxBounces = -1
+                    float glimpse:radius = 6
+                    float glimpse:shadowFringeSize = 1
+                    float glimpse:shadowMaxDist = 0
+                    bool glimpse:useFilters = 1
+                    bool gripPrim = 1
+                    double gripPrimNodeCount = 1
+                    float3 inputs:color = (1, 0.7073855, 0.23599738)
+                    float inputs:height = 1
+                    float inputs:intensity = 2
+                    asset inputs:shaping:ies:file = @@
+                    bool inputs:shaping:ies:normalize = 0
+                    float inputs:width = 1
+                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                    float primvars:glimpse:lightCullingDistance = -1
+                    bool primvars:glimpse:visibility:diffuse = 1
+                    bool primvars:glimpse:visibility:specular = 1
+                    bool primvars:glimpse:visibility:transmission = 1
+                    token visibility = "inherited"
+                    float3 xformOp:rotateXYZ = (-86.734604, 0.35602495, 180)
+                    float3 xformOp:translate = (0, 8.274375, -9.799995)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                }
+
+                def RectLight "lgt_TV_Screen_Inner" (
+                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                )
+                {
+                    bool glimpse:enableShadowFringe = 0
+                    bool glimpse:generateLensFlares = 0
+                    float glimpse:lensFlareIntensityStops = 0
+                    asset glimpse:lightMap = @@
+                    bool glimpse:maintainPower = 1
+                    int glimpse:maxBounces = -1
+                    float glimpse:radius = 7
+                    float glimpse:shadowFringeSize = 1
+                    float glimpse:shadowMaxDist = 0
+                    bool glimpse:useFilters = 1
+                    bool gripPrim = 1
+                    double gripPrimNodeCount = 1
+                    float3 inputs:color = (1, 0.9793109, 0.8359878)
+                    float inputs:height = 1
+                    float inputs:intensity = 40
+                    asset inputs:shaping:ies:file = @@
+                    bool inputs:shaping:ies:normalize = 0
+                    float inputs:width = 1
+                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                    float primvars:glimpse:lightCullingDistance = -1
+                    bool primvars:glimpse:visibility:diffuse = 1
+                    bool primvars:glimpse:visibility:specular = 1
+                    bool primvars:glimpse:visibility:transmission = 1
+                    token visibility = "inherited"
+                    float3 xformOp:rotateXYZ = (0, 0, 0)
+                    float3 xformOp:translate = (0, 8.274375, 12.699185)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                }
+
+                def RectLight "lgt_TV_Screen_Outer" (
+                    prepend apiSchemas = ["GlimpseAreaLightAPI", "ShapingAPI"]
+                )
+                {
+                    bool glimpse:enableShadowFringe = 0
+                    bool glimpse:generateLensFlares = 0
+                    float glimpse:lensFlareIntensityStops = 0
+                    asset glimpse:lightMap = @@
+                    bool glimpse:maintainPower = 1
+                    int glimpse:maxBounces = -1
+                    float glimpse:radius = 7
+                    float glimpse:shadowFringeSize = 1
+                    float glimpse:shadowMaxDist = 0
+                    bool glimpse:useFilters = 1
+                    bool gripPrim = 1
+                    double gripPrimNodeCount = 1
+                    float3 inputs:color = (1, 1, 1)
+                    float inputs:height = 1
+                    float inputs:intensity = 200
+                    asset inputs:shaping:ies:file = @@
+                    bool inputs:shaping:ies:normalize = 0
+                    float inputs:width = 1
+                    float3 primvars:glimpse:emissionMultiplier = (1, 1, 1)
+                    float primvars:glimpse:lightCullingDistance = -1
+                    bool primvars:glimpse:visibility:diffuse = 1
+                    bool primvars:glimpse:visibility:specular = 1
+                    bool primvars:glimpse:visibility:transmission = 1
+                    token visibility = "inherited"
+                    float3 xformOp:rotateXYZ = (180, 0.35602495, 180)
+                    float3 xformOp:translate = (0, 8.274375, 14.381094)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                }
+            }
+        }
+    }
+}
+

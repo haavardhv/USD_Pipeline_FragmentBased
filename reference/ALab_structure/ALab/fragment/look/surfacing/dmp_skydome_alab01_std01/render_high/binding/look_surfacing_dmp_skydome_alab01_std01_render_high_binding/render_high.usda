@@ -1,0 +1,67 @@
+#usda 1.0
+(
+    defaultPrim = "root"
+)
+
+over "root"
+{
+    over "GEO"
+    {
+        over "L000_M_geo" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </root/MATERIAL/skydome01_usdpreviewsurface>
+            bool primvars:glimpse:visibility:shadow = 0
+        }
+    }
+
+    def Scope "MATERIAL"
+    {
+        def Material "skydome01_usdpreviewsurface" (
+            active = true
+        )
+        {
+            asset inputs:colorFilePath = @../../texture/look_surfacing_dmp_skydome_alab01_std01_render_high_texture/procedural_dmp_skydome_alab01_std01_Color_role_render.exr@
+            token inputs:sourceColorSpace = "raw"
+            token outputs:displacement.connect = </root/MATERIAL/skydome01_usdpreviewsurface/UsdPreviewSurface1.outputs:displacement>
+            token outputs:surface.connect = </root/MATERIAL/skydome01_usdpreviewsurface/UsdPreviewSurface1.outputs:surface>
+
+            def Shader "UsdPreviewSurface1"
+            {
+                uniform token info:id = "UsdPreviewSurface"
+                color3f inputs:diffuseColor = (0, 0, 0)
+                color3f inputs:emissiveColor.connect = </root/MATERIAL/skydome01_usdpreviewsurface/UsdUVTexture1.outputs:rgb>
+                float inputs:occlusion = 0
+                token outputs:displacement
+                token outputs:surface
+            }
+
+            def Shader "UsdUVTexture1"
+            {
+                uniform token info:id = "UsdUVTexture"
+                asset inputs:file.connect = </root/MATERIAL/skydome01_usdpreviewsurface.inputs:colorFilePath>
+                token inputs:sourceColorSpace.connect = </root/MATERIAL/skydome01_usdpreviewsurface.inputs:sourceColorSpace>
+                float2 inputs:st.connect = </root/MATERIAL/skydome01_usdpreviewsurface/UsdPrimvarReader1.outputs:result>
+                custom token inputs:wrapS = "repeat"
+                custom token inputs:wrapT = "repeat"
+                vector3f outputs:rgb
+            }
+
+            def Shader "UsdPrimvarReader1"
+            {
+                uniform token info:id = "UsdPrimvarReader_float2"
+                string inputs:varname = "st"
+                float2 outputs:result
+            }
+        }
+    }
+
+    over "GEO_PROXY" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </root/MATERIAL/skydome01_usdpreviewsurface>
+    }
+}
+

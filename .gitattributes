@@ -1,0 +1,10 @@
+# USD crate files, HDAs and archives are binary: no line-ending conversion, no text diffs.
+*.usdc   binary
+*.usd    binary
+*.hdalc  binary
+*.hda    binary
+*.otl    binary
+*.zip    binary
+*.exr    binary
+*.png    binary
+*.jpg    binary

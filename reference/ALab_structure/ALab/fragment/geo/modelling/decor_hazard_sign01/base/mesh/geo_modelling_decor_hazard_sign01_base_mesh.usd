@@ -1,0 +1,38 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+)
+
+def Xform "GEO"
+{
+    uniform token[] xformOpOrder = []
+
+    def Mesh "hazardSign_M_geo"
+    {
+        float3[] extent = [(-6.709045, -9.103803, -0.020158708), (6.669333, 9.151946, 0.28590918)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        normal3f[] normals = [] (
+            interpolation = "vertex"
+        )
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.395, 0.3511, 0.2105)] (
+            interpolation = "constant"
+        )
+        float[] primvars:displayOpacity = [1] (
+            interpolation = "constant"
+        )
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token subdivisionScheme = "none"
+        float3 xformOp:translate:rotatePivot = (-0.025713744, -2.220446e-16, -0.043959893)
+        float3 xformOp:translate:scalePivot = (-0.025713744, -2.220446e-16, -0.043959893)
+        uniform token[] xformOpOrder = ["xformOp:translate:rotatePivot", "!invert!xformOp:translate:rotatePivot", "xformOp:translate:scalePivot", "!invert!xformOp:translate:scalePivot"]
+    }
+}
+

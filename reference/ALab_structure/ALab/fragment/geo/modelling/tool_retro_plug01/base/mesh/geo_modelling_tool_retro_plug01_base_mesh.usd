@@ -1,0 +1,677 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+)
+
+def Xform "GEO"
+{
+    uniform token[] xformOpOrder = []
+
+    def Xform "allPlugsSet_hrc"
+    {
+        uniform token[] xformOpOrder = []
+
+        def Xform "plugD_M_hrc"
+        {
+            uniform token[] xformOpOrder = []
+
+            def Mesh "plugDPart01_M_geo"
+            {
+                float3[] extent = [(4.28629, 0.5284198, -4.838541), (5.702013, 2.584752, -2.900485)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                bool glimpse:subdiv:enabled = 1
+                bool glimpse:subdiv:keepUvBoundary = 0
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(0.20392157, 0.20392157, 0.20392157)] (
+                    interpolation = "constant"
+                )
+                float[] primvars:displayOpacity = [1] (
+                    interpolation = "constant"
+                )
+                texCoord2f[] primvars:perfuv = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:perfuv:indices = []
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+                uniform token[] xformOpOrder = []
+            }
+
+            def Mesh "plugDPart02_M_geo"
+            {
+                custom string alusd_originalName = "electronics_powercable01_base_NS:male_M_geo"
+                float3[] extent = [(6.4631357, 0.19344231, -6.2372665), (7.7446265, 3.335514, -3.1389718)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                bool glimpse:subdiv:enabled = 1
+                bool glimpse:subdiv:keepUvBoundary = 0
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(0.47843137, 0.47843137, 0.4745098)] (
+                    interpolation = "constant"
+                )
+                float[] primvars:displayOpacity = [1] (
+                    interpolation = "constant"
+                )
+                texCoord2f[] primvars:perfuv = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:perfuv:indices = []
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+                uniform token[] xformOpOrder = []
+            }
+
+            def Mesh "plugDPart03_M_geo"
+            {
+                float3[] extent = [(4.6850634, 0.06759589, -6.5504775), (7.7559843, 3.4233174, -0.025631428)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                bool glimpse:subdiv:enabled = 1
+                bool glimpse:subdiv:keepUvBoundary = 0
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(0.20392157, 0.20392157, 0.20392157)] (
+                    interpolation = "constant"
+                )
+                float[] primvars:displayOpacity = [1] (
+                    interpolation = "constant"
+                )
+                texCoord2f[] primvars:perfuv = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:perfuv:indices = []
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+                uniform token[] xformOpOrder = []
+            }
+
+            def Mesh "plugDPart04_M_geo"
+            {
+                float3[] extent = [(3.46096, 0.030287955, -6.790694), (7.320914, 3.2789493, -0.28360274)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                bool glimpse:subdiv:enabled = 1
+                bool glimpse:subdiv:keepUvBoundary = 0
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(0.20392157, 0.20392157, 0.20392157)] (
+                    interpolation = "constant"
+                )
+                float[] primvars:displayOpacity = [1] (
+                    interpolation = "constant"
+                )
+                texCoord2f[] primvars:perfuv = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:perfuv:indices = []
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+                uniform token[] xformOpOrder = []
+            }
+
+            def Mesh "plugDPart05_M_geo"
+            {
+                custom string alusd_originalName = "electronics_powercable01_base_NS:male_M_geo"
+                float3[] extent = [(4.783338, 0.19149989, -2.800848), (7.0016522, 3.335514, -0.09206043)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                bool glimpse:subdiv:enabled = 1
+                bool glimpse:subdiv:keepUvBoundary = 0
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(0.47843137, 0.47843137, 0.4745098)] (
+                    interpolation = "constant"
+                )
+                float[] primvars:displayOpacity = [1] (
+                    interpolation = "constant"
+                )
+                texCoord2f[] primvars:perfuv = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:perfuv:indices = []
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+                uniform token[] xformOpOrder = []
+            }
+        }
+
+        def Xform "plugsSetB_M_hrc"
+        {
+            uniform token[] xformOpOrder = []
+
+            def Xform "plugE_M_hrc"
+            {
+                uniform token[] xformOpOrder = []
+
+                def Mesh "plugEPart04_M_geo"
+                {
+                    float3[] extent = [(1.9078743, 0.07732607, 11.450723), (3.3244681, 1.8521286, 13.197224)]
+                    int[] faceVertexCounts = []
+                    int[] faceVertexIndices = []
+                    bool glimpse:subdiv:enabled = 1
+                    bool glimpse:subdiv:keepUvBoundary = 0
+                    point3f[] points = []
+                    color3f[] primvars:displayColor = [(0.20392157, 0.20392157, 0.20392157)] (
+                        interpolation = "constant"
+                    )
+                    float[] primvars:displayOpacity = [1] (
+                        interpolation = "constant"
+                    )
+                    texCoord2f[] primvars:perfuv = [] (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:perfuv:indices = []
+                    point3f[] primvars:pref = [] (
+                        interpolation = "vertex"
+                    )
+                    texCoord2f[] primvars:st = [] (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices = []
+                    uniform token[] xformOpOrder = []
+                }
+
+                def Mesh "plugEPart03_M_geo"
+                {
+                    float3[] extent = [(-0.18103905, -0.03232396, 10.960605), (3.3377473, 1.8686867, 13.208729)]
+                    int[] faceVertexCounts = []
+                    int[] faceVertexIndices = []
+                    bool glimpse:subdiv:enabled = 1
+                    bool glimpse:subdiv:keepUvBoundary = 0
+                    point3f[] points = []
+                    color3f[] primvars:displayColor = [(0.20392157, 0.20392157, 0.20392157)] (
+                        interpolation = "constant"
+                    )
+                    float[] primvars:displayOpacity = [1] (
+                        interpolation = "constant"
+                    )
+                    texCoord2f[] primvars:perfuv = [] (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:perfuv:indices = []
+                    point3f[] primvars:pref = [] (
+                        interpolation = "vertex"
+                    )
+                    texCoord2f[] primvars:st = [] (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices = []
+                    uniform token[] xformOpOrder = []
+                }
+            }
+
+            def Xform "plugA_M_hrc"
+            {
+                uniform token[] xformOpOrder = []
+
+                def Mesh "plugAPart01_M_geo"
+                {
+                    float3[] extent = [(-0.30257997, -0.053133015, 4.395171), (3.2248657, 3.6987176, 8.14702)]
+                    int[] faceVertexCounts = []
+                    int[] faceVertexIndices = []
+                    bool glimpse:subdiv:enabled = 1
+                    bool glimpse:subdiv:keepUvBoundary = 0
+                    point3f[] points = []
+                    color3f[] primvars:displayColor = [(0.20392157, 0.20392157, 0.20392157)] (
+                        interpolation = "constant"
+                    )
+                    float[] primvars:displayOpacity = [1] (
+                        interpolation = "constant"
+                    )
+                    texCoord2f[] primvars:perfuv = [] (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:perfuv:indices = []
+                    point3f[] primvars:pref = [] (
+                        interpolation = "vertex"
+                    )
+                    texCoord2f[] primvars:st = [] (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices = []
+                    uniform token[] xformOpOrder = []
+                }
+
+                def Mesh "plugAPart02_M_geo"
+                {
+                    custom string alusd_originalName = "electronics_powercable01_base_NS:male_M_geo"
+                    float3[] extent = [(2.470239, 0.037949726, 4.4893193), (3.1841092, 3.6025996, 8.045019)]
+                    int[] faceVertexCounts = []
+                    int[] faceVertexIndices = []
+                    bool glimpse:subdiv:enabled = 1
+                    bool glimpse:subdiv:keepUvBoundary = 0
+                    point3f[] points = []
+                    color3f[] primvars:displayColor = [] (
+                        interpolation = "uniform"
+                    )
+                    float[] primvars:displayOpacity = [] (
+                        interpolation = "uniform"
+                    )
+                    texCoord2f[] primvars:perfuv = [] (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:perfuv:indices = []
+                    point3f[] primvars:pref = [] (
+                        interpolation = "vertex"
+                    )
+                    texCoord2f[] primvars:st = [] (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices = []
+                    uniform token[] xformOpOrder = []
+                }
+
+                def Mesh "screws07_M_geo"
+                {
+                    custom string alusd_originalName = "electronics_powercable01_base_NS:screws_M_geo"
+                    float3[] extent = [(2.901175, 1.7932429, 7.4956737), (2.9681249, 2.1054246, 7.8078556)]
+                    int[] faceVertexCounts = []
+                    int[] faceVertexIndices = []
+                    bool glimpse:subdiv:enabled = 1
+                    bool glimpse:subdiv:keepUvBoundary = 0
+                    point3f[] points = []
+                    color3f[] primvars:displayColor = [(0.38431373, 0.47843137, 0.6156863)] (
+                        interpolation = "constant"
+                    )
+                    float[] primvars:displayOpacity = [1] (
+                        interpolation = "constant"
+                    )
+                    texCoord2f[] primvars:perfuv = [] (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:perfuv:indices = []
+                    point3f[] primvars:pref = [] (
+                        interpolation = "vertex"
+                    )
+                    texCoord2f[] primvars:st = [] (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices = []
+                    uniform token[] xformOpOrder = []
+                }
+
+                def Mesh "screws08_M_geo"
+                {
+                    custom string alusd_originalName = "electronics_powercable01_base_NS:screws_M_geo"
+                    float3[] extent = [(2.901175, 1.7932429, 4.7265053), (2.9681249, 2.1054246, 5.0386868)]
+                    int[] faceVertexCounts = []
+                    int[] faceVertexIndices = []
+                    bool glimpse:subdiv:enabled = 1
+                    bool glimpse:subdiv:keepUvBoundary = 0
+                    point3f[] points = []
+                    color3f[] primvars:displayColor = [(0.38431373, 0.47843137, 0.6156863)] (
+                        interpolation = "constant"
+                    )
+                    float[] primvars:displayOpacity = [1] (
+                        interpolation = "constant"
+                    )
+                    texCoord2f[] primvars:perfuv = [] (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:perfuv:indices = []
+                    point3f[] primvars:pref = [] (
+                        interpolation = "vertex"
+                    )
+                    texCoord2f[] primvars:st = [] (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices = []
+                    uniform token[] xformOpOrder = []
+                }
+            }
+
+            def Mesh "plugsBWire_M_geo"
+            {
+                float3[] extent = [(-5.951379, 0.123635516, 6.0626655), (0.70875525, 2.049119, 11.9999695)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                bool glimpse:subdiv:enabled = 1
+                bool glimpse:subdiv:keepUvBoundary = 0
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(0.9529412, 0.9529412, 0.9490196)] (
+                    interpolation = "constant"
+                )
+                float[] primvars:displayOpacity = [1] (
+                    interpolation = "constant"
+                )
+                texCoord2f[] primvars:perfuv = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:perfuv:indices = []
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+                uniform token[] xformOpOrder = []
+            }
+        }
+
+        def Xform "plugsSetA_M_hrc"
+        {
+            uniform token[] xformOpOrder = []
+
+            def Xform "plugB_M_hrc"
+            {
+                uniform token[] xformOpOrder = []
+
+                def Mesh "plugBPart01_M_geo"
+                {
+                    custom string alusd_originalName = "electronics_powercable01_base_NS:male_M_geo"
+                    float3[] extent = [(-7.3450003, 3.026437, -1.3097154), (-4.6791573, 3.7402964, 1.4153578)]
+                    int[] faceVertexCounts = []
+                    int[] faceVertexIndices = []
+                    bool glimpse:subdiv:enabled = 1
+                    bool glimpse:subdiv:keepUvBoundary = 0
+                    point3f[] points = []
+                    color3f[] primvars:displayColor = [(0.20392157, 0.20392157, 0.20392157)] (
+                        interpolation = "constant"
+                    )
+                    float[] primvars:displayOpacity = [1] (
+                        interpolation = "constant"
+                    )
+                    texCoord2f[] primvars:perfuv = [] (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:perfuv:indices = []
+                    point3f[] primvars:pref = [] (
+                        interpolation = "vertex"
+                    )
+                    texCoord2f[] primvars:st = [] (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices = []
+                    uniform token[] xformOpOrder = []
+                }
+
+                def Mesh "plugBPart02_M_geo"
+                {
+                    float3[] extent = [(-7.890835, 0.89306855, -1.8107502), (-4.1470647, 3.7672484, 1.9330367)]
+                    int[] faceVertexCounts = []
+                    int[] faceVertexIndices = []
+                    bool glimpse:subdiv:enabled = 1
+                    bool glimpse:subdiv:keepUvBoundary = 0
+                    point3f[] points = []
+                    color3f[] primvars:displayColor = [(0.20392157, 0.20392157, 0.20392157)] (
+                        interpolation = "constant"
+                    )
+                    float[] primvars:displayOpacity = [1] (
+                        interpolation = "constant"
+                    )
+                    texCoord2f[] primvars:perfuv = [] (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:perfuv:indices = []
+                    point3f[] primvars:pref = [] (
+                        interpolation = "vertex"
+                    )
+                    texCoord2f[] primvars:st = [] (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices = []
+                    uniform token[] xformOpOrder = []
+                }
+
+                def Mesh "screws09_M_geo"
+                {
+                    custom string alusd_originalName = "electronics_powercable01_base_NS:screws_M_geo"
+                    float3[] extent = [(-6.255245, 3.4753475, -0.1260742), (-5.9437833, 3.542308, 0.18540427)]
+                    int[] faceVertexCounts = []
+                    int[] faceVertexIndices = []
+                    bool glimpse:subdiv:enabled = 1
+                    bool glimpse:subdiv:keepUvBoundary = 0
+                    point3f[] points = []
+                    color3f[] primvars:displayColor = [(0.38431373, 0.47843137, 0.6156863)] (
+                        interpolation = "constant"
+                    )
+                    float[] primvars:displayOpacity = [1] (
+                        interpolation = "constant"
+                    )
+                    texCoord2f[] primvars:perfuv = [] (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:perfuv:indices = []
+                    point3f[] primvars:pref = [] (
+                        interpolation = "vertex"
+                    )
+                    texCoord2f[] primvars:st = [] (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices = []
+                    uniform token[] xformOpOrder = []
+                }
+
+                def Mesh "base_M_geo"
+                {
+                    float3[] extent = [(-8.799031, 0.101037085, -2.6127956), (-3.3810055, 1.158803, 2.805227)]
+                    int[] faceVertexCounts = []
+                    int[] faceVertexIndices = []
+                    bool glimpse:subdiv:enabled = 1
+                    bool glimpse:subdiv:keepUvBoundary = 0
+                    point3f[] points = []
+                    color3f[] primvars:displayColor = [(0.4509804, 0.32156864, 0.26666668)] (
+                        interpolation = "constant"
+                    )
+                    float[] primvars:displayOpacity = [1] (
+                        interpolation = "constant"
+                    )
+                    texCoord2f[] primvars:perfuv = [] (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:perfuv:indices = []
+                    point3f[] primvars:pref = [] (
+                        interpolation = "vertex"
+                    )
+                    texCoord2f[] primvars:st = [] (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices = []
+                    uniform token[] xformOpOrder = []
+                }
+            }
+
+            def Xform "plugC_M_hrc"
+            {
+                uniform token[] xformOpOrder = []
+
+                def Mesh "plugCPart01_M_geo"
+                {
+                    float3[] extent = [(-4.302476, -0.083391175, -10.038826), (-0.38078102, 3.542938, -6.2964845)]
+                    int[] faceVertexCounts = []
+                    int[] faceVertexIndices = []
+                    bool glimpse:subdiv:enabled = 1
+                    bool glimpse:subdiv:keepUvBoundary = 0
+                    point3f[] points = []
+                    color3f[] primvars:displayColor = [(0.20392157, 0.20392157, 0.20392157)] (
+                        interpolation = "constant"
+                    )
+                    float[] primvars:displayOpacity = [1] (
+                        interpolation = "constant"
+                    )
+                    texCoord2f[] primvars:perfuv = [] (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:perfuv:indices = []
+                    point3f[] primvars:pref = [] (
+                        interpolation = "vertex"
+                    )
+                    texCoord2f[] primvars:st = [] (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices = []
+                    uniform token[] xformOpOrder = []
+                }
+
+                def Mesh "plugCPart02_M_geo"
+                {
+                    custom string alusd_originalName = "electronics_audio_generator01_base_NS:power_prongs_geo"
+                    float3[] extent = [(-1.4308175, 0.89926183, -9.065065), (0.9675002, 2.8589551, -6.551662)]
+                    int[] faceVertexCounts = []
+                    int[] faceVertexIndices = []
+                    bool glimpse:subdiv:enabled = 1
+                    bool glimpse:subdiv:keepUvBoundary = 0
+                    point3f[] points = []
+                    color3f[] primvars:displayColor = [(0.587, 0.587, 0.49601504)] (
+                        interpolation = "constant"
+                    )
+                    float[] primvars:displayOpacity = [1] (
+                        interpolation = "constant"
+                    )
+                    texCoord2f[] primvars:perfuv = [] (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:perfuv:indices = []
+                    point3f[] primvars:pref = [] (
+                        interpolation = "vertex"
+                    )
+                    texCoord2f[] primvars:st = [] (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices = []
+                    uniform token[] xformOpOrder = []
+                }
+
+                def Mesh "plugCPart03_M_geo"
+                {
+                    custom string alusd_originalName = "electronics_powercable01_base_NS:male_M_geo"
+                    float3[] extent = [(-1.3472313, 0.053394705, -9.527261), (-0.3161158, 3.387742, -6.3794703)]
+                    int[] faceVertexCounts = []
+                    int[] faceVertexIndices = []
+                    bool glimpse:subdiv:enabled = 1
+                    bool glimpse:subdiv:keepUvBoundary = 0
+                    point3f[] points = []
+                    color3f[] primvars:displayColor = [(0.627451, 0.627451, 0.627451)] (
+                        interpolation = "constant"
+                    )
+                    float[] primvars:displayOpacity = [1] (
+                        interpolation = "constant"
+                    )
+                    texCoord2f[] primvars:perfuv = [] (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:perfuv:indices = []
+                    point3f[] primvars:pref = [] (
+                        interpolation = "vertex"
+                    )
+                    texCoord2f[] primvars:st = [] (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices = []
+                    uniform token[] xformOpOrder = []
+                }
+
+                def Mesh "screws10_M_geo"
+                {
+                    custom string alusd_originalName = "electronics_powercable01_base_NS:screws_M_geo"
+                    float3[] extent = [(-1.3371952, 2.7361088, -7.7003775), (-1.1861614, 3.0483162, -7.3824673)]
+                    int[] faceVertexCounts = []
+                    int[] faceVertexIndices = []
+                    bool glimpse:subdiv:enabled = 1
+                    bool glimpse:subdiv:keepUvBoundary = 0
+                    point3f[] points = []
+                    color3f[] primvars:displayColor = [(0.38431373, 0.47843137, 0.6156863)] (
+                        interpolation = "constant"
+                    )
+                    float[] primvars:displayOpacity = [1] (
+                        interpolation = "constant"
+                    )
+                    texCoord2f[] primvars:perfuv = [] (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:perfuv:indices = []
+                    point3f[] primvars:pref = [] (
+                        interpolation = "vertex"
+                    )
+                    texCoord2f[] primvars:st = [] (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices = []
+                    uniform token[] xformOpOrder = []
+                }
+
+                def Mesh "screws11_M_geo"
+                {
+                    custom string alusd_originalName = "electronics_powercable01_base_NS:screws_M_geo"
+                    float3[] extent = [(-1.0480683, 0.43849993, -8.773356), (-0.89702415, 0.75071204, -8.455442)]
+                    int[] faceVertexCounts = []
+                    int[] faceVertexIndices = []
+                    bool glimpse:subdiv:enabled = 1
+                    bool glimpse:subdiv:keepUvBoundary = 0
+                    point3f[] points = []
+                    color3f[] primvars:displayColor = [(0.38431373, 0.47843137, 0.6156863)] (
+                        interpolation = "constant"
+                    )
+                    float[] primvars:displayOpacity = [1] (
+                        interpolation = "constant"
+                    )
+                    texCoord2f[] primvars:perfuv = [] (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:perfuv:indices = []
+                    point3f[] primvars:pref = [] (
+                        interpolation = "vertex"
+                    )
+                    texCoord2f[] primvars:st = [] (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices = []
+                    uniform token[] xformOpOrder = []
+                }
+            }
+
+            def Mesh "plugsAWire_M_geo"
+            {
+                float3[] extent = [(-9.44441, -0.045621037, -14.800781), (4.1557426, 2.6127574, -1.3622062)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                bool glimpse:subdiv:enabled = 1
+                bool glimpse:subdiv:keepUvBoundary = 0
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(0.73333335, 0.3372549, 0.58431375)] (
+                    interpolation = "constant"
+                )
+                float[] primvars:displayOpacity = [1] (
+                    interpolation = "constant"
+                )
+                texCoord2f[] primvars:perfuv = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:perfuv:indices = []
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+                uniform token[] xformOpOrder = []
+            }
+        }
+    }
+}
+

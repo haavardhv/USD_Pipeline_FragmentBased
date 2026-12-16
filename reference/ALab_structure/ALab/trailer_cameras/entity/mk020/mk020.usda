@@ -1,0 +1,10 @@
+#usda 1.0
+(
+    defaultPrim = "root"
+    subLayers = [
+        @layout/mk020_layout.usda@,
+    ]
+    upAxis = "y"
+)
+
+

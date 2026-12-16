@@ -1,0 +1,76 @@
+#usda 1.0
+(
+    defaultPrim = "root"
+)
+
+def "root"
+{
+    over "alab_set01"
+    {
+        over "lab_projector01_0001"
+        {
+            over "decor_sheets_projector01_0001"
+            {
+                double3 xformOp:translate = (-32.22404533730714, 0, 45.617322399393586)
+            }
+        }
+
+        over "lab_workbench01_0001"
+        {
+            over "workbench01"
+            {
+                over "benchtop03" (
+                    active = true
+                )
+                {
+                    over "proc_dev_circuit_board_medium03_0001" (
+                        active = false
+                    )
+                    {
+                        over "proxyGeo"
+                        {
+                            over "mesh_0"
+                            {
+                                double3 xformOp:translate = (-68.59642806862256, 0.6475777259935833, -150.9718754111013)
+                                uniform token[] xformOpOrder = ["xformOp:translate"]
+                            }
+                        }
+                    }
+
+                    over "proc_dev_circuit_board_small01_0001" (
+                        active = false
+                    )
+                    {
+                        over "proxyGeo"
+                        {
+                            over "mesh_0"
+                            {
+                                double3 xformOp:translate = (79.626040268931, 0.24819751994027683, -145.45799591260578)
+                                uniform token[] xformOpOrder = ["xformOp:translate"]
+                            }
+                        }
+                    }
+
+                    over "electronics_cabling05_0001" (
+                        active = false
+                    )
+                    {
+                    }
+                }
+            }
+        }
+    }
+
+    over "decor_paper_noteh02"
+    {
+        over "GEO"
+        {
+            over "paperNoteh02_M_geo" (
+                active = false
+            )
+            {
+            }
+        }
+    }
+}
+

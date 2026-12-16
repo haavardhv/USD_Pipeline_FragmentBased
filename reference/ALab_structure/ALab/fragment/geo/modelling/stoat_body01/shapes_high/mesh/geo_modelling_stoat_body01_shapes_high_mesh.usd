@@ -1,0 +1,187 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+)
+
+def Xform "GEO"
+{
+    uniform token[] xformOpOrder = []
+
+    def Mesh "tongue_M_rendhigh_geo"
+    {
+        float3[] extent = [(-0.7091839, 25.972029, 2.1254718), (0.7219407, 27.214865, 3.8406336)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        normal3f[] normals = [] (
+            interpolation = "vertex"
+        )
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.75686276, 0.3529412, 0.3882353)] (
+            interpolation = "constant"
+        )
+        float[] primvars:displayOpacity = [1] (
+            interpolation = "constant"
+        )
+        texCoord2f[] primvars:perfuv = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:perfuv:indices = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        float2[] primvars:rigging_utility = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:rigging_utility:indices = []
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token subdivisionScheme = "none"
+        uniform token[] xformOpOrder = []
+    }
+
+    def Mesh "uvula_M_rendhigh_geo"
+    {
+        float3[] extent = [(-1.0791533, 27.112652, 2.1892684), (1.0791532, 28.44831, 3.7673745)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        normal3f[] normals = [] (
+            interpolation = "vertex"
+        )
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.048, 0.048, 0.048)] (
+            interpolation = "constant"
+        )
+        float[] primvars:displayOpacity = [1] (
+            interpolation = "constant"
+        )
+        texCoord2f[] primvars:perfuv = [] (
+            interpolation = "vertex"
+        )
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        float2[] primvars:rigging_utility = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "vertex"
+        )
+        uniform token subdivisionScheme = "none"
+        uniform token[] xformOpOrder = []
+    }
+
+    def Mesh "body_M_rendhigh_geo"
+    {
+        custom double dropoff = 4
+        float3[] extent = [(-9.589093, -2.642711, -24.881632), (9.589076, 34.116722, 6.1411157)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        custom int inflType = 2
+        normal3f[] normals = [] (
+            interpolation = "vertex"
+        )
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.7607843, 0.5882353, 0.50980395)] (
+            interpolation = "constant"
+        )
+        float[] primvars:displayOpacity = [1] (
+            interpolation = "constant"
+        )
+        texCoord2f[] primvars:perfuv = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:perfuv:indices = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        float2[] primvars:rigging_utility = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:rigging_utility:indices = []
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        custom double smoothness = 0
+        uniform token subdivisionScheme = "none"
+        uniform token[] xformOpOrder = []
+    }
+
+    def Mesh "body_M_volume_rendhigh_geo"
+    {
+        float3[] extent = [(-9.750925, -2.638814, -24.967012), (9.750925, 34.19591, 6.2176275)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        normal3f[] normals = [] (
+            interpolation = "vertex"
+        )
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.7607843, 0.5882353, 0.50980395)] (
+            interpolation = "constant"
+        )
+        float[] primvars:displayOpacity = [1] (
+            interpolation = "constant"
+        )
+        texCoord2f[] primvars:perfuv = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:perfuv:indices = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        float2[] primvars:rigging_utility = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:rigging_utility:indices = []
+        color4f[] primvars:SculptFreezeColorTemp = [(0.7607843, 0.5882353, 0.50980395, 1)] (
+            interpolation = "constant"
+        )
+        color4f[] primvars:SculptMaskColorTemp = [(0.7607843, 0.5882353, 0.50980395, 1)] (
+            interpolation = "constant"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token subdivisionScheme = "none"
+        custom bool tension = 1
+        uniform token[] xformOpOrder = []
+    }
+
+    def Mesh "body_M_googles_geo"
+    {
+        float3[] extent = [(-9.589093, -2.642711, -24.881632), (9.589076, 34.116722, 6.1411157)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        normal3f[] normals = [] (
+            interpolation = "vertex"
+        )
+        point3f[] points = []
+        color3f[] primvars:displayColor = [] (
+            interpolation = "uniform"
+        )
+        float[] primvars:displayOpacity = [] (
+            interpolation = "uniform"
+        )
+        texCoord2f[] primvars:perfuv = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:perfuv:indices = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        float2[] primvars:rigging_utility = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:rigging_utility:indices = []
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token subdivisionScheme = "none"
+        uniform token[] xformOpOrder = []
+    }
+}
+

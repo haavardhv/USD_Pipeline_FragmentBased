@@ -1,0 +1,655 @@
+#usda 1.0
+(
+    endTimeCode = 1004
+    framesPerSecond = 24
+    metersPerUnit = 1
+    startTimeCode = 1004
+    timeCodesPerSecond = 24
+    upAxis = "Y"
+)
+
+over "root"
+{
+    over "stoat"
+    {
+        over "body_M_hrc" (
+            add variantSets = "alfro"
+        )
+        {
+            over "GEO"
+            {
+                over "alfro_body_main"
+                {
+                    over "procedural"
+                    {
+                        over "output"
+                        {
+                            over "curves"
+                            {
+                                token basis = "bspline"
+                                float3[] extent = [(-9.62075, -1.176571, -12.86518), (12.874881, 31.867998, 7.7785745)]
+                            }
+                        }
+                    }
+                }
+            }
+            variantSet "alfro" = {
+                "render" {
+                    over "GEO"
+                    {
+                        over "alfro_body_main"
+                        {
+                            over "procedural"
+                            {
+                                over "output"
+                                {
+                                    over "curves" (
+                                        prepend apiSchemas = ["MaterialBindingAPI"]
+                                    )
+                                    {
+                                        token basis = "bspline"
+                                        rel material:binding:full = </root/stoat/body_M_hrc/MATERIAL/body_main_full>
+                                    }
+                                }
+                            }
+                        }
+
+                        over "alfro_body_short"
+                        {
+                            over "procedural"
+                            {
+                                over "output"
+                                {
+                                    over "curves" (
+                                        prepend apiSchemas = ["MaterialBindingAPI"]
+                                    )
+                                    {
+                                        token basis = "bspline"
+                                        rel material:binding:full = </root/stoat/body_M_hrc/MATERIAL/body_short_full>
+                                    }
+                                }
+                            }
+                        }
+
+                        over "alfro_head_A"
+                        {
+                            over "procedural"
+                            {
+                                over "output"
+                                {
+                                    over "curves" (
+                                        prepend apiSchemas = ["MaterialBindingAPI"]
+                                    )
+                                    {
+                                        token basis = "bspline"
+                                        rel material:binding:full = </root/stoat/body_M_hrc/MATERIAL/body_short_full>
+                                    }
+                                }
+                            }
+                        }
+
+                        over "alfro_head_B"
+                        {
+                            over "procedural"
+                            {
+                                over "output"
+                                {
+                                    over "curves" (
+                                        prepend apiSchemas = ["MaterialBindingAPI"]
+                                    )
+                                    {
+                                        token basis = "bspline"
+                                        rel material:binding:full = </root/stoat/body_M_hrc/MATERIAL/body_short_full>
+                                    }
+                                }
+                            }
+                        }
+
+                        over "alfro_tail_main"
+                        {
+                            over "curves" (
+                                active = false
+                            )
+                            {
+                                token basis = "bspline"
+                                uniform token purpose = "guide"
+                            }
+
+                            over "procedural"
+                            {
+                                over "output"
+                                {
+                                    over "curves" (
+                                        prepend apiSchemas = ["MaterialBindingAPI"]
+                                    )
+                                    {
+                                        token basis = "bspline"
+                                        rel material:binding:full = </root/stoat/body_M_hrc/MATERIAL/body_main_full>
+                                    }
+                                }
+                            }
+                        }
+
+                        over "whiskers_M_hrc"(
+                            prepend apiSchemas = ["MaterialBindingAPI"]
+                        )
+                        {
+                            rel material:binding:full = </root/stoat/body_M_hrc/MATERIAL/body_short_full>
+                            over "whiskers_L_hrc"
+                            {
+                                over "whiskers018_L_crv"
+                                {
+                                    token basis = "bspline"
+                                }
+
+                                over "whiskers019_L_crv"
+                                {
+                                    token basis = "bspline"
+                                }
+
+                                over "whiskers020_L_crv"
+                                {
+                                    token basis = "bspline"
+                                }
+
+                                over "whiskers021_L_crv"
+                                {
+                                    token basis = "bspline"
+                                }
+
+                                over "whiskers022_L_crv"
+                                {
+                                    token basis = "bspline"
+                                }
+
+                                over "whiskers023_L_crv"
+                                {
+                                    token basis = "bspline"
+                                }
+
+                                over "whiskers024_L_crv"
+                                {
+                                    token basis = "bspline"
+                                }
+
+                                over "whiskers025_L_crv"
+                                {
+                                    token basis = "bspline"
+                                }
+
+                                over "whiskers026_L_crv"
+                                {
+                                    token basis = "bspline"
+                                }
+
+                                over "whiskers027_L_crv"
+                                {
+                                    token basis = "bspline"
+                                }
+
+                                over "whiskers028_L_crv"
+                                {
+                                    token basis = "bspline"
+                                }
+
+                                over "whiskers029_L_crv"
+                                {
+                                    token basis = "bspline"
+                                }
+
+                                over "whiskers030_L_crv"
+                                {
+                                    token basis = "bspline"
+                                }
+
+                                over "whiskers031_L_crv"
+                                {
+                                    token basis = "bspline"
+                                }
+
+                                over "whiskers032_L_crv"
+                                {
+                                    token basis = "bspline"
+                                }
+
+                                over "whiskers033_L_crv"
+                                {
+                                    token basis = "bspline"
+                                }
+                            }
+
+                            over "whiskers_R_hrc"
+                            {
+                                over "whiskers001_R_crv"
+                                {
+                                    token basis = "bspline"
+                                }
+
+                                over "whiskers002_R_crv"
+                                {
+                                    token basis = "bspline"
+                                }
+
+                                over "whiskers003_R_crv"
+                                {
+                                    token basis = "bspline"
+                                }
+
+                                over "whiskers004_R_crv"
+                                {
+                                    token basis = "bspline"
+                                }
+
+                                over "whiskers005_R_crv"
+                                {
+                                    token basis = "bspline"
+                                }
+
+                                over "whiskers006_R_crv"
+                                {
+                                    token basis = "bspline"
+                                }
+
+                                over "whiskers007_R_crv"
+                                {
+                                    token basis = "bspline"
+                                }
+
+                                over "whiskers008_R_crv"
+                                {
+                                    token basis = "bspline"
+                                }
+
+                                over "whiskers009_R_crv"
+                                {
+                                    token basis = "bspline"
+                                }
+
+                                over "whiskers010_R_crv"
+                                {
+                                    token basis = "bspline"
+                                }
+
+                                over "whiskers011_R_crv"
+                                {
+                                    token basis = "bspline"
+                                }
+
+                                over "whiskers012_R_crv"
+                                {
+                                    token basis = "bspline"
+                                }
+
+                                over "whiskers013_R_crv"
+                                {
+                                    token basis = "bspline"
+                                }
+
+                                over "whiskers014_R_crv"
+                                {
+                                    token basis = "bspline"
+                                }
+
+                                over "whiskers015_R_crv"
+                                {
+                                    token basis = "bspline"
+                                }
+
+                                over "whiskers016_R_crv"
+                                {
+                                    token basis = "bspline"
+                                }
+
+                                over "whiskers017_R_crv"
+                                {
+                                    token basis = "bspline"
+                                }
+                            }
+                        }
+
+                        over "tailHair_M_geo"
+                        {
+                            uniform token purpose = "proxy"
+                        }
+                    }
+
+                    over "MATERIAL"
+                    {
+                        def Material "body_main_full"
+                        {
+                            token outputs:displacement.connect = </root/stoat/body_M_hrc/MATERIAL/body_main_full/body_main_full.outputs:displacement>
+                            token outputs:surface.connect = </root/stoat/body_M_hrc/MATERIAL/body_main_full/body_main_full.outputs:surface>
+
+                            def Shader "body_main_full"
+                            {
+                                uniform token info:id = "UsdPreviewSurface"
+                                color3f inputs:diffuseColor = (1, 1, 1)
+                                color3f inputs:diffuseColor.connect = </root/stoat/body_M_hrc/MATERIAL/body_main_full/stoat_body_full_colour.outputs:rgb>
+                                float inputs:roughness = 1
+                                token outputs:displacement
+                                token outputs:surface
+                            }
+
+                            def Shader "stoat_body_full_colour"
+                            {
+                                uniform token info:id = "UsdUVTexture"
+                                float4 inputs:fallback = (0, 1, 0, 1)
+                                asset inputs:file = @textures/stoat_body01/stoat_body01_surfaceColor.<UDIM>.exr@
+                                float2 inputs:st.connect = </root/stoat/body_M_hrc/MATERIAL/body_main_full/usdprimvarreader1.outputs:result>
+                                vector3f outputs:rgb
+                            }
+
+                            def Shader "usdprimvarreader1"
+                            {
+                                uniform token info:id = "UsdPrimvarReader_float2"
+                                string inputs:varname = "st"
+                                float2 outputs:result
+                            }
+
+                        }
+
+                        def Material "body_short_full"
+                        {
+                            token outputs:displacement.connect = </root/stoat/body_M_hrc/MATERIAL/body_short_full/body_short_full.outputs:displacement>
+                            token outputs:surface.connect = </root/stoat/body_M_hrc/MATERIAL/body_short_full/body_short_full.outputs:surface>
+
+                            def Shader "body_short_full"
+                            {
+                                uniform token info:id = "UsdPreviewSurface"
+                                color3f inputs:diffuseColor = (1, 1, 1)
+                                color3f inputs:diffuseColor.connect = </root/stoat/body_M_hrc/MATERIAL/body_short_full/usduvtexture1.outputs:rgb>
+                                float inputs:roughness = 1
+                                token outputs:displacement
+                                token outputs:surface
+                            }
+
+                            def Shader "usduvtexture1"
+                            {
+                                uniform token info:id = "UsdUVTexture"
+                                asset inputs:file = @textures/stoat_body01/stoat_body01_surfaceColor.<UDIM>.exr@
+                                float2 inputs:st.connect = </root/stoat/body_M_hrc/MATERIAL/body_short_full/usdprimvarreader1.outputs:result>
+                                vector3f outputs:rgb
+                            }
+
+                            def Shader "usdprimvarreader1"
+                            {
+                                uniform token info:id = "UsdPrimvarReader_float2"
+                                string inputs:varname = "st"
+                                float2 outputs:result
+                            }
+                        }
+                    }
+
+                }
+            }
+        }
+
+        over "outfit_M_hrc" (
+            add variantSets = "weave"
+        )
+        {
+            variantSet "weave" = {
+                "render" {
+                    over "MATERIAL"
+                    {
+                        def Material "sweater_full"
+                        {
+                            token outputs:displacement.connect = </root/stoat/outfit_M_hrc/MATERIAL/sweater_full/sweater_full.outputs:displacement>
+                            token outputs:surface.connect = </root/stoat/outfit_M_hrc/MATERIAL/sweater_full/sweater_full.outputs:surface>
+
+                            def Shader "sweater_full"
+                            {
+                                uniform token info:id = "UsdPreviewSurface"
+                                color3f inputs:diffuseColor = (1, 0, 0.5)
+                                color3f inputs:diffuseColor.connect = </root/stoat/outfit_M_hrc/MATERIAL/sweater_full/usduvtexture2.outputs:rgb>
+                                float inputs:metallic = 0
+                                float inputs:roughness = 0.9
+                                token outputs:displacement
+                                token outputs:surface
+                            }
+
+                            def Shader "usduvtexture2"
+                            {
+                                uniform token info:id = "UsdUVTexture"
+                                float4 inputs:fallback = (1, 0.2565114, 0.27183247, 1)
+                                asset inputs:file = @textures/stoat_outfit01/stoat_outfit01_BaseColor.<UDIM>.exr@
+                                float2 inputs:st.connect = </root/stoat/outfit_M_hrc/MATERIAL/sweater_full/usdprimvarreader1.outputs:result>
+                                vector3f outputs:rgb
+                            }
+
+                            def Shader "usdprimvarreader1"
+                            {
+                                uniform token info:id = "UsdPrimvarReader_float2"
+                                string inputs:varname = "st"
+                                float2 outputs:result
+                            }
+                        }
+                    }
+
+                    over "GEO"
+                    {
+                        over "cloth_M_hrc"
+                        {
+                            over "weave_Sweater_M_geo"
+                            {
+                                over "output"
+                                {
+                                    over "noname0"
+                                    {
+                                        over "noname1"
+                                        {
+                                            over "noname2"
+                                            {
+                                                over "WeaveOrKnit" (
+                                                    prepend apiSchemas = ["MaterialBindingAPI"]
+                                                )
+                                                {
+                                                    rel material:binding:full = </root/stoat/outfit_M_hrc/MATERIAL/sweater_full>
+                                                }
+                                            }
+
+                                            over "noname3"
+                                            {
+                                                over "Fuzz" (
+                                                    prepend apiSchemas = ["MaterialBindingAPI"]
+                                                )
+                                                {
+                                                    rel material:binding:full = </root/stoat/outfit_M_hrc/MATERIAL/sweater_full>
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            over "weave_tailWrap_M_geo"
+                            {
+                                over "output"
+                                {
+                                    over "noname0"
+                                    {
+                                        over "noname1"
+                                        {
+                                            over "WeaveOrKnit" (
+                                                prepend apiSchemas = ["MaterialBindingAPI"]
+                                            )
+                                            {
+                                                rel material:binding:full = </root/stoat/outfit_M_hrc/MATERIAL/sweater_full>
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                }
+            }
+        }
+    }
+
+    over "remi"
+    {
+        over "body_M_hrc" (
+            add variantSets = "weave"
+        )
+        {
+            variantSet "weave" = {
+                "render" {
+                    over "GEO"
+                    {
+                        over "body_M_hrc"
+                        {
+                            over "flag_M_hrc"
+                            {
+                                over "weave_flag_M_geo"
+                                {
+                                    over "output" (
+                                        prepend apiSchemas = ["MaterialBindingAPI"]
+                                    )
+                                    {
+                                        rel material:binding:full = </root/remi/body_M_hrc/MATERIAL/weave_flag_full>
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    over "MATERIAL"
+                    {
+                        def Material "weave_flag_full"
+                        {
+                            token outputs:displacement.connect = </root/remi/body_M_hrc/MATERIAL/weave_flag_full/weave_flag_full.outputs:displacement>
+                            token outputs:surface.connect = </root/remi/body_M_hrc/MATERIAL/weave_flag_full/weave_flag_full.outputs:surface>
+
+                            def Shader "weave_flag_full"
+                            {
+                                uniform token info:id = "UsdPreviewSurface"
+                                color3f inputs:diffuseColor = (1, 0, 0.5)
+                                color3f inputs:diffuseColor.connect = </root/remi/body_M_hrc/MATERIAL/weave_flag_full/flag_BaseColor_render_tex.outputs:rgb>
+                                float inputs:roughness = 1
+                                token outputs:displacement
+                                token outputs:surface
+                            }
+
+                            def Shader "flag_BaseColor_render_tex"
+                            {
+                                uniform token info:id = "UsdUVTexture"
+                                float4 inputs:fallback = (0, 1, 0, 1)
+                                asset inputs:file = @textures/lab_remi01/lab_remi_body01/lab_remi_body01_flag_BaseColor.exr@
+                                float2 inputs:st.connect = </root/remi/body_M_hrc/MATERIAL/weave_flag_full/usdprimvarreader1.outputs:result>
+                                vector3f outputs:rgb
+                            }
+
+                            def Shader "usdprimvarreader1"
+                            {
+                                uniform token info:id = "UsdPrimvarReader_float2"
+                                string inputs:varname = "st"
+                                float2 outputs:result
+                            }
+                        }
+                    }
+
+                }
+            }
+        }
+
+        over "head_M_hrc" (
+            add variantSets = "alfro"
+        )
+        {
+            variantSet "alfro" = {
+                "render" {
+                    over "GEO"
+                    {
+                        over "head_M_hrc"
+                        {
+                            over "hair_M_hrc"
+                            {
+                                over "hair_L_geo"
+                                {
+                                    uniform token purpose = "proxy"
+                                }
+
+                                over "hair_R_geo" (
+                                )
+                                {
+                                    uniform token purpose = "proxy"
+                                }
+
+                                over "alfro_wing_L_main"
+                                {
+                                    over "procedural"
+                                    {
+                                        over "output"
+                                        {
+                                            over "curves" (
+                                                prepend apiSchemas = ["MaterialBindingAPI"]
+                                            )
+                                            {
+                                                rel material:binding:full = </root/remi/head_M_hrc/MATERIAL/hair_full>
+                                            }
+                                        }
+                                    }
+                                }
+
+                                over "alfro_wing_R_main"
+                                {
+                                    over "procedural"
+                                    {
+                                        over "output"
+                                        {
+                                            over "curves" (
+                                                prepend apiSchemas = ["MaterialBindingAPI"]
+                                            )
+                                            {
+                                                rel material:binding:full = </root/remi/head_M_hrc/MATERIAL/hair_full>
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    over "MATERIAL"
+                    {
+                        def Material "hair_full"
+                        {
+                            token outputs:displacement.connect = </root/remi/head_M_hrc/MATERIAL/hair_full/hair_full.outputs:displacement>
+                            token outputs:surface.connect = </root/remi/head_M_hrc/MATERIAL/hair_full/hair_full.outputs:surface>
+
+                            def Shader "hair_full"
+                            {
+                                uniform token info:id = "UsdPreviewSurface"
+                                color3f inputs:diffuseColor = (1, 0, 0.5)
+                                color3f inputs:diffuseColor.connect = </root/remi/head_M_hrc/MATERIAL/hair_full/usduvtexture2.outputs:rgb>
+                                float inputs:roughness = 1
+                                token outputs:displacement
+                                token outputs:surface
+                            }
+
+                            def Shader "usduvtexture2"
+                            {
+                                uniform token info:id = "UsdUVTexture"
+                                float4 inputs:fallback = (0, 1, 0, 1)
+                                asset inputs:file = @textures/lab_remi01/lab_remi_head01/lab_remi_head01_hair_BaseColor.exr@
+                                float2 inputs:st.connect = </root/remi/head_M_hrc/MATERIAL/hair_full/usdprimvarreader1.outputs:result>
+                                vector3f outputs:rgb
+                            }
+
+                            def Shader "usdprimvarreader1"
+                            {
+                                uniform token info:id = "UsdPrimvarReader_float2"
+                                string inputs:varname = "st"
+                                float2 outputs:result
+                            }
+                        }
+                    }
+
+                }
+            }
+        }
+    }
+}
+

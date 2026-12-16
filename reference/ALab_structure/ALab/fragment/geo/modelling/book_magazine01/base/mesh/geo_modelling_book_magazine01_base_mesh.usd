@@ -1,0 +1,66 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+)
+
+def Xform "GEO"
+{
+    uniform token[] xformOpOrder = []
+
+    def Xform "magazine01_M_hrc"
+    {
+        custom string alusd_originalName = "books_magazines01_base_NS:Magazine_19_grp"
+        uniform token[] xformOpOrder = []
+
+        def Mesh "magazineCover01_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:magazineCover_16_M_geo"
+            float3[] extent = [(-7.514834, -0.0019118653, -0.7424208), (8.593273, 21.688042, 0.68419003)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.74, 0.21659191, 0.09472001)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "pages01_M_geo"
+        {
+            custom string alusd_originalName = "books_magazines01_base_NS:pages_16_M_geo"
+            float3[] extent = [(-7.4676657, 0.06976533, -0.6062598), (8.421306, 21.61521, 0.53709793)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.78431374, 0.78431374, 0.78431374)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+}
+

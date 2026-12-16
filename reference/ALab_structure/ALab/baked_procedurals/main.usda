@@ -1,0 +1,33 @@
+#usda 1.0
+(
+    endTimeCode = 1057
+    framesPerSecond = 24
+    startTimeCode = 1004
+    subLayers = [
+        @stoat_body.usda@,
+    ]
+    timeCodesPerSecond = 24
+    upAxis = "Y"
+)
+
+over "root"
+{
+    over "stoat" (
+        prepend payload = [
+            @materials.usda@</root/stoat>,
+            @stoat.usd@</root/stoat>,
+            @uvs.usd@</root/stoat>
+        ]
+    )
+    {
+    }
+
+    over "remi" (
+        prepend payload = [
+            @remi.usd@</root/remi>,
+            @uvs.usd@</root/remi>
+        ]
+    )
+    {
+    }
+}

@@ -1,0 +1,105 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+)
+
+def Xform "GEO"
+{
+    custom string alusd_originalName = "furniture_blackboard01_base_NS:GEO"
+    uniform token[] xformOpOrder = []
+
+    def Xform "furniture_blackboard_hrc"
+    {
+        custom string alusd_originalName = "furniture_blackboard01_base_NS:furniture_blackboard_hrc"
+        uniform token[] xformOpOrder = []
+
+        def Mesh "board_geo"
+        {
+            custom string alusd_originalName = "furniture_blackboard01_base_NS:board_geo"
+            float3[] extent = [(-33.351692, -23.770205, -0.4630821), (33.351692, 23.770205, -0.03582883)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.08, 0.0712159, 0.07048)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "frame_geo"
+        {
+            custom string alusd_originalName = "furniture_blackboard01_base_NS:frame_geo"
+            float3[] extent = [(-34.53925, -24.584343, -0.7797019), (34.982044, 24.553446, 0.5883527)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.707, 0.5005699, 0.305424)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+
+    def Mesh "peg_1_geo"
+    {
+        custom string alusd_originalName = "furniture_blackboard01_base_NS:peg_1_geo"
+        float3[] extent = [(34.093594, 23.062319, -0.34561354), (34.854927, 24.158304, 0.06912732)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        bool glimpse:subdiv:keepUvBoundary = 0
+        point3f[] points = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token[] xformOpOrder = []
+    }
+
+    def Mesh "peg_2_geo"
+    {
+        custom string alusd_originalName = "furniture_blackboard01_base_NS:peg_2_geo"
+        float3[] extent = [(33.268024, 22.790022, -0.30635846), (34.22513, 23.774757, 0.040899575)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        bool glimpse:subdiv:keepUvBoundary = 0
+        point3f[] points = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token[] xformOpOrder = []
+    }
+}
+

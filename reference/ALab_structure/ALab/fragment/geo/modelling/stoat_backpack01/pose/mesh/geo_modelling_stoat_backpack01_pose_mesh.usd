@@ -1,0 +1,1845 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+    subLayers = [
+        @../../render_high/mesh/geo_modelling_stoat_backpack01_render_high_mesh.usdc@
+    ]
+)
+
+over "GEO"
+{
+    over "goggles_M_hrc"
+    {
+        over "gogglesLeft_M_hrc"
+        {
+            over "gogglePart01_L_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "gogglePart02_L_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "gogglePart03_L_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "gogglePart04_L_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "gogglePart05_L_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "gogglePart06_L_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "lensLeft_M_hrc"
+            {
+                over "lensPart02_L_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "zoomAdjustLeft_M_hrc"
+            {
+                over "zoomAdjust01_L_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "zoomAdjust02_L_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "zoomAdjust03_L_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "zoomAdjust04_L_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "zoomAdjust05_L_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "zoomAdjust06_L_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "zoomAdjust07_L_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "lensControllerLeft_M_hrc"
+            {
+                over "Controller01_L_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "Controller02_L_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "Controller03_L_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+        }
+
+        over "gogglesRight_M_hrc"
+        {
+            over "gogglePart01_R_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "gogglePart02_R_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "gogglePart03_R_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "gogglePart04_R_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "gogglePart05_R_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "gogglePart06_R_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "gogglePart07_R_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "lensRight_M_hrc"
+            {
+                over "lens_R_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "zoomAdjustRight_M_hrc"
+            {
+                over "zoomAdjust01_R_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "zoomAdjust02_R_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "zoomAdjust03_R_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "zoomAdjust04_R_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "zoomAdjust05_R_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+        }
+
+        over "leadShutter_L_hrc"
+        {
+            over "leaf01_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "leaf02_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "leaf03_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "leaf04_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "leaf05_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "leaf06_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "leaf07_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+        }
+
+        over "leadShutter_R_hrc"
+        {
+            over "leaf08_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "leaf09_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "leaf10_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "leaf11_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "leaf12_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "leaf13_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "leaf14_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+        }
+    }
+
+    over "backpack_M_hrc"
+    {
+        over "battery_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "speaker_M_hrc"
+        {
+            over "speakerBox_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "clamp_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "screw01_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "screw02_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+        }
+
+        over "antenna_M_hrc"
+        {
+            over "antennaRod01_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "antennaRod02_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "antennaRod03_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "antennaRod04_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "antennaBase01_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "antennaBase02_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "antennaBase03_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "antennaBase04_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "antennaBase05_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "antennaBase06_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "antennaBase07_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "antennaBase08_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+        }
+
+        over "cables_M_hrc"
+        {
+            over "wire01_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "wire02_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "wire04_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "wire05_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "wire06_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "wire07_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "wire08_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "wire09_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "wire010_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "wire011_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "wire012_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "wire013_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "wire014_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "wire015_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "wire016_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "wire017_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "wire018_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "wire019_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "wireHooks_M_hrc"
+            {
+                over "hook01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "hook02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "hook03_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+        }
+
+        over "ductTape_M_hrc"
+        {
+            over "tape01_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "tape02_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "tape03_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "tape04_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+        }
+
+        over "outershell_M_hrc"
+        {
+            over "mainShell_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "vent_M_hrc"
+            {
+                over "ventGrill01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "ventGrill02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "screw_M_hrc"
+            {
+                over "screwPart08_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "screwPart07_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "screwPart06_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "screwPart05_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "screwPart04_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "screwPart03_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "screwPart01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "screwPart02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "screwPart09_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "shellClamp_M_hrc"
+            {
+                over "clamp01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "clamp02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "clamp03_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+        }
+
+        over "camera_M_hrc"
+        {
+            over "cameraOuterShell_M_hrc"
+            {
+                over "shell01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "shell02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "shell03_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "shell04_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "shell05_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "switch_M_hrc"
+            {
+                over "cameraNobsPart021_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "cameraNobsPart022_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "cameraNobsPart023_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "cameraNobs_M_hrc"
+            {
+                over "cameraNobsPart01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "cameraNobsPart02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "cameraNobsPart03_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "cameraNobsPart04_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "cameraNobsPart05_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "cameraNobsPart06_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "cameraNobsPart07_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "cameraNobsPart08_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "cameraNobsPart09_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "cameraNobsPart010_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "cameraNobsPart011_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "cameraNobsPart012_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "cameraNobsPart013_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "cameraNobsPart014_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "cameraNobsPart015_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "cameraNobsPart016_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "cameraNobsPart017_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "cameraNobsPart018_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "cameraNobsPart019_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "cameraNobsPart020_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+        }
+
+        over "transistorRadio_M_hrc"
+        {
+            over "circuitBox_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "magnet_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "wireAdaptor01_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "wireAdaptor02_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "controllerNob_M_hrc"
+            {
+                over "nob01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "nob02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "nob03_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "nob04_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "nob05_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "nob06_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "nob07_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "nob08_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "nob09_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "nob010_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "socket_M_hrc"
+            {
+                over "batterySocket01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "batterySocket02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "springSupport01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "springSupport02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "capacitors_M_hrc"
+            {
+                over "diode01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "diode02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "diode03_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "diode04_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "buzzer_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "inductor_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "adaptorJack_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "capacitorPart04_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "capacitorPart03_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "capacitorPart02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "capacitorPart01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "radioParts_M_hrc"
+                {
+                    over "radioScrew01_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+
+                    over "radioScrew02_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+
+                    over "radioScrew03_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+
+                    over "radioScrew05_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+
+                    over "radioScrew06_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+
+                    over "radioScrew07_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+
+                    over "radioScrew08_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+
+                    over "radioScrew04_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+                }
+            }
+
+            over "transisterRod_M_hrc"
+            {
+                over "supportScrew01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "supportScrew02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "rodpart04_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "rodpart03_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "rodpart02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "rodpart05_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "rodpart06_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "rodpart01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "supportScrew03_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "rodCopper_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "switchCircuit_M_hrc"
+            {
+                over "switchNobe_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "switchNobePart01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "circuitBoard_M_hrc"
+            {
+                over "board_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "boardParts_M_hrc"
+                {
+                    over "plugsParts01_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+
+                    over "plugsParts02_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+
+                    over "plugsParts03_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+
+                    over "plugsParts04_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+
+                    over "plugsParts05_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+
+                    over "boardpart06_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+                }
+
+                over "circuitBoardScrew01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "circuitBoardScrew02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+        }
+
+        over "bulb_M_hrc"
+        {
+            over "filament_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "glass_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "filament01_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "lampHolder01_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "lampHolder02_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "lampHolder03_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "electricalHolder_M_hrc"
+            {
+                over "holder01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "holder02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "holder03_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "holder04_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "holder05_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "holder06_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "holder07_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "holder08_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "holder09_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "holder010_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "holder011_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "holder013_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "holder014_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "holder015_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "holder012_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+        }
+    }
+
+    over "helmet_M_hrc"
+    {
+        over "watchStrap_M_hrc"
+        {
+            over "strapLoop01_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "strapLoop02_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "strapright_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "buckle01_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "strapleft_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "buckle02_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "buckleTongue_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "strapright_M_sim_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "strapleft_M_sim_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+        }
+
+        over "buttons_M_hrc"
+        {
+            over "buttonsLeft_M_hrc"
+            {
+                over "buttonsLeft01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "buttonsLeft02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "buttonsLeft03_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "buttonsLeft04_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "buttonsRight_M_hrc"
+            {
+                over "buttonsRight01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "buttonsRight02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "buttonsRight03_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "buttonsRight04_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+        }
+
+        over "helmetLeather_M_hrc"
+        {
+            over "helmetLeather01_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "helmetLeather03_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "helmetLeather04_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "helmetLeather05_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "helmetLeather06_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "helmetLeather07_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "helmetLeather08_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "helmetLeather09_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "helmetLeather010_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "helmetLeather02_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "helmetLeather07_M_sim_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "helmetLeather04_M_sim_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+        }
+    }
+
+    over "leatherBelt_M_hrc"
+    {
+        over "belt01_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "belt02_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "belt03_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "belt04_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "belt05_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "belt06_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "belt07_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+    }
+}
+

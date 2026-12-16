@@ -1,0 +1,700 @@
+#usda 1.0
+(
+    endTimeCode = 1057
+    framesPerSecond = 24
+    metersPerUnit = 1
+    startTimeCode = 1004
+    timeCodesPerSecond = 24
+    upAxis = "Y"
+)
+
+over "root"
+{
+    over "stoat"
+    {
+        over "outfit_M_hrc" (
+            append variantSets = "weave"
+        )
+        {
+            variantSet "weave" = {
+                "render" {
+                    def "GEO"
+                    {
+                        def "cloth_M_hrc"
+                        {
+                            def Scope "weave_Sweater_M_geo"
+                            {
+                                uniform token purpose = "render"
+
+                                def Scope "output"
+                                {
+                                    def Xform "noname0"
+                                    {
+                                        def Xform "noname1"
+                                        {
+                                            def Xform "noname2"
+                                            {
+                                                def BasisCurves "WeaveOrKnit"
+                                                {
+                                                    uniform token basis = "bspline"
+                                                    int[] curveVertexCounts = []
+                                                    point3f[] points = [] (
+                                                        interpolation = "vertex"
+                                                    )
+                                                    point3f[] points.timeSamples = {
+                                                        1004: [],
+                                                        1057: [],
+                                                    }
+                                                    uint primvars:curveRefinementLevel = 4 (
+                                                        interpolation = "constant"
+                                                    )
+                                                    uint primvars:curveRenderingMode = 1 (
+                                                        interpolation = "constant"
+                                                    )
+                                                    float[] primvars:length = [] (
+                                                        interpolation = "vertex"
+                                                    )
+                                                    vector3f[] primvars:normal = [] (
+                                                        interpolation = "vertex"
+                                                    )
+                                                    float primvars:normalsAnisotropy = 0 (
+                                                        interpolation = "constant"
+                                                    )
+                                                    uint primvars:opaqueInSSS = 1 (
+                                                        interpolation = "constant"
+                                                    )
+                                                    float[] primvars:surfaceU = [] (
+                                                        interpolation = "vertex"
+                                                    )
+                                                    float[] primvars:surfaceV = [] (
+                                                        interpolation = "vertex"
+                                                    )
+                                                    int primvars:weaveType = 3 (
+                                                        interpolation = "constant"
+                                                    )
+                                                    uniform token type = "cubic"
+                                                    float[] widths = []
+                                                    uniform token wrap = "nonperiodic"
+                                                }
+                                            }
+
+                                            def Xform "noname3"
+                                            {
+                                                def BasisCurves "Fuzz"
+                                                {
+                                                    uniform token basis = "bspline"
+                                                    int[] curveVertexCounts = []
+                                                    point3f[] points = [] (
+                                                        interpolation = "vertex"
+                                                    )
+                                                    point3f[] points.timeSamples = {
+                                                        1004: [],
+                                                        1057: [],
+                                                    }
+                                                    point3f[] primvars:baseRefPosition = [] (
+                                                        interpolation = "uniform"
+                                                    )
+                                                    uint primvars:curveRefinementLevel = 4 (
+                                                        interpolation = "constant"
+                                                    )
+                                                    uint primvars:curveRenderingMode = 0 (
+                                                        interpolation = "constant"
+                                                    )
+                                                    vector3f[] primvars:normal = [] (
+                                                        interpolation = "vertex"
+                                                    )
+                                                    float primvars:normalsAnisotropy = 0 (
+                                                        interpolation = "constant"
+                                                    )
+                                                    uint primvars:opaqueInSSS = 1 (
+                                                        interpolation = "constant"
+                                                    )
+                                                    uint[] primvars:particleId = [] (
+                                                        interpolation = "uniform"
+                                                    )
+                                                    vector3f[] primvars:surfaceN = [] (
+                                                        interpolation = "uniform"
+                                                    )
+                                                    float[] primvars:surfaceU = [] (
+                                                        interpolation = "uniform"
+                                                    )
+                                                    float[] primvars:surfaceV = [] (
+                                                        interpolation = "uniform"
+                                                    )
+                                                    int[] primvars:threadID = [] (
+                                                        interpolation = "uniform"
+                                                    )
+                                                    int[] primvars:UThreadId = [] (
+                                                        interpolation = "uniform"
+                                                    )
+                                                    int[] primvars:VThreadId = [] (
+                                                        interpolation = "uniform"
+                                                    )
+                                                    int primvars:weaveType = 2 (
+                                                        interpolation = "constant"
+                                                    )
+                                                    uniform token type = "cubic"
+                                                    float[] widths = []
+                                                    uniform token wrap = "nonperiodic"
+                                                }
+                                            }
+                                        }
+
+                                        def Xform "noname4"
+                                        {
+                                        }
+                                    }
+                                }
+                            }
+
+                            def Scope "weave_tailWrap_M_geo"
+                            {
+                                uniform token purpose = "render"
+
+                                def Scope "output"
+                                {
+                                    def Xform "noname0"
+                                    {
+                                        def Xform "noname1"
+                                        {
+                                            def BasisCurves "WeaveOrKnit"
+                                            {
+                                                uniform token basis = "bspline"
+                                                int[] curveVertexCounts = []
+                                                point3f[] points = [] (
+                                                    interpolation = "vertex"
+                                                )
+                                                point3f[] points.timeSamples = {
+                                                    1004: [],
+                                                    1057: [],
+                                                }
+                                                float primvars:angleU = 25 (
+                                                    interpolation = "constant"
+                                                )
+                                                float primvars:angleV = 115 (
+                                                    interpolation = "constant"
+                                                )
+                                                uint[] primvars:curveId = [] (
+                                                    interpolation = "uniform"
+                                                )
+                                                uint primvars:curveRefinementLevel = 4 (
+                                                    interpolation = "constant"
+                                                )
+                                                uint primvars:curveRenderingMode = 1 (
+                                                    interpolation = "constant"
+                                                )
+                                                bool[] primvars:isScraggled = [] (
+                                                    interpolation = "vertex"
+                                                )
+                                                float[] primvars:length = [] (
+                                                    interpolation = "vertex"
+                                                )
+                                                vector3f[] primvars:normal = [] (
+                                                    interpolation = "vertex"
+                                                )
+                                                float primvars:normalsAnisotropy = 0 (
+                                                    interpolation = "constant"
+                                                )
+                                                uint primvars:numThreadU = 180 (
+                                                    interpolation = "constant"
+                                                )
+                                                uint primvars:numThreadV = 171 (
+                                                    interpolation = "constant"
+                                                )
+                                                uint primvars:opaqueInSSS = 1 (
+                                                    interpolation = "constant"
+                                                )
+                                                point3f[] primvars:refPosition = [] (
+                                                    interpolation = "vertex"
+                                                )
+                                                float[] primvars:scraggleLength = [] (
+                                                    interpolation = "vertex"
+                                                )
+                                                float[] primvars:surfaceU = [] (
+                                                    interpolation = "vertex"
+                                                )
+                                                float[] primvars:surfaceV = [] (
+                                                    interpolation = "vertex"
+                                                )
+                                                int[] primvars:threadID = [] (
+                                                    interpolation = "uniform"
+                                                )
+                                                float primvars:threadStepU = 0.0055555557 (
+                                                    interpolation = "constant"
+                                                )
+                                                float primvars:threadStepV = 0.004166667 (
+                                                    interpolation = "constant"
+                                                )
+                                                float[] primvars:totalLength = [] (
+                                                    interpolation = "uniform"
+                                                )
+                                                float[] primvars:totalWsLength = [] (
+                                                    interpolation = "uniform"
+                                                )
+                                                float[] primvars:totalWsRefLength = [] (
+                                                    interpolation = "uniform"
+                                                )
+                                                int[] primvars:UThreadId = [] (
+                                                    interpolation = "uniform"
+                                                )
+                                                int[] primvars:VThreadId = [] (
+                                                    interpolation = "uniform"
+                                                )
+                                                int primvars:weaveType = 3 (
+                                                    interpolation = "constant"
+                                                )
+                                                float[] primvars:weaveU = [] (
+                                                    interpolation = "vertex"
+                                                )
+                                                float[] primvars:weaveV = [] (
+                                                    interpolation = "vertex"
+                                                )
+                                                float[] primvars:wsLength = [] (
+                                                    interpolation = "vertex"
+                                                )
+                                                float[] primvars:wsRefLength = [] (
+                                                    interpolation = "vertex"
+                                                )
+                                                uniform token type = "cubic"
+                                                float[] widths = []
+                                                uniform token wrap = "nonperiodic"
+                                            }
+                                        }
+
+                                        def Xform "noname2"
+                                        {
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                }
+            }
+        }
+
+        over "body_M_hrc" (
+            append variantSets = "alfro"
+        )
+        {
+            variantSet "alfro" = {
+                "render" {
+                    def "GEO"
+                    {
+                        def Scope "alfro_body_short"
+                        {
+                            uniform token purpose = "render"
+
+                            def Scope "procedural"
+                            {
+                                uniform token purpose = "render"
+
+                                def Scope "output"
+                                {
+                                    def BasisCurves "curves"
+                                    {
+                                        token basis = "bspline"
+                                        int[] curveVertexCounts = []
+                                        point3f[] points = [] (
+                                            interpolation = "vertex"
+                                        )
+                                        point3f[] points.timeSamples = {
+                                            1004: [],
+                                            1057: [],
+                                        }
+                                        point3f[] primvars:baseRefPosition = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        int[] primvars:clumpid = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        uint primvars:curveRefinementLevel = 3 (
+                                            interpolation = "constant"
+                                        )
+                                        uint primvars:curveRenderingMode = 0 (
+                                            interpolation = "constant"
+                                        )
+                                        int primvars:cv_count = 5 (
+                                            interpolation = "constant"
+                                        )
+                                        color3f[] primvars:displayColor = [] (
+                                            interpolation = "vertex"
+                                        )
+                                        int[] primvars:follicleId = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        float[] primvars:furType = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        int[] primvars:levelOfDetail = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        float primvars:normalsAnisotropy = 0 (
+                                            interpolation = "constant"
+                                        )
+                                        uint primvars:opaqueInSSS = 1 (
+                                            interpolation = "constant"
+                                        )
+                                        bool primvars:orderedLevelOfDetail = 1 (
+                                            interpolation = "constant"
+                                        )
+                                        int[] primvars:particleId = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        point3f[] primvars:pref = [] (
+                                            interpolation = "vertex"
+                                        )
+                                        float[] primvars:strays = [] (
+                                            interpolation = "vertex"
+                                        )
+                                        vector3f[] primvars:surfaceN = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        vector3f[] primvars:surfaceT = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        float[] primvars:surfaceU = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        float[] primvars:surfaceV = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        float[] primvars:trimUVal = [] (
+                                            interpolation = "vertex"
+                                        )
+                                        int[] primvars:tubeId = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        string primvars:usdPath = "/root/stoat/body_M_hrc/GEO/alfro_body_short/curves" (
+                                            interpolation = "constant"
+                                        )
+                                        string[] primvars:visualizer = ["op:/stage/alfro_stoat_base01/workarea/LOP_workarea/OBJ_workarea/SOP_workarea/Alfro_alab_plush01/bend/visualize2"] (
+                                            interpolation = "constant"
+                                        )
+                                        int[] primvars:visualizer:lengths = [1] (
+                                            interpolation = "constant"
+                                        )
+                                        token type = "cubic"
+                                        float[] widths = []
+                                        uniform token wrap = "nonperiodic"
+                                        matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1) )
+                                        uniform token[] xformOpOrder = ["xformOp:transform"]
+                                    }
+                                }
+                            }
+                        }
+
+                        def Scope "alfro_head_A"
+                        {
+                            uniform token purpose = "render"
+
+                            def Scope "procedural"
+                            {
+                                uniform token purpose = "render"
+
+                                def Scope "output"
+                                {
+                                    def BasisCurves "curves"
+                                    {
+                                        token basis = "bspline"
+                                        int[] curveVertexCounts = []
+                                        point3f[] points = [] (
+                                            interpolation = "vertex"
+                                        )
+                                        point3f[] points.timeSamples = {
+                                            1004: [],
+                                            1057: [],
+                                        }
+                                        point3f[] primvars:baseRefPosition = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        int[] primvars:clumpid = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        uint primvars:curveRefinementLevel = 3 (
+                                            interpolation = "constant"
+                                        )
+                                        uint primvars:curveRenderingMode = 0 (
+                                            interpolation = "constant"
+                                        )
+                                        int primvars:cv_count = 5 (
+                                            interpolation = "constant"
+                                        )
+                                        color3f[] primvars:displayColor = [] (
+                                            interpolation = "vertex"
+                                        )
+                                        int[] primvars:follicleId = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        float[] primvars:furType = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        int[] primvars:levelOfDetail = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        float primvars:normalsAnisotropy = 0 (
+                                            interpolation = "constant"
+                                        )
+                                        uint primvars:opaqueInSSS = 1 (
+                                            interpolation = "constant"
+                                        )
+                                        bool primvars:orderedLevelOfDetail = 1 (
+                                            interpolation = "constant"
+                                        )
+                                        int[] primvars:particleId = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        point3f[] primvars:pref = [] (
+                                            interpolation = "vertex"
+                                        )
+                                        float[] primvars:strays = [] (
+                                            interpolation = "vertex"
+                                        )
+                                        vector3f[] primvars:surfaceN = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        vector3f[] primvars:surfaceT = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        float[] primvars:surfaceU = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        float[] primvars:surfaceV = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        float[] primvars:trimUVal = [] (
+                                            interpolation = "vertex"
+                                        )
+                                        int[] primvars:tubeId = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        string primvars:usdPath = "/root/stoat/body_M_hrc/GEO/alfro_head_A/curves" (
+                                            interpolation = "constant"
+                                        )
+                                        string[] primvars:visualizer = ["op:/stage/alfro_stoat_tongue01/workarea/LOP_workarea/OBJ_workarea/SOP_workarea/Alfro_alab_plush02/bend/visualize2"] (
+                                            interpolation = "constant"
+                                        )
+                                        int[] primvars:visualizer:lengths = [1] (
+                                            interpolation = "constant"
+                                        )
+                                        token type = "cubic"
+                                        float[] widths = []
+                                        uniform token wrap = "nonperiodic"
+                                        matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1) )
+                                        uniform token[] xformOpOrder = ["xformOp:transform"]
+                                    }
+                                }
+                            }
+                        }
+
+                        def Scope "alfro_head_B"
+                        {
+                            uniform token purpose = "render"
+
+                            def Scope "procedural"
+                            {
+                                uniform token purpose = "render"
+
+                                def Scope "output"
+                                {
+                                    def BasisCurves "curves"
+                                    {
+                                        token basis = "bspline"
+                                        int[] curveVertexCounts = []
+                                        point3f[] points = [] (
+                                            interpolation = "vertex"
+                                        )
+                                        point3f[] points.timeSamples = {
+                                            1004: [],
+                                            1057: [],
+                                        }
+                                        point3f[] primvars:baseRefPosition = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        int[] primvars:clumpid = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        uint primvars:curveRefinementLevel = 3 (
+                                            interpolation = "constant"
+                                        )
+                                        uint primvars:curveRenderingMode = 0 (
+                                            interpolation = "constant"
+                                        )
+                                        int primvars:cv_count = 5 (
+                                            interpolation = "constant"
+                                        )
+                                        color3f[] primvars:displayColor = [] (
+                                            interpolation = "vertex"
+                                        )
+                                        int[] primvars:follicleId = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        float[] primvars:furType = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        int[] primvars:levelOfDetail = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        float primvars:normalsAnisotropy = 0 (
+                                            interpolation = "constant"
+                                        )
+                                        uint primvars:opaqueInSSS = 1 (
+                                            interpolation = "constant"
+                                        )
+                                        bool primvars:orderedLevelOfDetail = 1 (
+                                            interpolation = "constant"
+                                        )
+                                        int[] primvars:particleId = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        point3f[] primvars:pref = [] (
+                                            interpolation = "vertex"
+                                        )
+                                        float[] primvars:strays = [] (
+                                            interpolation = "vertex"
+                                        )
+                                        vector3f[] primvars:surfaceN = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        vector3f[] primvars:surfaceT = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        float[] primvars:surfaceU = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        float[] primvars:surfaceV = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        float[] primvars:trimUVal = [] (
+                                            interpolation = "vertex"
+                                        )
+                                        int[] primvars:tubeId = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        string primvars:usdPath = "/root/stoat/body_M_hrc/GEO/alfro_head_B/curves" (
+                                            interpolation = "constant"
+                                        )
+                                        string[] primvars:visualizer = ["op:/stage/alfro_stoat_uvula01/workarea/LOP_workarea/OBJ_workarea/SOP_workarea/Alfro_alab_plush02/bend/visualize2"] (
+                                            interpolation = "constant"
+                                        )
+                                        int[] primvars:visualizer:lengths = [1] (
+                                            interpolation = "constant"
+                                        )
+                                        token type = "cubic"
+                                        float[] widths = []
+                                        uniform token wrap = "nonperiodic"
+                                        matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1) )
+                                        uniform token[] xformOpOrder = ["xformOp:transform"]
+                                    }
+                                }
+                            }
+                        }
+
+                        def Scope "alfro_tail_main"
+                        {
+                            uniform token purpose = "render"
+
+                            def Scope "procedural"
+                            {
+                                uniform token purpose = "render"
+
+                                def Scope "output"
+                                {
+                                    def BasisCurves "curves"
+                                    {
+                                        token basis = "bspline"
+                                        int[] curveVertexCounts = []
+                                        point3f[] points = [] (
+                                            interpolation = "vertex"
+                                        )
+                                        point3f[] points.timeSamples = {
+                                            1004: [],
+                                            1057: [],
+                                        }
+                                        uint primvars:curveRefinementLevel = 3 (
+                                            interpolation = "constant"
+                                        )
+                                        uint primvars:curveRenderingMode = 0 (
+                                            interpolation = "constant"
+                                        )
+                                        int[] primvars:cv_count = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        color3f[] primvars:displayColor = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        int[] primvars:follicleId = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        float[] primvars:furType = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        int[] primvars:levelOfDetail = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        float primvars:normalsAnisotropy = 0 (
+                                            interpolation = "constant"
+                                        )
+                                        uint primvars:opaqueInSSS = 1 (
+                                            interpolation = "constant"
+                                        )
+                                        bool primvars:orderedLevelOfDetail = 1 (
+                                            interpolation = "constant"
+                                        )
+                                        int[] primvars:particleId = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        point3f[] primvars:pref = [] (
+                                            interpolation = "vertex"
+                                        )
+                                        string[] primvars:procedural_skin_path = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        string[] primvars:sparse_curves_path = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        int[] primvars:strandId = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        float[] primvars:strays = [] (
+                                            interpolation = "vertex"
+                                        )
+                                        vector3f[] primvars:surfaceN = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        vector3f[] primvars:surfaceT = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        float[] primvars:surfaceU = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        float[] primvars:surfaceV = [] (
+                                            interpolation = "uniform"
+                                        )
+                                        float[] primvars:trimUVal = [] (
+                                            interpolation = "vertex"
+                                        )
+                                        string primvars:usdPath = "/root/stoat/body_M_hrc/GEO/alfro_tail_main/curves" (
+                                            interpolation = "constant"
+                                        )
+                                        string[] primvars:visualizer = [] (
+                                            interpolation = "constant"
+                                        )
+                                        token type = "cubic"
+                                        float[] widths = []
+                                        uniform token wrap = "nonperiodic"
+                                        matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1) )
+                                        uniform token[] xformOpOrder = ["xformOp:transform"]
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                }
+            }
+        }
+    }
+}
+

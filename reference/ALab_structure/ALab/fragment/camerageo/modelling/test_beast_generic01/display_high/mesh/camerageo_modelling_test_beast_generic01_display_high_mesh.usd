@@ -1,0 +1,28 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+)
+
+def Xform "GEO" (
+    al_usdmaya_lock = "transform"
+)
+{
+    def Xform "camera_main_srt"
+    {
+        def Xform "camera_M_default_render_cam_srt"
+        {
+            def Xform "camera_M_default_render_cam_srtBuffer"
+            {
+                def Camera "camera_M_render_cam"
+                {
+                }
+            }
+
+            def Xform "camera_M_default_projection_cam_srtBuffer"
+            {
+                token visibility = "invisible"
+            }
+        }
+    }
+}
+

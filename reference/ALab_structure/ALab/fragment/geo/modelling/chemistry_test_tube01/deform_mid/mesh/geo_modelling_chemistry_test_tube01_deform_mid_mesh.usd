@@ -1,0 +1,66 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+)
+
+def Xform "GEO"
+{
+    custom string alusd_originalName = "chemistry_test_tube01_base_NS:GEO"
+    uniform token[] xformOpOrder = []
+
+    def Mesh "tubeLid1_geo"
+    {
+        custom string alusd_originalName = "chemistry_beaker_rack01_base_NS:tubeLid3_geo"
+        float3[] extent = [(-0.943493, 11.287663, -0.9434924), (0.943493, 13.758649, 0.9434929)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        bool glimpse:subdiv:keepUvBoundary = 0
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.36190552, 0.09188563, 0.17303912)] (
+            interpolation = "constant"
+        )
+        float[] primvars:displayOpacity = [1] (
+            interpolation = "constant"
+        )
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token[] xformOpOrder = []
+    }
+
+    def Xform "testTube1_geoSmoothProxyGroup"
+    {
+        uniform token[] xformOpOrder = []
+
+        def Mesh "testTube1_geo"
+        {
+            custom string alusd_originalName = "chemistry_beaker_rack01_base_NS:testTube3_geo"
+            float3[] extent = [(-1.022905, -0.029028, -1.0229044), (1.022905, 12.710875, 1.0229044)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(1, 1, 1)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [0.08] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+}
+

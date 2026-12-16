@@ -1,0 +1,72 @@
+#usda 1.0
+(
+    framesPerSecond = 24
+    metersPerUnit = 1
+    timeCodesPerSecond = 24
+    upAxis = "Y"
+)
+
+over "root"
+{
+    over "stoat" (
+        variants = {
+            string hasanimfx = "off"
+        }
+        append variantSets = "geo"
+    )
+    {
+        variantSet "geo" = {
+            "render_high" {
+                over "backpack_M_hrc" (
+                    append variantSets = "geo"
+                )
+                {
+                    variantSet "geo" = {
+                        "render_high" {
+                            over "GEO" (
+                                prepend payload = @./clip.usda@</root/stoat/backpack_M_hrc/GEO>
+                            )
+                            {
+                            }
+
+                        }
+                    }
+                }
+
+                over "body_M_hrc" (
+                    append variantSets = "geo"
+                )
+                {
+                    variantSet "geo" = {
+                        "render_high" {
+                            over "GEO" (
+                                prepend payload = @./clip.usda@</root/stoat/body_M_hrc/GEO>
+                            )
+                            {
+                            }
+
+                        }
+                    }
+                }
+
+                over "outfit_M_hrc" (
+                    append variantSets = "geo"
+                )
+                {
+                    variantSet "geo" = {
+                        "render_high" {
+                            over "GEO" (
+                                prepend payload = @./clip.usda@</root/stoat/outfit_M_hrc/GEO>
+                            )
+                            {
+                            }
+
+                        }
+                    }
+                }
+
+            }
+        }
+    }
+}
+

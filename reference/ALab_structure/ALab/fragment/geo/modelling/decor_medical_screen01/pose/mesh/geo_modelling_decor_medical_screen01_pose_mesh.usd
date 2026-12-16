@@ -1,0 +1,882 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+    subLayers = [
+        @../../render_high/mesh/geo_modelling_decor_medical_screen01_render_high_mesh.usdc@
+    ]
+)
+
+over "GEO"
+{
+    over "frameA_M_hrc"
+    {
+        over "rubberStringsA_M_hrc"
+        {
+            over "rubberStringsA01_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "rubberStringsA02_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+        }
+
+        over "hooksA_M_hrc"
+        {
+            over "hooksA01_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "hooksA02_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "hooksA03_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "hooksA04_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+        }
+
+        over "frameWheelsetA_M_hrc"
+        {
+            over "wheelA01_M_hrc"
+            {
+                over "wheelA01plastic_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelA01wheelHub02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelA01axelHolder_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelA01tyre_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelA01axel_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelA01wheelPivot_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelA01wheelHub01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "wheelA02_M_hrc"
+            {
+                over "wheelA02plastic_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelA02wheelHub02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelA02axelHolder_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelA02tyre_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelA02axel_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelA02wheelPivot_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelA02wheelHub01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "weldsA_M_hrc"
+            {
+                over "weldsA01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "weldsA02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "wheelFrameA01_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+        }
+
+        over "frameMainA_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "screenA_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+    }
+
+    over "frameB_M_hrc"
+    {
+        over "rubberStringsB_M_hrc"
+        {
+            over "rubberStringsB01_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "rubberStringsB02_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+        }
+
+        over "hooksB_M_hrc"
+        {
+            over "hooksB01_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "hooksB02_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "hooksB03_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "hooksB04_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+        }
+
+        over "frameWheelsetB_M_hrc"
+        {
+            over "wheelB01_M_hrc"
+            {
+                over "wheelB01plastic_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelB01wheelHub02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelB01axelHolder_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelB01tyre_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelB01axel_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelB01wheelPivot_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelB01wheelHub01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "wheelB02_M_hrc"
+            {
+                over "wheelB02plastic_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelB02wheelHub02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelB02axelHolder_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelB02tyre_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelB02axel_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelB02wheelPivot_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelB02wheelHub01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "wheelB03_M_hrc"
+            {
+                over "wheelB03plastic_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelB03wheelHub02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelB03axelHolder_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelB03tyre_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelB03axel_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelB03wheelPivot_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelB03wheelHub01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "weldsB_M_hrc"
+            {
+                over "weldsB01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "weldsB02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "weldsB03_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "wheelFrameB01_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "wheelFrameB02_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+        }
+
+        over "frameBConnector_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "frameMainB_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "screenB_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+    }
+
+    over "frameC_M_hrc"
+    {
+        over "rubberStringsC_M_hrc"
+        {
+            over "rubberStringsC01_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "rubberStringsC02_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+        }
+
+        over "frameWheelsetC_M_hrc"
+        {
+            over "wheelC01_M_hrc"
+            {
+                over "wheelC01plastic_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelC01wheelHub02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelC01axelHolder_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelC01tyre_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelC01axel_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelC01wheelPivot_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelC01wheelHub01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "wheelC02_M_hrc"
+            {
+                over "wheelC02plastic_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelC02wheelHub02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelC02axelHolder_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelC02tyre_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelC02axel_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelC02wheelPivot_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelC02wheelHub01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "weldsC_M_hrc"
+            {
+                over "weldsC01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "weldsC02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "wheelFrameC01_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+        }
+
+        over "frameCConnector_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "frameMainC_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "hooksC_M_hrc"
+        {
+            over "hooksC01_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "hooksC02_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "hooksC03_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "hooksC04_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+        }
+
+        over "screenC_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+    }
+
+    over "frameD_M_hrc"
+    {
+        over "rubberStringsD_M_hrc"
+        {
+            over "rubberStringsD01_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "rubberStringsD02_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+        }
+
+        over "frameWheelsetD_M_hrc"
+        {
+            over "wheelD01_M_hrc"
+            {
+                over "wheelD01plastic_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelD01wheelHub02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelD01axelHolder_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelD01tyre_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelD01axel_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelD01wheelPivot_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelD01wheelHub01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "wheelD02_M_hrc"
+            {
+                over "wheelD02plastic_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelD02wheelHub02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelD02axelHolder_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelD02tyre_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelD02axel_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelD02wheelPivot_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wheelD02wheelHub01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "weldsD_M_hrc"
+            {
+                over "weldsD01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "weldsD02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "wheelFrameD01_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+        }
+
+        over "frameDConnector_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "frameMainD_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+
+        over "hooksD_M_hrc"
+        {
+            over "hooksD01_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "hooksD02_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "hooksD03_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "hooksD04_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+        }
+
+        over "screenD_M_geo"
+        {
+            point3f[] points = []
+            texCoord2f[] primvars:perfuv
+            texCoord2f[] primvars:st
+        }
+    }
+}
+

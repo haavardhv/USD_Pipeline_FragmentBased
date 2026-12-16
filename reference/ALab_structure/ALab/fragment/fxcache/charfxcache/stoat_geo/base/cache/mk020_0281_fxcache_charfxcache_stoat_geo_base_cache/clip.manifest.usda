@@ -1,0 +1,739 @@
+#usda 1.0
+
+over "root"
+{
+    over "stoat"
+    {
+        over "backpack_M_hrc"
+        {
+            over "GEO"
+            {
+                over "helmet_M_hrc"
+                {
+                    over "watchStrap_M_hrc"
+                    {
+                        over "strapright_M_geo"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "strapleft_M_geo"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "strapLoop02_M_geo"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "strapLoop01_M_geo"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "buckleTongue_M_geo"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "buckle02_M_geo"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "buckle01_M_geo"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+                    }
+
+                    over "helmetLeather_M_hrc"
+                    {
+                        over "helmetLeather09_M_geo"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "helmetLeather08_M_geo"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "helmetLeather06_M_geo"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "helmetLeather05_M_geo"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "helmetLeather03_M_geo"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "helmetLeather02_M_geo"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "helmetLeather01_M_geo"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "helmetLeather010_M_geo"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "helmetLeather07_M_geo"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "helmetLeather04_M_geo"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+                    }
+
+                    over "buttons_M_hrc"
+                    {
+                        over "buttonsRight_M_hrc"
+                        {
+                            over "buttonsRight04_M_geo"
+                            {
+                                float3[] extent
+                                normal3f[] normals
+                                point3f[] points
+                                texCoord3f[] primvars:fxuv
+                                float2[] primvars:perfuv
+                                float2[] primvars:rigging_utility
+                            }
+
+                            over "buttonsRight02_M_geo"
+                            {
+                                float3[] extent
+                                normal3f[] normals
+                                point3f[] points
+                                texCoord3f[] primvars:fxuv
+                                float2[] primvars:perfuv
+                                float2[] primvars:rigging_utility
+                            }
+
+                            over "buttonsRight01_M_geo"
+                            {
+                                float3[] extent
+                                normal3f[] normals
+                                point3f[] points
+                                texCoord3f[] primvars:fxuv
+                                float2[] primvars:perfuv
+                                float2[] primvars:rigging_utility
+                            }
+
+                            over "buttonsRight03_M_geo"
+                            {
+                                float3[] extent
+                                normal3f[] normals
+                                point3f[] points
+                                texCoord3f[] primvars:fxuv
+                                float2[] primvars:perfuv
+                                float2[] primvars:rigging_utility
+                            }
+                        }
+
+                        over "buttonsLeft_M_hrc"
+                        {
+                            over "buttonsLeft04_M_geo"
+                            {
+                                float3[] extent
+                                normal3f[] normals
+                                point3f[] points
+                                texCoord3f[] primvars:fxuv
+                                float2[] primvars:perfuv
+                                float2[] primvars:rigging_utility
+                            }
+
+                            over "buttonsLeft02_M_geo"
+                            {
+                                float3[] extent
+                                normal3f[] normals
+                                point3f[] points
+                                texCoord3f[] primvars:fxuv
+                                float2[] primvars:perfuv
+                                float2[] primvars:rigging_utility
+                            }
+
+                            over "buttonsLeft01_M_geo"
+                            {
+                                float3[] extent
+                                normal3f[] normals
+                                point3f[] points
+                                texCoord3f[] primvars:fxuv
+                                float2[] primvars:perfuv
+                                float2[] primvars:rigging_utility
+                            }
+
+                            over "buttonsLeft03_M_geo"
+                            {
+                                float3[] extent
+                                normal3f[] normals
+                                point3f[] points
+                                texCoord3f[] primvars:fxuv
+                                float2[] primvars:perfuv
+                                float2[] primvars:rigging_utility
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        over "body_M_hrc"
+        {
+            over "GEO"
+            {
+                over "uvula_M_geo"
+                {
+                    float3[] extent
+                    normal3f[] normals
+                    point3f[] points
+                    float2[] primvars:perfuv
+                    float2[] primvars:rigging_utility
+                    normal3f[] primvars:surfaceB
+                    normal3f[] primvars:surfaceN
+                    normal3f[] primvars:surfaceT
+                }
+
+                over "paws_M_hrc"
+                {
+                    over "legPaws_M_hrc"
+                    {
+                        over "legPawRight_M_geo"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                            normal3f[] primvars:surfaceB
+                            normal3f[] primvars:surfaceN
+                            normal3f[] primvars:surfaceT
+                        }
+
+                        over "legPawLeft_M_geo"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                            normal3f[] primvars:surfaceB
+                            normal3f[] primvars:surfaceN
+                            normal3f[] primvars:surfaceT
+                        }
+                    }
+
+                    over "handPaws_M_hrc"
+                    {
+                        over "handPawRight_M_geo"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                            normal3f[] primvars:surfaceB
+                            normal3f[] primvars:surfaceN
+                            normal3f[] primvars:surfaceT
+                        }
+
+                        over "handPawLeft_M_geo"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                            normal3f[] primvars:surfaceB
+                            normal3f[] primvars:surfaceN
+                            normal3f[] primvars:surfaceT
+                        }
+                    }
+                }
+
+                over "nose_M_geo"
+                {
+                    float3[] extent
+                    normal3f[] normals
+                    point3f[] points
+                    float2[] primvars:perfuv
+                    float2[] primvars:rigging_utility
+                    normal3f[] primvars:surfaceB
+                    normal3f[] primvars:surfaceN
+                    normal3f[] primvars:surfaceT
+                }
+
+                over "body_M_geo"
+                {
+                    float3[] extent
+                    normal3f[] normals
+                    point3f[] points
+                    float2[] primvars:perfuv
+                    float2[] primvars:rigging_utility
+                    normal3f[] primvars:surfaceB
+                    normal3f[] primvars:surfaceN
+                    normal3f[] primvars:surfaceT
+                }
+
+                over "whiskers_M_hrc"
+                {
+                    over "whiskers_R_hrc"
+                    {
+                        over "whiskers017_R_crv"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "whiskers016_R_crv"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "whiskers015_R_crv"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "whiskers014_R_crv"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "whiskers013_R_crv"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "whiskers012_R_crv"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "whiskers011_R_crv"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "whiskers010_R_crv"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "whiskers009_R_crv"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "whiskers008_R_crv"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "whiskers007_R_crv"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "whiskers006_R_crv"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "whiskers005_R_crv"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "whiskers004_R_crv"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "whiskers003_R_crv"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "whiskers002_R_crv"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "whiskers001_R_crv"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+                    }
+
+                    over "whiskers_L_hrc"
+                    {
+                        over "whiskers033_L_crv"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "whiskers032_L_crv"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "whiskers031_L_crv"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "whiskers030_L_crv"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "whiskers029_L_crv"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "whiskers028_L_crv"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "whiskers027_L_crv"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "whiskers026_L_crv"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "whiskers025_L_crv"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "whiskers024_L_crv"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "whiskers023_L_crv"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "whiskers022_L_crv"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "whiskers021_L_crv"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "whiskers020_L_crv"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "whiskers019_L_crv"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+
+                        over "whiskers018_L_crv"
+                        {
+                            float3[] extent
+                            normal3f[] normals
+                            point3f[] points
+                            texCoord3f[] primvars:fxuv
+                            float2[] primvars:perfuv
+                            float2[] primvars:rigging_utility
+                        }
+                    }
+                }
+            }
+        }
+
+        over "outfit_M_hrc"
+        {
+            over "GEO"
+            {
+                over "cloth_M_hrc"
+                {
+                    over "Sweater_M_geo"
+                    {
+                        float3[] extent
+                        normal3f[] normals
+                        point3f[] points
+                        texCoord3f[] primvars:fxuv
+                        float2[] primvars:perfuv
+                        float2[] primvars:rigging_utility
+                    }
+                }
+            }
+        }
+    }
+}
+

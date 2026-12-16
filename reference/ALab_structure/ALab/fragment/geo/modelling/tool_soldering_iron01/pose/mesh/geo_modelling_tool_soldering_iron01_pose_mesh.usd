@@ -1,0 +1,314 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+    subLayers = [
+        @../../render_high/mesh/geo_modelling_tool_soldering_iron01_render_high_mesh.usdc@
+    ]
+)
+
+over "GEO"
+{
+    over "soldeingIron_hrc"
+    {
+        over "stencilPowerCable_M_hrc"
+        {
+            over "wire03_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "socket_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "wire01_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+        }
+
+        over "allCase_M_hrc"
+        {
+            over "bottomCase_M_hrc"
+            {
+                over "case02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "base01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "base02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "base03_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "base04_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "bottomCase_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "topCase_M_hrc"
+            {
+                over "frontPanel_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "backPanel_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "plate_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "topCase_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "sponge_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "switcher_M_hrc"
+            {
+                over "switch01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "switch02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "switch03_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "switch04_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "switch05_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "switch06_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "switch07_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "switch08_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "switch09_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "switch10_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+        }
+
+        over "allStencil_M_hrc"
+        {
+            over "springRepository_M_hrc"
+            {
+                over "spring_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "repository_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "stencil_M_hrc"
+            {
+                over "iron01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "iron02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "bolt01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "bolt02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "bolt03_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "screw01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "screw02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "screw03_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "screw04_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "iron03_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "wire02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+        }
+
+        over "electricPlug_M_hrc"
+        {
+            over "prongs01_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "plug02_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+        }
+    }
+}
+

@@ -1,0 +1,33 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+)
+
+def Xform "GEO"
+{
+    uniform token[] xformOpOrder = []
+
+    def Mesh "L000_M_geo"
+    {
+        custom string alusd_originalName = "dmp_sky_060jm_01_base_NS:L000_M_geo"
+        float3[] extent = [(-348082.7, -350000, -350000), (348082.7, 350000, 350000)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        bool glimpse:subdiv:keepUvBoundary = 0
+        int glimpse:subdiv:level = 3
+        token glimpse:subdiv:method = "openSubdiv"
+        token interpolateBoundary = "none"
+        point3f[] points = []
+        bool primvars:glimpse:visibility:shadow = 0
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token[] xformOpOrder = []
+    }
+}
+

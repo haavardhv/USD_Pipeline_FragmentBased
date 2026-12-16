@@ -1,0 +1,36 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+)
+
+def Xform "GEO"
+{
+    custom string alusd_originalName = "chemistry_bottle02_base_NS:GEO"
+    uniform token[] xformOpOrder = []
+
+    def Mesh "bottle_2_geo"
+    {
+        custom string alusd_originalName = "chemistry_bottle02_base_NS:bottle_2_geo"
+        float3[] extent = [(-3.2520623, -0.06590915, -3.2520623), (3.2520623, 14.4281435, 3.2520623)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        bool glimpse:subdiv:keepUvBoundary = 0
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.050313003, 0.05190237, 0.093)] (
+            interpolation = "constant"
+        )
+        float[] primvars:displayOpacity = [0.78] (
+            interpolation = "constant"
+        )
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token[] xformOpOrder = []
+    }
+}
+

@@ -1,0 +1,41 @@
+#usda 1.0
+(
+    endTimeCode = 1271
+    framesPerSecond = 24
+    metersPerUnit = 1
+    startTimeCode = 997
+    timeCodesPerSecond = 24
+    upAxis = "Y"
+)
+
+over "root"
+{
+    over "stoat"
+    {
+        over "body_M_hrc" (
+            append variantSets = "alfro"
+        )
+        {
+            variantSet "alfro" = {
+                "render" {
+                    def "GEO"(
+                        prepend payload = @clip.usd@</root/stoat/body_M_hrc/GEO>
+                    )
+                    {                        
+                        def Scope "alfro_body_main"
+                        {
+                            uniform token purpose = "render"
+
+                            def Scope "procedural"
+                            {
+                                uniform token purpose = "render"
+
+                            }
+                        }
+                    }
+
+                }
+            }
+        }
+    }
+}

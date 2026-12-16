@@ -1,0 +1,67 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+)
+
+def Xform "GEO"
+{
+    uniform token[] xformOpOrder = []
+
+    def Xform "screwdriver_holder_M_hrc"
+    {
+        uniform token[] xformOpOrder = []
+
+        def Mesh "screw01_M_geo"
+        {
+            float3[] extent = [(-8.428492, 0.091882706, -1.90071), (-7.4536905, 1.0666838, -1.5590822)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "vertex"
+            )
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "screw02_M_geo"
+        {
+            float3[] extent = [(7.9015484, 0.091882706, -1.90071), (8.87635, 1.0666838, -1.5590822)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "vertex"
+            )
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "screwDriverRack01_M_geo"
+        {
+            float3[] extent = [(-9.287195, -1.4785328, -2.063633), (9.287195, 1.4785318, 2.063633)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+}
+

@@ -1,0 +1,318 @@
+#usda 1.0
+(
+    endTimeCode = 1004
+    framesPerSecond = 24
+    metersPerUnit = 0.01
+    startTimeCode = 1004
+    timeCodesPerSecond = 24
+    upAxis = "Y"
+)
+
+over "root"
+{
+    over "remi"
+    {
+        over "body_M_hrc"
+        {
+            over "GEO"
+            {
+                over "body_M_hrc"
+                {
+                    over "flag_M_hrc"
+                    {
+                        def "weave_flag_M_geo"
+                        {
+                            def "OutputGeometry"
+                            {
+                            }
+
+                            over "output"
+                            {
+                                over "noname0"
+                                {
+                                    over "noname1"
+                                    {
+                                        over "noname2"
+                                        {
+                                            def BasisCurves "WeaveOrKnit"
+                                            {
+                                                uniform token basis = "bspline"
+                                                int[] curveVertexCounts = []
+                                                texCoord2f[] primvars:st = [] (
+                                                    interpolation = "vertex"
+                                                )
+                                                int[] primvars:st:indices = None
+                                                uniform token wrap = "nonperiodic"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        over "flag_M_geo"
+                        {
+                            token purpose = "proxy"
+                        }
+                    }
+                }
+            }
+        }
+
+        over "head_M_hrc"
+        {
+            over "GEO"
+            {
+                over "head_M_hrc"
+                {
+                    over "hair_M_hrc"
+                    {
+                        def "alfro_wing_L_main"
+                        {
+                            def "procedural"
+                            {
+                                over "output"
+                                {
+                                    def BasisCurves "curves"
+                                    {
+                                        uniform token basis = "bspline"
+                                        int[] curveVertexCounts = []
+                                        texCoord2f[] primvars:st = [] (
+                                            interpolation = "vertex"
+                                        )
+                                        int[] primvars:st:indices = None
+                                        uniform token wrap = "nonperiodic"
+                                    }
+                                }
+                            }
+                        }
+
+                        def "alfro_wing_R_main"
+                        {
+                            def "procedural"
+                            {
+                                over "output"
+                                {
+                                    def BasisCurves "curves"
+                                    {
+                                        uniform token basis = "bspline"
+                                        int[] curveVertexCounts = []
+                                        texCoord2f[] primvars:st = [] (
+                                            interpolation = "vertex"
+                                        )
+                                        int[] primvars:st:indices = None
+                                        uniform token wrap = "nonperiodic"
+                                    }
+                                }
+                            }
+                        }
+
+                        over "hair_L_geo"
+                        {
+                            token purpose = "proxy"
+                        }
+
+                        over "hair_R_geo"
+                        {
+                            token purpose = "proxy"
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    over "stoat"
+    {
+        over "body_M_hrc"
+        {
+            over "GEO"
+            {
+                def "alfro_body_main"
+                {
+                    def "procedural"
+                    {
+                        over "output"
+                        {
+                            def BasisCurves "curves"
+                            {
+                                uniform token basis = "bspline"
+                                int[] curveVertexCounts = []
+                                texCoord2f[] primvars:st = [] (
+                                    interpolation = "vertex"
+                                )
+                                int[] primvars:st:indices = None
+                                uniform token wrap = "nonperiodic"
+                            }
+                        }
+                    }
+                }
+
+                def "alfro_body_short"
+                {
+                    def "procedural"
+                    {
+                    }
+                }
+
+                def "alfro_head_A"
+                {
+                    def "procedural"
+                    {
+                        over "output"
+                        {
+                            def BasisCurves "curves"
+                            {
+                                uniform token basis = "bspline"
+                                int[] curveVertexCounts = []
+                                texCoord2f[] primvars:st = [] (
+                                    interpolation = "vertex"
+                                )
+                                int[] primvars:st:indices = None
+                                uniform token wrap = "nonperiodic"
+                            }
+                        }
+                    }
+                }
+
+                def "alfro_head_B"
+                {
+                    def "procedural"
+                    {
+                        over "output"
+                        {
+                            def BasisCurves "curves"
+                            {
+                                uniform token basis = "bspline"
+                                int[] curveVertexCounts = []
+                                texCoord2f[] primvars:st = [] (
+                                    interpolation = "vertex"
+                                )
+                                int[] primvars:st:indices = None
+                                uniform token wrap = "nonperiodic"
+                            }
+                        }
+                    }
+                }
+
+                def "alfro_tail_main"
+                {
+                    def "procedural"
+                    {
+                    }
+
+                    over "curves"
+                    {
+                        token purpose = "guide"
+                    }
+                }
+
+                over "body_M_volume_geo"
+                {
+                    token purpose = "proxy"
+                }
+
+                def Mesh "tailHair_M_geo"
+                {
+                    texCoord2f[] primvars:st = [] (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices = None
+                    token purpose = "proxy"
+                }
+
+                over "tongue_M_geo"
+                {
+                    token purpose = "proxy"
+                }
+
+                over "uvula_M_geo"
+                {
+                    token purpose = "proxy"
+                }
+
+                def Mesh "body_M_geo"
+                {
+                    texCoord2f[] primvars:st = [] (
+                        interpolation = "faceVarying"
+                    )
+                    int[] primvars:st:indices = None
+                }
+            }
+        }
+
+        over "outfit_M_hrc"
+        {
+            over "GEO"
+            {
+                over "cloth_M_hrc"
+                {
+                    def "weave_Sweater_M_geo"
+                    {
+                        over "output"
+                        {
+                            over "noname0"
+                            {
+                                over "noname1"
+                                {
+                                    over "noname2"
+                                    {
+                                        def BasisCurves "WeaveOrKnit"
+                                        {
+                                            uniform token basis = "bspline"
+                                            int[] curveVertexCounts = []
+                                            texCoord2f[] primvars:st = [] (
+                                                interpolation = "vertex"
+                                            )
+                                            int[] primvars:st:indices = None
+                                            uniform token wrap = "nonperiodic"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    def "weave_tailWrap_M_geo"
+                    {
+                        over "output"
+                        {
+                            over "noname0"
+                            {
+                                over "noname1"
+                                {
+                                    def BasisCurves "WeaveOrKnit"
+                                    {
+                                        uniform token basis = "bspline"
+                                        int[] curveVertexCounts.timeSamples = {
+                                            1004: [],
+                                        }
+                                        texCoord2f[] primvars:st (
+                                            interpolation = "vertex"
+                                        )
+                                        texCoord2f[] primvars:st.timeSamples = {
+                                            1004: [],
+                                        }
+                                        int[] primvars:st:indices = None
+                                        uniform token wrap = "nonperiodic"
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    over "Sweater_M_geo"
+                    {
+                        token purpose = "proxy"
+                    }
+
+                    over "tailWrap_M_geo"
+                    {
+                        token purpose = "proxy"
+                    }
+                }
+            }
+        }
+    }
+}
+

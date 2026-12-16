@@ -1,0 +1,283 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+)
+
+def Xform "GEO"
+{
+    custom string alusd_originalName = "chemistry_kipps_apparatus01_base_NS:GEO"
+    uniform token[] xformOpOrder = []
+
+    def Xform "chemistryKippsApparatus_M_hrc"
+    {
+        custom string alusd_originalName = "chemistry_kipps_apparatus01_base_NS:chemistry_kipps_apparatus_hrc"
+        uniform token[] xformOpOrder = []
+
+        def Mesh "string01_M_geo"
+        {
+            custom string alusd_originalName = "chemistry_kipps_apparatus01_base_NS:kipps_string_geo"
+            float3[] extent = [(-11.630006, 30.774353, -0.5533134), (-8.892071, 33.721992, 1.1795218)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.213, 0.0574363, 0.040257003)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            texCoord2f[] primvars:perfuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:perfuv:indices = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "cork02_M_geo"
+        {
+            custom string alusd_originalName = "chemistry_kipps_apparatus01_base_NS:cork_2_geo"
+            float3[] extent = [(-1.5383496, 49.22485, -1.5383496), (1.5383496, 51.63407, 1.5383496)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.233, 0.15560539, 0.105549)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            texCoord2f[] primvars:perfuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:perfuv:indices = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "cork03_M_geo"
+        {
+            custom string alusd_originalName = "chemistry_kipps_apparatus01_base_NS:cork_3_geo"
+            float3[] extent = [(7.933928, 16.677275, -1.0359907), (10.0683975, 18.880922, 1.0120901)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.233, 0.15560539, 0.105549)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            texCoord2f[] primvars:perfuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:perfuv:indices = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "cork01_M_geo"
+        {
+            custom string alusd_originalName = "chemistry_kipps_apparatus01_base_NS:cork_1_geo"
+            float3[] extent = [(-7.9997373, 29.915092, -0.9509214), (-5.909636, 32.05476, 0.9388785)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.233, 0.15560539, 0.105549)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            texCoord2f[] primvars:perfuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:perfuv:indices = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Xform "kipps_M_hrc"
+        {
+            custom string alusd_originalName = "chemistry_kipps_apparatus01_base_NS:kipps_geo"
+            uniform token[] xformOpOrder = []
+
+            def Mesh "tap_M_geo"
+            {
+                custom string alusd_originalName = "chemistry_kipps_apparatus01_base_NS:tap_geo"
+                float3[] extent = [(-11.637198, 29.94669, -0.5154135), (-8.872929, 34.33918, 0.5154135)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                bool glimpse:subdiv:enabled = 1
+                bool glimpse:subdiv:keepUvBoundary = 0
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(1, 1, 1)] (
+                    interpolation = "constant"
+                )
+                float[] primvars:displayOpacity = [0.25] (
+                    interpolation = "constant"
+                )
+                texCoord2f[] primvars:perfuv = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:perfuv:indices = []
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+                uniform token[] xformOpOrder = []
+            }
+
+            def Mesh "tapAttachment_M_geo"
+            {
+                custom string alusd_originalName = "chemistry_kipps_apparatus01_base_NS:tap_attachment_geo"
+                float3[] extent = [(-14.785805, 29.199818, -1.2969866), (-4.957751, 33.117752, 1.2969866)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                bool glimpse:subdiv:enabled = 1
+                bool glimpse:subdiv:keepUvBoundary = 0
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(1, 1, 1)] (
+                    interpolation = "constant"
+                )
+                float[] primvars:displayOpacity = [0.25] (
+                    interpolation = "constant"
+                )
+                texCoord2f[] primvars:perfuv = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:perfuv:indices = []
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+                uniform token[] xformOpOrder = []
+            }
+
+            def Mesh "kippsMiddle_M_geo"
+            {
+                custom string alusd_originalName = "chemistry_kipps_apparatus01_base_NS:kipps_middle_geo"
+                float3[] extent = [(-4.793087, 18.818861, -4.7930865), (4.793087, 49.509155, 4.793087)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                bool glimpse:subdiv:enabled = 1
+                bool glimpse:subdiv:keepUvBoundary = 0
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(1, 1, 1)] (
+                    interpolation = "constant"
+                )
+                float[] primvars:displayOpacity = [0.25] (
+                    interpolation = "constant"
+                )
+                texCoord2f[] primvars:perfuv = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:perfuv:indices = []
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+                uniform token[] xformOpOrder = []
+            }
+
+            def Mesh "kippsTop_M_geo"
+            {
+                float3[] extent = [(-2.4361439, 36.243782, -2.5446267), (3.027317, 64.24221, 2.2585428)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                bool glimpse:subdiv:enabled = 1
+                bool glimpse:subdiv:keepUvBoundary = 0
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(0.78431374, 0.78431374, 0.78431374)] (
+                    interpolation = "constant"
+                )
+                float[] primvars:displayOpacity = [0.47] (
+                    interpolation = "constant"
+                )
+                texCoord2f[] primvars:perfuv = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:perfuv:indices = []
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+                uniform token[] xformOpOrder = []
+            }
+
+            def Mesh "kippsBottom_M_geo"
+            {
+                custom string alusd_originalName = "chemistry_kipps_apparatus01_base_NS:kipps_bottom_geo"
+                float3[] extent = [(-7.084565, 14.074347, -7.0184484), (9.1358595, 36.240753, 7.0184493)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                bool glimpse:subdiv:enabled = 1
+                bool glimpse:subdiv:keepUvBoundary = 0
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(1, 1, 1)] (
+                    interpolation = "constant"
+                )
+                float[] primvars:displayOpacity = [0.25] (
+                    interpolation = "constant"
+                )
+                texCoord2f[] primvars:perfuv = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:perfuv:indices = []
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+                uniform token[] xformOpOrder = []
+            }
+        }
+    }
+}
+

@@ -1,0 +1,116 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+)
+
+def Xform "GEO"
+{
+    uniform token[] xformOpOrder = []
+
+    def Xform "cloth_M_hrc"
+    {
+        uniform token[] xformOpOrder = []
+
+        def Mesh "tailWrap_M_geo"
+        {
+            float3[] extent = [(-0.93513405, -0.48832035, -23.490055), (0.93041, 1.5575812, -5.528812)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.22745098, 0.23529412, 0.21568628)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            float2[] primvars:fxuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:fxuv:indices = []
+            texCoord2f[] primvars:perfuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:perfuv:indices = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "Sweater_M_geo"
+        {
+            float3[] extent = [(-5.37476, 8.686333, -4.28292), (5.3611426, 28.07002, 3.5477436)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.64705884, 0.07058824, 0.09411765)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            float2[] primvars:fxuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:fxuv:indices = []
+            texCoord2f[] primvars:perfuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:perfuv:indices = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            float2[] primvars:rigging_utility = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:rigging_utility:indices = []
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+
+        def Mesh "Sweater_M_sim_geo"
+        {
+            float3[] extent = [(-5.3292036, 8.770162, -4.205755), (5.359212, 27.9933, 3.4677753)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.33333334, 0.33333334, 0.33333334)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            float2[] primvars:fxuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:fxuv:indices = []
+            texCoord2f[] primvars:perfuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:perfuv:indices = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            token visibility = "invisible"
+            uniform token[] xformOpOrder = []
+        }
+    }
+}
+

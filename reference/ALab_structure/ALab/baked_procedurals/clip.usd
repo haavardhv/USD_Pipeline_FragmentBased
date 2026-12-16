@@ -1,0 +1,43 @@
+#usda 1.0
+(
+    "Generated with /film/tools/packages/cache/usdBase/0.21.8.0.4/.usdAr-1/python-3.7/AL_boost-1.70/bin/usdstitchclips -o /depts/rnd/dev/anthyt/alab_final_release/clip.usd -c /root/stoat/body_M_hrc{alfro=render}GEO --clipSet alfro_bake payload/stoat_body_main.1004.usd payload/stoat_body_main.1014.usd payload/stoat_body_main.1024.usd payload/stoat_body_main.1034.usd payload/stoat_body_main.1044.usd payload/stoat_body_main.1054.usd"
+    endTimeCode = 1057
+    startTimeCode = 1004
+    subLayers = [
+        @./clip.topology.usd@
+    ]
+)
+
+over "root"
+{
+    over "stoat"
+    {
+        over "body_M_hrc" (
+            variants = {
+                string alfro = "render"
+            }
+            add variantSets = "alfro"
+        )
+        {
+            variantSet "alfro" = {
+                "render" {
+                    over "GEO" (
+                        clips = {
+                            dictionary alfro_bake = {
+                                double2[] active = [(1004, 0), (1014, 1), (1024, 2), (1034, 3), (1044, 4), (1054, 5)]
+                                asset[] assetPaths = [@payload/stoat_body_main.1004.usd@, @payload/stoat_body_main.1014.usd@, @payload/stoat_body_main.1024.usd@, @payload/stoat_body_main.1034.usd@, @payload/stoat_body_main.1044.usd@, @payload/stoat_body_main.1054.usd@]
+                                asset manifestAssetPath = @./clip.manifest.usd@
+                                string primPath = "/root/stoat/body_M_hrc{alfro=render}GEO"
+                                double2[] times = [(1004, 1004), (1014, 1014), (1014, 1014), (1024, 1024), (1024, 1024), (1034, 1034), (1034, 1034), (1044, 1044), (1044, 1044), (1054, 1054), (1054, 1054), (1057, 1057)]
+                            }
+                        }
+                    )
+                    {
+                    }
+
+                }
+            }
+        }
+    }
+}
+

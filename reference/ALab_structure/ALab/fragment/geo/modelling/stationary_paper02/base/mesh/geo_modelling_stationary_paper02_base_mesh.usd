@@ -1,0 +1,42 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+)
+
+def Xform "GEO"
+{
+    custom string alusd_originalName = "stationary_paper02_base_NS:GEO"
+    uniform token[] xformOpOrder = []
+
+    def Xform "stationary_paper_hrc"
+    {
+        custom string alusd_originalName = "stationary_paper02_base_NS:stationary_paper_hrc"
+        uniform token[] xformOpOrder = []
+
+        def Mesh "stationary_paper_M_geo"
+        {
+            custom string alusd_originalName = "stationary_paper02_base_NS:stationary_paper_geo"
+            float3[] extent = [(-30.00167, -0.38375556, -40.906433), (30.001669, 0.6904306, 40.906425)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            bool glimpse:subdiv:keepUvBoundary = 0
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.947, 0.8624472, 0.812526)] (
+                interpolation = "constant"
+            )
+            float[] primvars:displayOpacity = [1] (
+                interpolation = "constant"
+            )
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+            uniform token[] xformOpOrder = []
+        }
+    }
+}
+

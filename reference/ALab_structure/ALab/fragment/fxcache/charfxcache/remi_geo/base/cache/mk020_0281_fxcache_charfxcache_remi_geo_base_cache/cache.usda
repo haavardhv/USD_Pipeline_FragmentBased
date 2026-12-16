@@ -1,0 +1,40 @@
+#usda 1.0
+(
+    framesPerSecond = 24
+    metersPerUnit = 1
+    timeCodesPerSecond = 24
+    upAxis = "Y"
+)
+
+over "root"
+{
+    over "remi" (
+        variants = {
+            string hasanimfx = "off"
+        }
+        prepend variantSets = "geo"
+    )
+    {
+        variantSet "geo" = {
+            "render_high" {
+                over "body_M_hrc" (
+                    prepend variantSets = "geo"
+                )
+                {
+                    variantSet "geo" = {
+                        "render_high" {
+                            over "GEO" (
+                                prepend payload = @./clip.usda@</root/remi/body_M_hrc/GEO>
+                            )
+                            {
+                            }
+
+                        }
+                    }
+                }
+
+            }
+        }
+    }
+}
+

@@ -1,0 +1,577 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+    subLayers = [
+        @../../render_high/mesh/geo_modelling_structure_window_louvered02_render_high_mesh.usdc@
+    ]
+)
+
+over "GEO"
+{
+    over "louvredWindows02_M_hrc"
+    {
+        over "louverWindow02_L_hrc"
+        {
+            over "nail04_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "nail05_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "nail06_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "skirt01_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "shutter01_M_hrc"
+            {
+                over "glass01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "glassSlots01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "slotsPivots14_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "shutter02_M_hrc"
+            {
+                over "glass02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "glassSlots02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "slotsPivots13_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "shutter03_M_hrc"
+            {
+                over "glass03_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "glassSlots14_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "slotsPivots01_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "frame_M_hrc"
+            {
+                over "HorisontalFrames_M_hrc"
+                {
+                    over "horasontalFrames01_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+
+                    over "horasontalFrames02_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+
+                    over "horasontalFrames03_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+
+                    over "horasontalFrames04_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+
+                    over "horasontalFrames05_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+                }
+
+                over "virticleFrames_M_hrc"
+                {
+                    over "verticleFrames01_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+
+                    over "verticleFrames02_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+
+                    over "verticleFrames03_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+
+                    over "verticleFrames04_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+
+                    over "verticleFrames05_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+                }
+            }
+
+            over "shutter04_M_hrc"
+            {
+                over "glass04_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "glassSlots05_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "slotsPivots02_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "shutter05_M_hrc"
+            {
+                over "glass05_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "glassSlots04_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "slotsPivots03_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "shutter06_M_hrc"
+            {
+                over "glass06_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "glassSlots03_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "slotsPivots04_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "shutter07_M_hrc"
+            {
+                over "glass07_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "glassSlots06_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "slotsPivots05_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+        }
+
+        over "louverWindow02_R_hrc"
+        {
+            over "nail01_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "nail02_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "nail03_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "skirt02_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+
+            over "shutter08_M_hrc"
+            {
+                over "glass08_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "glassSlots07_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "slotsPivots06_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "shutter09_M_hrc"
+            {
+                over "glass09_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "glassSlots08_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "slotsPivots07_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "shutter10_M_hrc"
+            {
+                over "glass10_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "glassSlots09_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "slotsPivots08_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "frame_M_hrc"
+            {
+                over "virticleFrames_M_hrc"
+                {
+                    over "horasontalFrames06_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+
+                    over "horasontalFrames07_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+
+                    over "horasontalFrames08_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+
+                    over "horasontalFrames09_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+
+                    over "horasontalFrames10_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+                }
+
+                over "horisontalFrames_M_hrc"
+                {
+                    over "verticleFrames06_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+
+                    over "verticleFrames07_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+
+                    over "verticleFrames08_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+
+                    over "verticleFrames09_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+
+                    over "verticleFrames10_M_geo"
+                    {
+                        point3f[] points = []
+                        texCoord2f[] primvars:perfuv
+                        texCoord2f[] primvars:st
+                    }
+                }
+            }
+
+            over "shutter11_M_hrc"
+            {
+                over "glass11_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "glassSlots10_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "slotsPivots09_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "shutter12_M_hrc"
+            {
+                over "glass12_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "glassSlots11_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "slotsPivots10_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "shutter13_M_hrc"
+            {
+                over "glass13_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "glassSlots12_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "slotsPivots11_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "shutter14_M_hrc"
+            {
+                over "glass14_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "glassSlots13_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+
+                over "slotsPivots12_M_geo"
+                {
+                    point3f[] points = []
+                    texCoord2f[] primvars:perfuv
+                    texCoord2f[] primvars:st
+                }
+            }
+
+            over "lever01_M_geo"
+            {
+                point3f[] points = []
+                texCoord2f[] primvars:perfuv
+                texCoord2f[] primvars:st
+            }
+        }
+    }
+}
+

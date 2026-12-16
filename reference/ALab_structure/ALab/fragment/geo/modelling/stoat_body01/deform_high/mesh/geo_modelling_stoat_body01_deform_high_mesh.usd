@@ -1,0 +1,872 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+    upAxis = "Y"
+)
+
+def Xform "GEO"
+{
+    def Mesh "nose_M_geo"
+    {
+        float3[] extent = [(-0.8762134, 28.843561, 4.9082127), (0.86356515, 29.942963, 5.66394)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.75686276, 0.3529412, 0.3882353), (0.75686276, 0.3529412, 0.38823527), (0.75686276, 0.3529412, 0.38823533), (0.75686276, 0.35294116, 0.38823527), (0.18, 0.18, 0.18)] (
+            interpolation = "uniform"
+        )
+        int[] primvars:displayColor:indices = []
+        float[] primvars:displayOpacity = [1, 1, 1, 1, 1] (
+            interpolation = "uniform"
+        )
+        int[] primvars:displayOpacity:indices = []
+        texCoord2f[] primvars:perfuv = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:perfuv:indices = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:rigging_utility = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:rigging_utility:indices = []
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Mesh "body_M_volume_geo"
+    {
+        float3[] extent = [(-9.750925, -2.638814, -24.967012), (9.750925, 34.19591, 6.2176275)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.7607843, 0.5882353, 0.50980395), (0.6862745, 0.21176471, 0.23529412)] (
+            interpolation = "uniform"
+        )
+        int[] primvars:displayColor:indices = []
+        float[] primvars:displayOpacity = [1, 1] (
+            interpolation = "uniform"
+        )
+        int[] primvars:displayOpacity:indices = []
+        texCoord2f[] primvars:perfuv = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:perfuv:indices = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:rigging_utility = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:rigging_utility:indices = []
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        custom bool tension = 1
+        token visibility = "invisible"
+    }
+
+    def Mesh "tongue_M_geo"
+    {
+        float3[] extent = [(-0.7091839, 27.705347, 2.3841546), (0.7219407, 28.295977, 4.3863087)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.75686276, 0.3529412, 0.3882353)]
+        int[] primvars:displayColor:indices = [0]
+        texCoord2f[] primvars:perfuv = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:perfuv:indices = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:rigging_utility = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:rigging_utility:indices = []
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Xform "paws_M_hrc"
+    {
+        def Xform "handPaws_M_hrc"
+        {
+            def Mesh "handPawLeft_M_geo"
+            {
+                float3[] extent = [(7.292812, 21.966652, 2.811424), (9.43082, 23.56289, 3.489274)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                bool glimpse:subdiv:enabled = 1
+                token interpolateBoundary = "edgeAndCorner"
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(0.4509804, 0.32156864, 0.26666668)]
+                int[] primvars:displayColor:indices = [0]
+                texCoord2f[] primvars:perfuv = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:perfuv:indices = []
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:rigging_utility = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:rigging_utility:indices = []
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+            }
+
+            def Mesh "handPawRight_M_geo"
+            {
+                float3[] extent = [(-9.424531, 21.966652, 2.811424), (-7.286521, 23.56289, 3.489274)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                bool glimpse:subdiv:enabled = 1
+                token interpolateBoundary = "edgeAndCorner"
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(0.4509804, 0.32156864, 0.26666668)]
+                int[] primvars:displayColor:indices = [0]
+                texCoord2f[] primvars:perfuv = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:perfuv:indices = []
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:rigging_utility = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:rigging_utility:indices = []
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+            }
+        }
+
+        def Xform "legPaws_M_hrc"
+        {
+            def Mesh "legPawLeft_M_geo"
+            {
+                float3[] extent = [(3.279146, -2.768814, 3.574428), (4.845573, -2.526085, 5.834349)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                bool glimpse:subdiv:enabled = 1
+                token interpolateBoundary = "edgeAndCorner"
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(0.4509804, 0.32156864, 0.26666668)]
+                int[] primvars:displayColor:indices = [0]
+                texCoord2f[] primvars:perfuv = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:perfuv:indices = []
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:rigging_utility = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:rigging_utility:indices = []
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+            }
+
+            def Mesh "legPawRight_M_geo"
+            {
+                float3[] extent = [(-4.845573, -2.768814, 3.574428), (-3.279146, -2.526085, 5.834349)]
+                int[] faceVertexCounts = []
+                int[] faceVertexIndices = []
+                bool glimpse:subdiv:enabled = 1
+                token interpolateBoundary = "edgeAndCorner"
+                point3f[] points = []
+                color3f[] primvars:displayColor = [(0.4509804, 0.32156864, 0.26666668)]
+                int[] primvars:displayColor:indices = [0]
+                texCoord2f[] primvars:perfuv = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:perfuv:indices = []
+                point3f[] primvars:pref = [] (
+                    interpolation = "vertex"
+                )
+                texCoord2f[] primvars:rigging_utility = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:rigging_utility:indices = []
+                texCoord2f[] primvars:st = [] (
+                    interpolation = "faceVarying"
+                )
+                int[] primvars:st:indices = []
+            }
+        }
+    }
+
+    def Xform "whiskers_M_hrc"
+    {
+        def Xform "whiskers_R_hrc"
+        {
+            def NurbsCurves "whiskers001_R_crv"
+            {
+                int[] curveVertexCounts = [8]
+                float3[] extent = [(-6.769415, 28.815325, 3.699689), (-1.0928577, 30.483877, 5.2254257)]
+                token glimpse:curve:shadowMode = "opaque"
+                double[] knots = [0, 0, 0, 0, 0.2, 0.4, 0.6, 0.8, 1, 1, 1, 1]
+                custom float length = 4.942075
+                int[] order = [4]
+                point3f[] points = [(-6.269415, 29.550217, 4.199689), (-5.9969344, 29.728119, 4.227822), (-5.3582454, 29.92139, 4.301999), (-4.39702, 29.983877, 4.4641886), (-3.4293427, 29.946291, 4.6638927), (-2.4613552, 29.782164, 4.7254257), (-1.85802, 29.495401, 4.679566), (-1.5928577, 29.315325, 4.625068)]
+                double2[] ranges = [(0, 1)]
+                float[] widths = [0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]
+            }
+
+            def NurbsCurves "whiskers002_R_crv"
+            {
+                int[] curveVertexCounts = [8]
+                float3[] extent = [(-3.6846771, 28.169569, 3.2744644), (-1.478337, 29.839348, 4.6999025)]
+                token glimpse:curve:shadowMode = "opaque"
+                double[] knots = [0, 0, 0, 0, 0.2, 0.4, 0.6, 0.8, 1, 1, 1, 1]
+                custom float length = 1.6450433
+                int[] order = [4]
+                point3f[] points = [(-3.1846771, 28.669569, 3.7744644), (-3.1512165, 28.772694, 3.7783258), (-3.0740376, 28.973364, 3.7936232), (-2.8685389, 29.2211, 3.8810003), (-2.5754256, 29.339348, 3.9869282), (-2.2651348, 29.279324, 4.0925508), (-2.0754032, 29.231108, 4.1711516), (-1.978337, 29.188162, 4.1999025)]
+                double2[] ranges = [(0, 1)]
+                float[] widths = [0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]
+            }
+
+            def NurbsCurves "whiskers003_R_crv"
+            {
+                int[] curveVertexCounts = [8]
+                float3[] extent = [(-4.9369383, 27.765486, 3.0070443), (-1.8268781, 29.4999, 4.7382064)]
+                token glimpse:curve:shadowMode = "opaque"
+                double[] knots = [0, 0, 0, 0, 0.2, 0.4, 0.6, 0.8, 1, 1, 1, 1]
+                custom float length = 2.8343947
+                int[] order = [4]
+                point3f[] points = [(-4.4369383, 28.591589, 3.5070443), (-4.4026327, 28.491419, 3.6361022), (-4.208209, 28.265486, 3.9176557), (-3.704672, 28.300962, 4.1642776), (-3.2845182, 28.645437, 4.2382064), (-2.8349261, 28.9999, 4.1678996), (-2.4715545, 28.871376, 4.0860033), (-2.326878, 28.808506, 4.006942)]
+                double2[] ranges = [(0, 1)]
+                float[] widths = [0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]
+            }
+
+            def NurbsCurves "whiskers004_R_crv"
+            {
+                int[] curveVertexCounts = [8]
+                float3[] extent = [(-5.2169285, 27.808117, 3.9572186), (-1.4179571, 29.77472, 5.5843616)]
+                token glimpse:curve:shadowMode = "opaque"
+                double[] knots = [0, 0, 0, 0, 0.2, 0.4, 0.6, 0.8, 1, 1, 1, 1]
+                custom float length = 3.294149
+                int[] order = [4]
+                point3f[] points = [(-4.7169285, 28.308117, 5.0843616), (-4.6431704, 28.5079, 5.0391617), (-4.351527, 28.821829, 4.918089), (-3.822467, 29.191145, 4.7985635), (-3.1558423, 29.259115, 4.73907), (-2.526285, 29.27472, 4.638445), (-2.09742, 29.174877, 4.5439563), (-1.9179571, 29.096535, 4.4572186)]
+                double2[] ranges = [(0, 1)]
+                float[] widths = [0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]
+            }
+
+            def NurbsCurves "whiskers005_R_crv"
+            {
+                int[] curveVertexCounts = [8]
+                float3[] extent = [(-5.9297433, 26.554539, 3.740489), (-1.6338003, 29.761263, 7.664668)]
+                token glimpse:curve:shadowMode = "opaque"
+                double[] knots = [0, 0, 0, 0, 0.19999999999999998, 0.39999999999999997, 0.6, 0.7999999999999999, 1, 1, 1, 1]
+                custom float length = 5.3469887
+                int[] order = [4]
+                point3f[] points = [(-5.4297433, 27.054539, 7.164668), (-5.376939, 27.377855, 7.0292687), (-5.038105, 27.889753, 6.6474032), (-4.534017, 28.627108, 6.104553), (-3.7759962, 29.142849, 5.5148697), (-2.9318452, 29.261263, 4.8864284), (-2.374993, 29.113235, 4.4450235), (-2.1338003, 28.964745, 4.240489)]
+                double2[] ranges = [(0, 1)]
+                float[] widths = [0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]
+            }
+
+            def NurbsCurves "whiskers006_R_crv"
+            {
+                int[] curveVertexCounts = [8]
+                float3[] extent = [(-7.2792993, 27.212887, 3.9777694), (-1.5143056, 29.701365, 6.49214)]
+                token glimpse:curve:shadowMode = "opaque"
+                double[] knots = [0, 0, 0, 0, 0.19999999999999998, 0.39999999999999997, 0.6, 0.7999999999999999, 1, 1, 1, 1]
+                custom float length = 5.4311476
+                int[] order = [4]
+                point3f[] points = [(-6.7792993, 27.712887, 5.99214), (-6.5142407, 27.941774, 5.9179306), (-5.9195886, 28.32854, 5.756315), (-5.0021167, 28.826817, 5.506755), (-3.979441, 29.129719, 5.2550864), (-2.9587631, 29.201365, 4.92407), (-2.2917588, 29.043701, 4.6355577), (-2.0143056, 28.88324, 4.4777694)]
+                double2[] ranges = [(0, 1)]
+                float[] widths = [0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]
+            }
+
+            def NurbsCurves "whiskers007_R_crv"
+            {
+                int[] curveVertexCounts = [8]
+                float3[] extent = [(-4.951688, 28.100525, 4.40137), (-0.7241372, 30.315197, 6.595593)]
+                token glimpse:curve:shadowMode = "opaque"
+                double[] knots = [0, 0, 0, 0, 0.2, 0.4, 0.6, 0.8, 1, 1, 1, 1]
+                custom float length = 4.0149984
+                int[] order = [4]
+                point3f[] points = [(-4.451688, 28.600525, 6.095593), (-4.207392, 28.660887, 6.044812), (-3.7285633, 28.870823, 5.89198), (-3.1621466, 29.38117, 5.756148), (-2.5037842, 29.815197, 5.569151), (-1.7284157, 29.686966, 5.263134), (-1.370503, 29.408052, 5.015371), (-1.2241372, 29.214157, 4.90137)]
+                double2[] ranges = [(0, 1)]
+                float[] widths = [0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]
+            }
+
+            def NurbsCurves "whiskers008_R_crv"
+            {
+                int[] curveVertexCounts = [8]
+                float3[] extent = [(-4.239918, 28.282755, 4.4169536), (-0.9055749, 29.886553, 6.9273486)]
+                token glimpse:curve:shadowMode = "opaque"
+                double[] knots = [0, 0, 0, 0, 0.2, 0.4, 0.6, 0.8, 1, 1, 1, 1]
+                custom float length = 3.1159425
+                int[] order = [4]
+                point3f[] points = [(-3.7399182, 28.861073, 6.4273486), (-3.6068432, 29.011879, 6.3898687), (-3.2608068, 29.213058, 6.254665), (-2.7252994, 29.386553, 6.002116), (-2.2006757, 29.311268, 5.660334), (-1.7207305, 29.154669, 5.3126082), (-1.498744, 28.908834, 5.042657), (-1.4055749, 28.782755, 4.9169536)]
+                double2[] ranges = [(0, 1)]
+                float[] widths = [0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]
+            }
+
+            def NurbsCurves "whiskers009_R_crv"
+            {
+                int[] curveVertexCounts = [8]
+                float3[] extent = [(-4.6959867, 28.401987, 4.147239), (-1.1790931, 29.996675, 6.0933714)]
+                token glimpse:curve:shadowMode = "opaque"
+                double[] knots = [0, 0, 0, 0, 0.19999999999999998, 0.39999999999999997, 0.6, 0.7999999999999999, 1, 1, 1, 1]
+                custom float length = 2.9099963
+                int[] order = [4]
+                point3f[] points = [(-4.1959867, 28.901987, 5.5933714), (-4.055819, 29.032228, 5.5691147), (-3.7176042, 29.201876, 5.473515), (-3.2128224, 29.43952, 5.335446), (-2.650927, 29.496675, 5.1593027), (-2.126492, 29.412144, 4.9486165), (-1.794117, 29.292353, 4.7687573), (-1.6790931, 29.197027, 4.647239)]
+                double2[] ranges = [(0, 1)]
+                float[] widths = [0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]
+            }
+
+            def NurbsCurves "whiskers010_R_crv"
+            {
+                int[] curveVertexCounts = [8]
+                float3[] extent = [(-4.6049156, 28.281748, 4.316494), (-1.0783117, 29.810194, 6.264848)]
+                token glimpse:curve:shadowMode = "opaque"
+                double[] knots = [0, 0, 0, 0, 0.19999999999999998, 0.39999999999999997, 0.6, 0.7999999999999999, 1, 1, 1, 1]
+                custom float length = 2.9097688
+                int[] order = [4]
+                point3f[] points = [(-4.1049156, 28.781748, 5.764848), (-3.9596138, 28.905825, 5.7396355), (-3.6149735, 29.062004, 5.6427445), (-3.100198, 29.27494, 5.5031066), (-2.5368817, 29.310194, 5.325991), (-2.016159, 29.200443, 5.1167274), (-1.6893436, 29.066683, 4.9373913), (-1.5783117, 28.965736, 4.816494)]
+                double2[] ranges = [(0, 1)]
+                float[] widths = [0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]
+            }
+
+            def NurbsCurves "whiskers011_R_crv"
+            {
+                int[] curveVertexCounts = [8]
+                float3[] extent = [(-4.7738614, 28.29445, 4.1726146), (-1.3433354, 29.880695, 6.5123744)]
+                token glimpse:curve:shadowMode = "opaque"
+                double[] knots = [0, 0, 0, 0, 0.2, 0.4, 0.6, 0.8, 1, 1, 1, 1]
+                custom float length = 3.137404
+                int[] order = [4]
+                point3f[] points = [(-4.2738614, 28.86827, 6.0123744), (-4.1350565, 29.021524, 5.983081), (-3.8159513, 29.276188, 5.9002085), (-3.2294917, 29.380695, 5.657676), (-2.6995153, 29.345448, 5.3572297), (-2.1767516, 29.157671, 5.045657), (-1.9395828, 28.94098, 4.788117), (-1.8433354, 28.79445, 4.6726146)]
+                double2[] ranges = [(0, 1)]
+                float[] widths = [0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]
+            }
+
+            def NurbsCurves "whiskers012_R_crv"
+            {
+                int[] curveVertexCounts = [8]
+                float3[] extent = [(-2.9354148, 27.806936, 4.167751), (-1.2885002, 29.50749, 5.8462386)]
+                token glimpse:curve:shadowMode = "opaque"
+                double[] knots = [0, 0, 0, 0, 0.2, 0.4, 0.6, 0.8, 1, 1, 1, 1]
+                custom float length = 1.3500171
+                int[] order = [4]
+                point3f[] points = [(-2.4354148, 28.306936, 5.3462386), (-2.4279103, 28.395794, 5.3366475), (-2.3916616, 28.564735, 5.3022027), (-2.2961826, 28.804785, 5.2214375), (-2.1430168, 28.974924, 5.0705276), (-1.9648803, 29.00749, 4.8627048), (-1.8485711, 28.993177, 4.7345834), (-1.7885002, 28.988226, 4.667751)]
+                double2[] ranges = [(0, 1)]
+                float[] widths = [0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]
+            }
+
+            def NurbsCurves "whiskers013_R_crv"
+            {
+                int[] curveVertexCounts = [8]
+                float3[] extent = [(-3.673071, 27.158075, 3.7518482), (-1.6810098, 29.355791, 5.413681)]
+                token glimpse:curve:shadowMode = "opaque"
+                double[] knots = [0, 0, 0, 0, 0.2, 0.4, 0.6, 0.8, 1, 1, 1, 1]
+                custom float length = 1.9562988
+                int[] order = [4]
+                point3f[] points = [(-3.1685271, 27.658075, 4.913681), (-3.173071, 27.786728, 4.912648), (-3.1566803, 28.044786, 4.901283), (-3.0356364, 28.412697, 4.8403277), (-2.7968924, 28.693487, 4.6902127), (-2.4962087, 28.820343, 4.471449), (-2.2864716, 28.845541, 4.3254056), (-2.1810098, 28.855791, 4.251848)]
+                double2[] ranges = [(0, 1)]
+                float[] widths = [0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]
+            }
+
+            def NurbsCurves "whiskers014_R_crv"
+            {
+                int[] curveVertexCounts = [7]
+                float3[] extent = [(-6.2247925, 28.075087, 3.9818273), (-1.5597291, 29.713076, 5.903691)]
+                token glimpse:curve:shadowMode = "opaque"
+                double[] knots = [0, 0, 0, 0, 0.25, 0.5, 0.75, 1, 1, 1, 1]
+                custom float length = 3.9995582
+                int[] order = [4]
+                point3f[] points = [(-5.7247925, 28.903875, 5.403691), (-5.4213114, 29.011106, 5.3532043), (-4.7867975, 29.21244, 5.247762), (-3.8039384, 29.213076, 5.112758), (-2.8510704, 29.040209, 4.8647113), (-2.2966592, 28.758265, 4.6221514), (-2.059729, 28.575087, 4.4818273)]
+                double2[] ranges = [(0, 1)]
+                float[] widths = [0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]
+            }
+
+            def NurbsCurves "whiskers015_R_crv"
+            {
+                int[] curveVertexCounts = [8]
+                float3[] extent = [(-4.97173, 27.73767, 3.2977772), (-1.8616695, 29.451853, 5.0619407)]
+                token glimpse:curve:shadowMode = "opaque"
+                double[] knots = [0, 0, 0, 0, 0.2, 0.4, 0.6, 0.8, 1, 1, 1, 1]
+                custom float length = 2.8343947
+                int[] order = [4]
+                point3f[] points = [(-4.47173, 28.23767, 4.3028665), (-4.4374247, 28.3806, 4.381997), (-4.243001, 28.69355, 4.5619407), (-3.7394636, 28.931782, 4.4889574), (-3.3193097, 28.951853, 4.137211), (-2.8697176, 28.827868, 3.7977772), (-2.506346, 28.766712, 3.937367), (-2.3616695, 28.698261, 4.011649)]
+                double2[] ranges = [(0, 1)]
+                float[] widths = [0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]
+            }
+
+            def NurbsCurves "whiskers016_R_crv"
+            {
+                int[] curveVertexCounts = [8]
+                float3[] extent = [(-5.4197545, 28.574797, 3.6297188), (-1.5678794, 30.061848, 5.5104303)]
+                token glimpse:curve:shadowMode = "opaque"
+                double[] knots = [0, 0, 0, 0, 0.2, 0.4, 0.6, 0.8, 1, 1, 1, 1]
+                custom float length = 3.294149
+                int[] order = [4]
+                point3f[] points = [(-4.9197545, 29.385607, 5.0104303), (-4.826019, 29.451878, 4.8254485), (-4.5052423, 29.500427, 4.52047), (-3.942498, 29.561848, 4.188611), (-3.2740319, 29.496788, 4.150285), (-2.6490207, 29.371693, 4.129719), (-2.2357576, 29.20422, 4.192877), (-2.0678794, 29.074797, 4.2234387)]
+                double2[] ranges = [(0, 1)]
+                float[] widths = [0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]
+            }
+
+            def NurbsCurves "whiskers017_R_crv"
+            {
+                int[] curveVertexCounts = [7]
+                float3[] extent = [(-5.181713, 26.837841, 3.7585568), (-1.7313168, 29.421282, 6.707406)]
+                token glimpse:curve:shadowMode = "opaque"
+                double[] knots = [0, 0, 0, 0, 0.25, 0.5, 0.75, 1, 1, 1, 1]
+                custom float length = 3.7646742
+                int[] order = [4]
+                point3f[] points = [(-4.681713, 27.337841, 6.207406), (-4.5325356, 27.57378, 6.068028), (-4.231098, 28.023628, 5.789325), (-3.6999953, 28.644848, 5.3184977), (-2.9898343, 28.921282, 4.7517176), (-2.4656434, 28.769878, 4.4014707), (-2.2313168, 28.638906, 4.258557)]
+                double2[] ranges = [(0, 1)]
+                float[] widths = [0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]
+            }
+        }
+
+        def Xform "whiskers_L_hrc"
+        {
+            def NurbsCurves "whiskers030_L_crv"
+            {
+                int[] curveVertexCounts = [7]
+                float3[] extent = [(1.354693, 27.99577, 3.9310203), (5.046156, 29.312035, 5.162288)]
+                token glimpse:curve:shadowMode = "opaque"
+                double[] knots = [0, 0, 0, 0, 0.39999999999999997, 0.6, 0.7999999999999999, 1, 1, 1, 1]
+                custom float length = 2.8440163
+                int[] order = [4]
+                point3f[] points = [(4.546156, 28.688948, 4.4310203), (3.9995997, 28.524153, 4.4837656), (3.455021, 28.604292, 4.5379314), (2.9075904, 28.694582, 4.5838833), (2.3504772, 28.812035, 4.641984), (2.0026217, 28.59182, 4.662288), (1.854693, 28.49577, 4.661607)]
+                double2[] ranges = [(0, 1)]
+                float[] widths = [0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]
+            }
+
+            def NurbsCurves "whiskers031_L_crv"
+            {
+                int[] curveVertexCounts = [8]
+                float3[] extent = [(1.3563708, 28.178396, 4.167405), (5.720002, 30.705482, 6.594565)]
+                token glimpse:curve:shadowMode = "opaque"
+                double[] knots = [0, 0, 0, 0, 0.2, 0.4, 0.6, 0.8, 1, 1, 1, 1]
+                custom float length = 4.4710593
+                int[] order = [4]
+                point3f[] points = [(5.220002, 29.583698, 6.094565), (4.9563465, 29.770647, 6.0222898), (4.314763, 30.049692, 5.8878264), (3.42443, 30.205482, 5.7464705), (2.7700946, 29.809431, 5.510465), (2.1968818, 29.307655, 5.150369), (1.9222974, 28.901583, 4.8304405), (1.8563708, 28.678396, 4.667405)]
+                double2[] ranges = [(0, 1)]
+                float[] widths = [0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]
+            }
+
+            def NurbsCurves "whiskers022_L_crv"
+            {
+                int[] curveVertexCounts = [8]
+                float3[] extent = [(1.3424394, 28.269175, 4.168311), (3.2942955, 30.616917, 5.6763053)]
+                token glimpse:curve:shadowMode = "opaque"
+                double[] knots = [0, 0, 0, 0, 0.2, 0.4, 0.6, 0.8, 1, 1, 1, 1]
+                custom float length = 1.9973475
+                int[] order = [4]
+                point3f[] points = [(2.75972, 30.116917, 5.1549745), (2.781527, 29.983685, 5.1711187), (2.7942955, 29.733059, 5.1763053), (2.74894, 29.322897, 5.1216984), (2.5179307, 29.02468, 4.9954853), (2.1821976, 28.85937, 4.833281), (1.9622357, 28.796385, 4.7226996), (1.8424394, 28.769175, 4.668311)]
+                double2[] ranges = [(0, 1)]
+                float[] widths = [0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]
+            }
+
+            def NurbsCurves "whiskers023_L_crv"
+            {
+                int[] curveVertexCounts = [8]
+                float3[] extent = [(1.3081279, 26.896433, 3.9419737), (6.278484, 30.028109, 6.6431804)]
+                token glimpse:curve:shadowMode = "opaque"
+                double[] knots = [0, 0, 0, 0, 0.2, 0.4, 0.6, 0.8, 1, 1, 1, 1]
+                custom float length = 5.61928
+                int[] order = [4]
+                point3f[] points = [(5.6464653, 27.396433, 6.130169), (5.778484, 27.734879, 6.1431804), (5.600699, 28.526608, 5.964339), (4.7594366, 29.183075, 5.718902), (3.7423124, 29.528109, 5.3693194), (2.7474914, 29.459219, 4.9128957), (2.1244724, 29.225266, 4.583489), (1.8081279, 29.123701, 4.4419737)]
+                double2[] ranges = [(0, 1)]
+                float[] widths = [0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]
+            }
+
+            def NurbsCurves "whiskers020_L_crv"
+            {
+                int[] curveVertexCounts = [8]
+                float3[] extent = [(1.3171972, 28.360952, 4.167619), (5.8560753, 31.098083, 6.442281)]
+                token glimpse:curve:shadowMode = "opaque"
+                double[] knots = [0, 0, 0, 0, 0.2, 0.4, 0.6, 0.8, 1, 1, 1, 1]
+                custom float length = 4.305788
+                int[] order = [4]
+                point3f[] points = [(5.3560753, 30.598083, 5.942281), (5.0807323, 30.562737, 5.8764997), (4.533827, 30.448765, 5.7614937), (3.7056277, 30.24717, 5.651958), (2.9976556, 29.780727, 5.4501996), (2.3096483, 29.40393, 5.123511), (1.9380867, 29.065683, 4.823214), (1.8171972, 28.860952, 4.667619)]
+                double2[] ranges = [(0, 1)]
+                float[] widths = [0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]
+            }
+
+            def NurbsCurves "whiskers021_L_crv"
+            {
+                int[] curveVertexCounts = [8]
+                float3[] extent = [(1.4999176, 27.831078, 3.9299765), (5.764854, 29.757294, 4.9895554)]
+                token glimpse:curve:shadowMode = "opaque"
+                double[] knots = [0, 0, 0, 0, 0.2, 0.4, 0.6, 0.8, 1, 1, 1, 1]
+                custom float length = 3.7707818
+                int[] order = [4]
+                point3f[] points = [(5.264854, 28.331078, 4.4299765), (5.200236, 28.577215, 4.443899), (4.8748717, 28.97097, 4.4446044), (4.152136, 29.23312, 4.454585), (3.4152236, 29.257294, 4.4796686), (2.6669912, 29.163254, 4.4895554), (2.2116666, 28.971678, 4.486494), (1.9999176, 28.838694, 4.4742584)]
+                double2[] ranges = [(0, 1)]
+                float[] widths = [0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]
+            }
+
+            def NurbsCurves "whiskers025_L_crv"
+            {
+                int[] curveVertexCounts = [8]
+                float3[] extent = [(1.6509197, 28.179548, 2.271278), (7.7515163, 29.828928, 4.747827)]
+                token glimpse:curve:shadowMode = "opaque"
+                double[] knots = [0, 0, 0, 0, 0.2, 0.4, 0.6, 0.8, 1, 1, 1, 1]
+                custom float length = 5.5353217
+                int[] order = [4]
+                point3f[] points = [(7.2515163, 28.679548, 2.771278), (6.969365, 28.90544, 2.8550816), (6.281421, 29.126413, 3.0377111), (5.234865, 29.29984, 3.323985), (4.175981, 29.328928, 3.6332493), (3.132122, 29.24466, 3.9882135), (2.468589, 28.966494, 4.1833973), (2.1509197, 28.79767, 4.247827)]
+                double2[] ranges = [(0, 1)]
+                float[] widths = [0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]
+            }
+
+            def NurbsCurves "whiskers024_L_crv"
+            {
+                int[] curveVertexCounts = [8]
+                float3[] extent = [(1.5308449, 27.907576, 3.9760919), (8.0804825, 29.9182, 6.090029)]
+                token glimpse:curve:shadowMode = "opaque"
+                double[] knots = [0, 0, 0, 0, 0.2, 0.4, 0.6, 0.8, 1, 1, 1, 1]
+                custom float length = 6.1007075
+                int[] order = [4]
+                point3f[] points = [(7.580483, 28.407576, 5.590029), (7.3612046, 28.752808, 5.5639443), (6.617204, 29.115553, 5.4049015), (5.488327, 29.4182, 5.154196), (4.28309, 29.397182, 4.9359794), (3.094706, 29.244282, 4.812588), (2.3743029, 28.908342, 4.584559), (2.030845, 28.743206, 4.476092)]
+                double2[] ranges = [(0, 1)]
+                float[] widths = [0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]
+            }
+
+            def NurbsCurves "whiskers032_L_crv"
+            {
+                int[] curveVertexCounts = [8]
+                float3[] extent = [(1.22881, 28.401907, 3.7594466), (5.4937468, 29.670797, 5.651827)]
+                token glimpse:curve:shadowMode = "opaque"
+                double[] knots = [0, 0, 0, 0, 0.2, 0.4, 0.6, 0.8, 1, 1, 1, 1]
+                custom float length = 3.7707818
+                int[] order = [4]
+                point3f[] points = [(4.9937468, 29.170797, 5.151827), (4.9291286, 29.104244, 4.9144483), (4.6037645, 28.977375, 4.541692), (3.8810282, 28.901907, 4.290442), (3.144116, 28.917809, 4.2594466), (2.3958836, 28.95762, 4.3452153), (1.9405587, 29.016777, 4.527456), (1.72881, 29.048275, 4.657233)]
+                double2[] ranges = [(0, 1)]
+                float[] widths = [0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]
+            }
+
+            def NurbsCurves "whiskers026_L_crv"
+            {
+                int[] curveVertexCounts = [8]
+                float3[] extent = [(1.5494642, 28.147495, 3.5771303), (4.7379236, 29.85103, 4.9965568)]
+                token glimpse:curve:shadowMode = "opaque"
+                double[] knots = [0, 0, 0, 0, 0.2, 0.4, 0.6, 0.8, 1, 1, 1, 1]
+                custom float length = 2.5857067
+                int[] order = [4]
+                point3f[] points = [(4.2379236, 28.897272, 4.0771303), (4.1350365, 29.023626, 4.1278777), (3.8889084, 29.237429, 4.234438), (3.3977962, 29.35103, 4.405333), (2.9125304, 29.184767, 4.4958115), (2.4657423, 28.941605, 4.4965568), (2.188108, 28.744825, 4.4774985), (2.0494642, 28.647495, 4.4757886)]
+                double2[] ranges = [(0, 1)]
+                float[] widths = [0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]
+            }
+
+            def NurbsCurves "whiskers018_L_crv"
+            {
+                int[] curveVertexCounts = [8]
+                float3[] extent = [(1.0352457, 28.538643, 4.313777), (4.2499056, 29.854908, 6.8605237)]
+                token glimpse:curve:shadowMode = "opaque"
+                double[] knots = [0, 0, 0, 0, 0.19999999999999998, 0.39999999999999997, 0.6, 0.7999999999999999, 1, 1, 1, 1]
+                custom float length = 2.924765
+                int[] order = [4]
+                point3f[] points = [(3.7499056, 29.231821, 6.3605237), (3.6144505, 29.326832, 6.272638), (3.2963824, 29.067026, 6.0509715), (2.8434677, 29.147167, 5.7437773), (2.3936238, 29.237455, 5.428448), (1.9285631, 29.354908, 5.116247), (1.6484145, 29.134695, 4.9090457), (1.5352457, 29.038643, 4.813777)]
+                double2[] ranges = [(0, 1)]
+                float[] widths = [0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]
+            }
+
+            def NurbsCurves "whiskers033_L_crv"
+            {
+                int[] curveVertexCounts = [7]
+                float3[] extent = [(1.1606035, 28.647503, 3.3963318), (5.292036, 30.164404, 5.143548)]
+                token glimpse:curve:shadowMode = "opaque"
+                double[] knots = [0, 0, 0, 0, 0.25, 0.5, 0.75, 1, 1, 1, 1]
+                custom float length = 3.320236
+                int[] order = [4]
+                point3f[] points = [(4.792036, 29.649673, 3.8963318), (4.524219, 29.656921, 3.9582891), (3.9888854, 29.664404, 4.0850134), (3.1893022, 29.634186, 4.2883716), (2.401585, 29.48805, 4.501413), (1.9018507, 29.274454, 4.608742), (1.6606035, 29.147503, 4.643548)]
+                double2[] ranges = [(0, 1)]
+                float[] widths = [0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]
+            }
+
+            def NurbsCurves "whiskers027_L_crv"
+            {
+                int[] curveVertexCounts = [8]
+                float3[] extent = [(1.6876643, 27.997253, 3.7487416), (5.119896, 29.758003, 4.938911)]
+                token glimpse:curve:shadowMode = "opaque"
+                double[] knots = [0, 0, 0, 0, 0.19999999999999998, 0.39999999999999997, 0.6, 0.7999999999999999, 1, 1, 1, 1]
+                custom float length = 2.8893962
+                int[] order = [4]
+                point3f[] points = [(4.619896, 28.497253, 4.291002), (4.51242, 28.653912, 4.3135567), (4.2582817, 28.929827, 4.361989), (3.7589202, 29.22175, 4.438911), (3.1720986, 29.258003, 4.430213), (2.6511664, 29.009007, 4.342056), (2.3435924, 28.807676, 4.2828865), (2.1876643, 28.701145, 4.2487416)]
+                double2[] ranges = [(0, 1)]
+                float[] widths = [0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]
+            }
+
+            def NurbsCurves "whiskers028_L_crv"
+            {
+                int[] curveVertexCounts = [8]
+                float3[] extent = [(1.6876643, 27.942585, 3.610857), (4.5773087, 29.611416, 4.7487416)]
+                token glimpse:curve:shadowMode = "opaque"
+                double[] knots = [0, 0, 0, 0, 0.2, 0.4, 0.6, 0.8, 1, 1, 1, 1]
+                custom float length = 2.263374
+                int[] order = [4]
+                point3f[] points = [(4.0773087, 28.442585, 4.110857), (4.000209, 28.571041, 4.1146164), (3.8147602, 28.80136, 4.1332173), (3.441551, 29.058775, 4.19145), (2.9854066, 29.111416, 4.2277117), (2.565271, 28.93056, 4.23836), (2.3150275, 28.780985, 4.246934), (2.1876643, 28.701145, 4.2487416)]
+                double2[] ranges = [(0, 1)]
+                float[] widths = [0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]
+            }
+
+            def NurbsCurves "whiskers019_L_crv"
+            {
+                int[] curveVertexCounts = [8]
+                float3[] extent = [(1.0772591, 27.835087, 4.317283), (4.110891, 29.712246, 6.20841)]
+                token glimpse:curve:shadowMode = "opaque"
+                double[] knots = [0, 0, 0, 0, 0.19999999999999998, 0.39999999999999997, 0.6, 0.7999999999999999, 1, 1, 1, 1]
+                custom float length = 2.7239006
+                int[] order = [4]
+                point3f[] points = [(3.6108909, 28.335087, 5.7059116), (3.5650053, 28.509254, 5.70841), (3.357519, 28.795399, 5.6329913), (2.9867566, 29.185003, 5.529861), (2.4435513, 29.212246, 5.3547335), (1.9916612, 29.136797, 5.1107), (1.6926234, 29.025732, 4.926412), (1.5772591, 28.95017, 4.817283)]
+                double2[] ranges = [(0, 1)]
+                float[] widths = [0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]
+            }
+
+            def NurbsCurves "whiskers029_L_crv"
+            {
+                int[] curveVertexCounts = [8]
+                float3[] extent = [(1.5906727, 27.832428, 3.8605275), (3.4356608, 29.401264, 5.633843)]
+                token glimpse:curve:shadowMode = "opaque"
+                double[] knots = [0, 0, 0, 0, 0.2, 0.4, 0.6, 0.8, 1, 1, 1, 1]
+                custom float length = 1.4464242
+                int[] order = [4]
+                point3f[] points = [(2.9356608, 28.332428, 5.133843), (2.9033132, 28.421295, 5.121983), (2.8208497, 28.58876, 5.08453), (2.6452098, 28.79477, 4.9814124), (2.4388835, 28.901264, 4.798356), (2.2608483, 28.84696, 4.5711308), (2.14861, 28.794971, 4.433098), (2.0906727, 28.769526, 4.3605275)]
+                double2[] ranges = [(0, 1)]
+                float[] widths = [0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014, 0.014]
+            }
+        }
+    }
+
+    def Xform "eyeRight_M_hrc"
+    {
+        def Mesh "eyeOuterShell_R_geo"
+        {
+            float3[] extent = [(-2.1952987, 29.679585, 2.5797136), (-1.327107, 30.631832, 3.0796926)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            token interpolateBoundary = "edgeAndCorner"
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.20392157, 0.20392157, 0.20392157), (0.18, 0.18, 0.18)] (
+                interpolation = "uniform"
+            )
+            int[] primvars:displayColor:indices = []
+            float[] primvars:displayOpacity = [0.84, 1] (
+                interpolation = "uniform"
+            )
+            int[] primvars:displayOpacity:indices = []
+            texCoord2f[] primvars:perfuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:perfuv:indices = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:rigging_utility = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:rigging_utility:indices = []
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+        }
+
+        def Mesh "eyeInnerPart_R_geo"
+        {
+            float3[] extent = [(-2.179598, 29.67759, 2.5662193), (-1.3163055, 30.636185, 3.0066931)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            token interpolateBoundary = "edgeAndCorner"
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.6862745, 0.21176471, 0.23529412)]
+            int[] primvars:displayColor:indices = [0]
+            texCoord2f[] primvars:perfuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:perfuv:indices = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:rigging_utility = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:rigging_utility:indices = []
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+        }
+    }
+
+    def Xform "eyeLeft_M_hrc"
+    {
+        def Mesh "eyeOuterShell_L_geo"
+        {
+            float3[] extent = [(1.1012783, 29.519382, 2.5655694), (2.2737882, 30.776295, 3.1879826)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            token interpolateBoundary = "edgeAndCorner"
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.20392157, 0.20392157, 0.20392157), (0.18, 0.18, 0.18)] (
+                interpolation = "uniform"
+            )
+            int[] primvars:displayColor:indices = []
+            float[] primvars:displayOpacity = [0.84, 1] (
+                interpolation = "uniform"
+            )
+            int[] primvars:displayOpacity:indices = []
+            texCoord2f[] primvars:perfuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:perfuv:indices = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:rigging_utility = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:rigging_utility:indices = []
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+        }
+
+        def Mesh "eyeInnerPart_L_geo"
+        {
+            float3[] extent = [(1.0919654, 29.515099, 2.550392), (2.258278, 30.779839, 3.1035848)]
+            int[] faceVertexCounts = []
+            int[] faceVertexIndices = []
+            bool glimpse:subdiv:enabled = 1
+            token interpolateBoundary = "edgeAndCorner"
+            point3f[] points = []
+            color3f[] primvars:displayColor = [(0.6862745, 0.21176471, 0.23529412)]
+            int[] primvars:displayColor:indices = [0]
+            texCoord2f[] primvars:perfuv = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:perfuv:indices = []
+            point3f[] primvars:pref = [] (
+                interpolation = "vertex"
+            )
+            texCoord2f[] primvars:rigging_utility = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:rigging_utility:indices = []
+            texCoord2f[] primvars:st = [] (
+                interpolation = "faceVarying"
+            )
+            int[] primvars:st:indices = []
+        }
+    }
+
+    def Mesh "tailHair_M_geo"
+    {
+        float3[] extent = [(-4.811673, -4.0118737, -33.486362), (4.4415584, 6.33271, -22.384197)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.9607843, 0.8117647, 0.7372549)]
+        int[] primvars:displayColor:indices = [0]
+        texCoord2f[] primvars:perfuv = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:perfuv:indices = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:rigging_utility = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:rigging_utility:indices = []
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Mesh "uvula_M_geo"
+    {
+        float3[] extent = [(-1.0791533, 27.77469, 2.4419541), (1.0791532, 28.448307, 3.7674372)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.1428, 0.0426, 0.0426)]
+        int[] primvars:displayColor:indices = [0]
+        texCoord2f[] primvars:perfuv = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:perfuv:indices = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:rigging_utility = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:rigging_utility:indices = []
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Mesh "body_M_geo"
+    {
+        float3[] extent = [(-9.589093, -2.642711, -24.881632), (9.589076, 34.116722, 6.1411157)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.7607843, 0.5882353, 0.50980395), (0.6862745, 0.21176471, 0.23529412)] (
+            interpolation = "uniform"
+        )
+        int[] primvars:displayColor:indices = []
+        float[] primvars:displayOpacity = [1, 1] (
+            interpolation = "uniform"
+        )
+        int[] primvars:displayOpacity:indices = []
+        texCoord2f[] primvars:perfuv = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:perfuv:indices = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:rigging_utility = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:rigging_utility:indices = []
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+}
+

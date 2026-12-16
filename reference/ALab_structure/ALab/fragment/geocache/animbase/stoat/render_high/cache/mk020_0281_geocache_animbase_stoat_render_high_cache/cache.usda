@@ -1,0 +1,31 @@
+#usda 1.0
+(
+    defaultPrim = "root"
+)
+
+over "root" (
+    variants = {
+        string geocache = "animbase_render_high"
+    }
+    prepend variantSets = "geocache"
+)
+{
+    variantSet "geocache" = {
+        "animbase_render_high" (
+            variants = {
+                string geo = "render_high"
+            }
+            prepend variantSets = "geo"
+        ) {
+            variantSet "geo" = {
+                "render_high" (
+                    payload = @payload.usdc@
+                ) {
+
+                }
+            }
+
+        }
+    }
+}
+

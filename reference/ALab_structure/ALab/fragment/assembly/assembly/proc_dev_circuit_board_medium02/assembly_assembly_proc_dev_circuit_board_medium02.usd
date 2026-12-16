@@ -1,0 +1,15 @@
+#usda 1.0
+(
+    defaultPrim = "root"
+    framesPerSecond = 24
+    metersPerUnit = 1
+    timeCodesPerSecond = 24
+    upAxis = "Y"
+)
+
+def "root" (
+    prepend payload = @base/definition/assembly_assembly_proc_dev_circuit_board_medium02_base_definition/techvar.usdc@
+)
+{
+}
+

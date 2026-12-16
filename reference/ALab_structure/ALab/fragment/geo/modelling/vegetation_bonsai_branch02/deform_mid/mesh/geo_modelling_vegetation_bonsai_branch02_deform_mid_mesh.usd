@@ -1,0 +1,40 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+)
+
+def Xform "GEO"
+{
+    custom string alusd_originalName = "vegetation_bonsai_branch02_base_NS:GEO"
+    uniform token[] xformOpOrder = []
+
+    def Mesh "vegetation_bonsai_branch02_base_geo"
+    {
+        custom string alusd_originalName = "vegetation_bonsai_branch02_base_NS:vegetation_bonsai_branch02_base_geo"
+        float3[] extent = [(-0.19817792, -0.14405498, -0.33787733), (0.46578723, 1.7960385, 0.6555676)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        normal3f[] normals = [] (
+            interpolation = "faceVarying"
+        )
+        point3f[] points = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        color4f[] primvars:SculptFreezeColorTemp = [(0.18, 0.18, 0.18, 1)] (
+            interpolation = "constant"
+        )
+        color4f[] primvars:SculptMaskColorTemp = [(0.18, 0.18, 0.18, 1)] (
+            interpolation = "constant"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token subdivisionScheme = "none"
+        float3 xformOp:translate:rotatePivot = (0, -0.020813601, 0)
+        float3 xformOp:translate:scalePivot = (0, -0.020813601, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate:rotatePivot", "!invert!xformOp:translate:rotatePivot", "xformOp:translate:scalePivot", "!invert!xformOp:translate:scalePivot"]
+    }
+}
+

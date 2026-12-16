@@ -1,0 +1,36 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+)
+
+def Xform "GEO"
+{
+    custom string alusd_originalName = "stationary_set_square01_base_NS:stationary_set_square_hrc"
+    uniform token[] xformOpOrder = []
+
+    def Mesh "stationary_set_square01_geo"
+    {
+        custom string alusd_originalName = "stationary_set_square01_base_NS:stationary_set_square01_geo"
+        float3[] extent = [(-7.71125, -0.08213155, -7.0226717), (7.71125, 0.10879142, 1.0333719)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        bool glimpse:subdiv:keepUvBoundary = 0
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.747, 0.49482587, 0.18450898)] (
+            interpolation = "constant"
+        )
+        float[] primvars:displayOpacity = [0.35] (
+            interpolation = "constant"
+        )
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+        uniform token[] xformOpOrder = []
+    }
+}
+

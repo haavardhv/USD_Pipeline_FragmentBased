@@ -1,0 +1,25 @@
+#usda 1.0
+(
+    defaultPrim = "root"
+)
+
+def "root" (
+    delete variantSets = "perfrig"
+    prepend variantSets = "skeleton"
+)
+{
+    variantSet "skeleton" = {
+        "off" {
+
+        }
+        "on" (
+            payload = @skeleton/FX_skeleton.usdc@
+            variants = {
+                string geo_vis = "default"
+            }
+        ) {
+
+        }
+    }
+}
+

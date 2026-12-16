@@ -1,0 +1,79 @@
+#usda 1.0
+(
+    defaultPrim = "GEO"
+    upAxis = "Y"
+)
+
+def Xform "GEO"
+{
+    def Mesh "sheetDrawer01_M_geo"
+    {
+        uniform bool doubleSided = 1
+        float3[] extent = [(-248.39743, -0.12391937, 47.118572), (-112.292786, 102.38489, 252.30661)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.627451, 0.627451, 0.627451)] (
+            customData = {
+                dictionary Maya = {
+                    bool clamped = 1
+                }
+            }
+        )
+        int[] primvars:displayColor:indices = [0]
+        texCoord2f[] primvars:perfuv = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:perfuv:indices = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+
+    def Mesh "sheetBike01_M_geo"
+    {
+        uniform bool doubleSided = 1
+        float3[] extent = [(-160.76773, -2.1083293, 16.218506), (-66.941505, 108.67252, 174.72966)]
+        int[] faceVertexCounts = []
+        int[] faceVertexIndices = []
+        bool glimpse:subdiv:enabled = 1
+        token interpolateBoundary = "edgeAndCorner"
+        point3f[] points = []
+        color3f[] primvars:displayColor = [(0.627451, 0.627451, 0.627451)] (
+            customData = {
+                dictionary Maya = {
+                    bool clamped = 1
+                }
+            }
+        )
+        int[] primvars:displayColor:indices = [0]
+        texCoord2f[] primvars:perfuv = [] (
+            interpolation = "faceVarying"
+        )
+        int[] primvars:perfuv:indices = []
+        point3f[] primvars:pref = [] (
+            interpolation = "vertex"
+        )
+        texCoord2f[] primvars:st = [] (
+            customData = {
+                dictionary Maya = {
+                    token name = "map1"
+                }
+            }
+            interpolation = "faceVarying"
+        )
+        int[] primvars:st:indices = []
+    }
+}
+
