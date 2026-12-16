@@ -40,6 +40,13 @@ TYPE_COLOUR = {"geo": "#30d158", "binding": "#ffd60a", "mtl": "#ff375f", "nodegr
                "placement": "#64d2ff", "lightrig": "#ff9f0a", "camera": "#a1a1aa", "edit": "#ac8e68",
                "scatter": "#5ac8a8"}
 TEXTURE_COLOUR = "#8e8e93"
+# The scene tree speaks Houdini's Scene Graph Tree: a prim's name says how it arrives.
+SCENE_PAYLOAD = "#efb85c"       # a loaded payload (bold)
+SCENE_PAYLOAD_UNLOADED = "#cc7430"   # an unloaded payload (bold italic)
+SCENE_ARC = "#7dcc7e"           # other composition arcs: references, inherits, specializes
+SCENE_INSTANCE = "#8fc6f3"      # an instanceable prim
+SCENE_PROXY = "#6d8de0"         # inside an instance (an instance proxy)
+SCENE_INVALID = "#ff5a36"       # a kind the model hierarchy doesn't allow
 RAIL = "#4a4a4f"                # tree connector lines
 STATUS_COLOUR = {"placeholder": "#ff9f0a", "production_ready": "#0a84ff", "locked": "#30d158"}
 STATUS_UNKNOWN = "#636366"

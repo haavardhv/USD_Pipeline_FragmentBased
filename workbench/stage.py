@@ -207,7 +207,9 @@ class Stage(QWidget):
             self.graph = self.graph_for(doc.path)
             self.stage = None
             self.stage_stale = True
-            self.frame_next = True
+            # In Scene, the next file opens where the camera is: you're comparing, or looking at one spot.
+            # F frames it. From another view, the first look at a file frames it.
+            self.frame_next = not (self.view_index == SCENE and self.viewport is not None and self.viewport.shown)
             self.picked_file = None
             self.editors.setCurrentWidget(doc)
             self.view_btns[EDIT].setText("Assemble" if isinstance(doc, editors.FrontDoorEditor) else "Compose")
@@ -314,7 +316,8 @@ class Stage(QWidget):
             b.setChecked(n == i)
         self.view_hint.setText({EDIT: "Edits show in every view before you save.",
                                 GRAPH: "Click an entity to unfold what it pulls in · double-click to open · N: details",
-                                SCENE: "Explore variants below the tree · N: the opinions of the prim you pick",
+                                SCENE: ("Explore variants below the tree · " if self.explores_variants() else "")
+                                + "N: the opinions of the prim you pick",
                                 SOURCE: "Exactly what Save writes" if self.doc.editable else ""}[i])
         QApplication.setOverrideCursor(Qt.WaitCursor)
         try:
@@ -422,8 +425,16 @@ class Stage(QWidget):
     def fill_scene(self):
         stage = self.get_stage()
         self.scene.set_stage(stage)
-        self.variants.set_stage(stage)
+        explore = self.explores_variants()
+        self.variants.setVisible(explore)
+        self.variants.set_stage(stage if explore else None)
         self.fill_viewport()
+
+    def explores_variants(self):
+        """A set or shot has already chosen its assets' variants: the explorer is for assets and fragments."""
+        if not self.doc or not self.graph.project:
+            return True
+        return self.graph.project.tier_of(self.doc.path) not in ("set", "shot")
 
     def fill_viewport(self):
         if self.viewport is None and self.view_error is None:

@@ -13,7 +13,8 @@ dashes, payload short dashes, texture a faint stipple). A missing file turns its
 Fragments can be folded away (the Fragments toggle, off): then the graph shows entities, and the opened
 file's own first level (a set's light rig and placements, an asset's geo and look). What sits between two
 entities is folded into one wire, whose tooltip names what it runs through. Clicking an entity unfolds it:
-everything it pulls in, down to the next entities, which stay folded until they're clicked too.
+everything it pulls in, down to the next entities, which stay folded until they're clicked too. One entity
+is unfolded at a time: unfolding another folds the previous one, unless the new one sits inside it.
 """
 
 import math
@@ -734,6 +735,7 @@ class GraphView(QWidget):
             a, b = (e.src, e.dst) if self.direction == "down" else (e.dst, e.src)
             kids.setdefault(a, []).append((b, e))
         self.folded_count = {}
+        self._kids = kids
         if self.toggles["fragments"].isChecked():
             pairs, via = {}, {}
             self.foldable = set()
@@ -999,9 +1001,24 @@ class GraphView(QWidget):
         return pairs, via
 
     def toggle_fold(self, k):
-        """Unfold or fold an entity, keeping it where it is on screen."""
+        """Unfold or fold an entity, keeping it where it is on screen. One unfolds at a time: unfolding an
+        entity folds every other one, except those it sits inside (so you can unfold your way down)."""
         before = QPointF(self.cards[k].pos()) if k in self.cards else None
-        self.unfolded.symmetric_difference_update({k})
+        if k in self.unfolded:
+            self.unfolded.discard(k)
+        else:
+            kids, nodes = getattr(self, "_kids", {}), self.graph.nodes
+            is_entity = lambda n: nodes[n].kind == "entity"
+            inside, keep = {k}, set()
+            grew = True
+            while grew:                               # the unfolded entities k sits inside, all the way up
+                grew = False
+                for u in self.unfolded - keep:
+                    if self.own_content(u, kids, is_entity) & inside:
+                        keep.add(u)
+                        inside.add(u)
+                        grew = True
+            self.unfolded = keep | {k}
         self.canvas.auto_fit = False
         self.redraw()
         if before is not None and k in self.cards:

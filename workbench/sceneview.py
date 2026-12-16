@@ -1,12 +1,18 @@
-"""The Scene view: the prim hierarchy a file composes into, in Houdini's visual language (as usd-refgraph).
+"""The Scene view: the prim hierarchy a file composes into, styled like Houdini's Scene Graph Tree.
 
-Each prim carries the icon Solaris's Scene Graph Tree gives its type; on an Xform, a Scope or a typeless
-prim with a kind, the kind's stars stand in. Flags say what is authored on the prim: Houdini's Reference
-and Set Variant icons (with the selection), the payload icon (greyed while unloaded) and the instance
-icon. Overs are italic, classes grey, deactivated prims struck through. Connector lines run from each
-open prim down to its children. Materials stay closed over their shaders until opened.
+Each prim carries the icon Solaris gives its type; on an Xform, a Scope or a typeless prim with a kind, the
+kind's stars stand in. The name says how the prim arrives, as Houdini 22's Scene Graph Tree does. Colour says
+what it is: light blue an instanceable prim, dark blue a prim inside an instance, yellow a loaded payload and
+orange an unloaded one, green another composition arc (a reference, inherit or specialize). Bold and italic
+say whether a payload is loaded: bold when it is, bold italic when not. They stack, so an instance with an
+unloaded payload is bold italic light blue. A deactivated prim is italic. A kind the
+model hierarchy doesn't allow gets a red "! kind" after the name. Variant sets show as pills with their
+selection.
+
+A file opens the way usd-refgraph opens it: everything expanded, except materials (over their shaders) and
+any component below the top of the stage. An asset opens whole; a set or shot opens as its list of assets.
 """
-from PySide6.QtCore import QRect, QSize, Qt, Signal
+from PySide6.QtCore import QEvent, QObject, QRect, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetrics
 from PySide6.QtWidgets import (QComboBox, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QStyle, QStyledItemDelegate,
                                QStyleOptionViewItem, QTreeWidget,
@@ -16,8 +22,23 @@ from pxr import Sdf, Usd
 
 import theme
 
-FLAGS = Qt.UserRole + 1        # [(icon name, text, tooltip, greyed)]
+FLAGS = Qt.UserRole + 1        # [(icon name, text, tooltip, greyed)]; icon "!" is the red invalid-kind mark
 PATH = Qt.UserRole
+KIND = Qt.UserRole + 3
+MODEL_KINDS = ("component", "group", "assembly")
+
+
+def invalid_kind(prim, kind):
+    """Why prim's kind breaks USD's model hierarchy, or "" when it doesn't."""
+    if kind not in MODEL_KINDS:
+        return ""
+    parent = prim.GetParent()
+    if not parent or parent.IsPseudoRoot() or Usd.ModelAPI(parent).IsGroup():
+        return ""
+    if Usd.ModelAPI(parent).GetKind() == "component":
+        return f"A {kind} inside a component is not a model: a component holds no models."
+    return (f"Its parent, {parent.GetName()}, is not a group, so this {kind} is not a model: "
+            "the model hierarchy has to run unbroken from the top down.")
 
 
 class FlagDelegate(QStyledItemDelegate):
@@ -59,7 +80,14 @@ class FlagDelegate(QStyledItemDelegate):
             if x + w > r.right() + 2:
                 break
             p.setOpacity(0.35 if grey else 1.0)
-            if text and not compact:
+            if name == "!":                        # Houdini's invalid kind: red text, no pill
+                p.setPen(QColor(theme.SCENE_INVALID))
+                bold = QFont(f)
+                bold.setBold(True)
+                p.setFont(bold)
+                p.drawText(QRect(x + 4, cy - 9, w, 18), Qt.AlignVCenter | Qt.AlignLeft, "!" if compact else text)
+                p.setFont(f)
+            elif text and not compact:
                 p.setPen(Qt.NoPen)
                 p.setBrush(QColor(theme.BG4))
                 p.drawRoundedRect(QRect(x, cy - 9, w - 4, 18), 9, 9)
@@ -85,6 +113,21 @@ class FlagDelegate(QStyledItemDelegate):
         return super().helpEvent(event, view, option, index)
 
 
+class EmptyClick(QObject):
+    """Calls cleared() when a press in a tree lands on no row."""
+
+    def __init__(self, tree, cleared):
+        super().__init__(tree)
+        self.tree, self.cleared = tree, cleared
+        tree.viewport().installEventFilter(self)
+
+    def eventFilter(self, obj, event):
+        if event.type() == QEvent.MouseButtonPress and self.tree.itemAt(event.position().toPoint()) is None:
+            self.cleared()
+            return True
+        return False
+
+
 class SceneView(QWidget):
     """primSelected(path or "") when a prim is picked; payloadsChanged(bool) when the toggle flips."""
 
@@ -107,7 +150,7 @@ class SceneView(QWidget):
         self.payloads = QPushButton("Payloads", objectName="toggle")
         self.payloads.setCheckable(True)
         self.payloads.setChecked(True)
-        self.payloads.setToolTip("Load payloads. Off is faster on a heavy shot; unloaded payloads show a grey flag.")
+        self.payloads.setToolTip("Load payloads. Off is faster on a heavy shot; an unloaded payload's name is italic.")
         self.payloads.toggled.connect(self.payloadsChanged.emit)
         bar.addWidget(self.payloads)
         for text, fn in (("Expand all", self.expand_all), ("Collapse all", self.collapse_all)):
@@ -123,6 +166,7 @@ class SceneView(QWidget):
         self.tree.setItemDelegateForColumn(0, FlagDelegate(self.tree))
         self.tree.setMouseTracking(True)
         self.tree.currentItemChanged.connect(self._current)
+        self._empty_click = EmptyClick(self.tree, self.deselect)
         v.addWidget(self.tree, 1)
         self.note = QLabel("", objectName="hint", wordWrap=True)
         v.addWidget(self.note)
@@ -149,11 +193,11 @@ class SceneView(QWidget):
             n += self._add(top, None)
         self.count.setText(f"{n} prim{'' if n == 1 else 's'}")
         opened = self.expanded.get(root_key)
-        for path, it in self.items.items():
-            if opened is not None:
+        if opened is not None:
+            for path, it in self.items.items():
                 it.setExpanded(path in opened)
-            else:                                      # first time: all open, except materials over shaders
-                it.setExpanded(not self._is_material(it) and n < 3000)
+        else:
+            self.open_initial()
         self.tree.blockSignals(False)
         default = ("/" + stage.GetRootLayer().defaultPrim) if stage.GetRootLayer().defaultPrim else None
         target = keep if keep in self.items else None
@@ -168,40 +212,72 @@ class SceneView(QWidget):
     def _is_material(self, it):
         return it.data(0, Qt.UserRole + 2) == "Material"
 
+    def open_initial(self):
+        """Open the tree as usd-refgraph does: everything, except materials and components below the top
+        of the stage, and nothing inside those. An asset opens whole; a set opens as its list of assets."""
+        def visit(it, top):
+            closed = self._is_material(it) or (not top and it.data(0, KIND) == "component")
+            it.setExpanded(not closed and it.childCount() > 0)
+            if not closed:
+                for i in range(it.childCount()):
+                    visit(it.child(i), False)
+        for i in range(self.tree.topLevelItemCount()):
+            visit(self.tree.topLevelItem(i), True)
+
     def _add(self, prim, parent):
         type_name = prim.GetTypeName()
         kind = Usd.ModelAPI(prim).GetKind()
         it = QTreeWidgetItem([prim.GetName()])
         it.setData(0, PATH, str(prim.GetPath()))
         it.setData(0, Qt.UserRole + 2, type_name)
+        it.setData(0, KIND, kind)
         it.setIcon(0, theme.houdini_icon(theme.prim_icon_name(type_name, kind)))
         f = it.font(0)
         spec = prim.GetSpecifier()
-        if spec == Sdf.SpecifierOver:
+        arrives, colour = [], None
+        payload = prim.HasAuthoredPayloads()
+        loaded = prim.IsLoaded()
+        if prim.IsInstanceProxy():
+            arrives.append("inside an instance: read-only, overrides here are ignored")
+            colour = theme.SCENE_PROXY
+        elif prim.IsInstance():
+            arrives.append("instanceable, sharing a prototype")
+            colour = theme.SCENE_INSTANCE
+        elif payload:
+            colour = theme.SCENE_PAYLOAD if loaded else theme.SCENE_PAYLOAD_UNLOADED
+        elif prim.HasAuthoredReferences() or prim.HasAuthoredInherits() or prim.HasAuthoredSpecializes():
+            arrives.append("reference" if prim.HasAuthoredReferences() else "inherit or specialize")
+            colour = theme.SCENE_ARC
+        elif spec == Sdf.SpecifierClass:
+            arrives.append("class")
+            colour = theme.FG3
+        if payload:                                    # bold and italic say loaded or not, on any colour
+            arrives.append("payload, loaded" if loaded else "payload, not loaded")
+            f.setBold(True)
+            f.setItalic(not loaded)
+        if prim.IsInstanceProxy() and not loaded:
             f.setItalic(True)
         if not prim.IsActive():
-            f.setStrikeOut(True)
+            arrives.append("deactivated")
+            f.setItalic(True)
         it.setFont(0, f)
-        if spec == Sdf.SpecifierClass or not prim.IsActive() or prim.IsInstanceProxy():
-            it.setForeground(0, QColor(theme.FG3))
+        if colour:
+            it.setForeground(0, QColor(colour))
         flags = []
+        bad_kind = invalid_kind(prim, kind)
+        if bad_kind:
+            flags.append(("!", f"! {kind}", bad_kind, False))
         vsets = prim.GetVariantSets()
         for name in vsets.GetNames():
             sel = vsets.GetVariantSet(name).GetVariantSelection()
             flags.append(("LOP__setvariant", f"{name} = {sel}" if sel else name,
                           f"Variant set {name}, {sel or 'nothing'} selected", False))
-        if prim.HasAuthoredReferences():
-            flags.append(("LOP__reference", "", "Has an authored reference", False))
-        if prim.HasAuthoredPayloads():
-            loaded = prim.IsLoaded()
-            flags.append(("SCENEGRAPH__payloads", "", "Has a payload" + ("" if loaded else ", not loaded"), not loaded))
-        if prim.IsInstance():
-            flags.append(("SCENEGRAPH__primtype__instances", "", "Instanceable, sharing one prototype", False))
         if flags:
             it.setData(0, FLAGS, flags)
         tip = [str(prim.GetPath()), type_name or "(typeless)"]
         if kind:
             tip.append(f"kind {kind}")
+        tip += arrives
         if spec == Sdf.SpecifierOver:
             tip.append("over: adds opinions to a prim defined elsewhere")
         if not prim.IsActive():
@@ -222,6 +298,9 @@ class SceneView(QWidget):
             if not self._is_material(it):
                 it.setExpanded(True)
 
+    def open_default(self):
+        self.open_initial()
+
     def collapse_all(self):
         for it in self.items.values():
             it.setExpanded(False)
@@ -233,6 +312,11 @@ class SceneView(QWidget):
         if it:
             self.tree.setCurrentItem(it)
             self.tree.scrollToItem(it)
+
+    def deselect(self):
+        """Nothing picked: the tree, the details panel and the viewport's highlight all clear."""
+        self.tree.clearSelection()
+        self.tree.setCurrentItem(None)          # emits primSelected("") through currentItemChanged
 
     def current_path(self):
         it = self.tree.currentItem()

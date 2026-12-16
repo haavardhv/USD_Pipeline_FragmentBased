@@ -17,7 +17,9 @@ The stage's views (Ctrl+1 to Ctrl+4):
 | **Scene** | the prim tree, every variant set to explore, and the 3D viewport, side by side | the picked prim: variants and opinions |
 | **Source** | the file as text | the file |
 
-Opening another file keeps the view you're in: if you're looking at the viewport, the next file opens in the viewport too. A file without that view falls back (a data file has nothing to compose, so it opens in Scene; a texture has only its graph), and the next file that has it goes back to it.
+Opening another file keeps the view you're in: if you're looking at the viewport, the next file opens in the viewport too, with the camera where it was (F frames it). Double-clicking a fragment folder in the project opens its front door in the view you're in; only **Assemble front door** (the right-click menu, or Explorer's) goes to the assembler. A file without that view falls back (a data file has nothing to compose, so it opens in Scene; a texture has only its graph), and the next file that has it goes back to it.
+
+The project tree follows the open file: the branch it's in opens and every other one closes (the sections stay open), so a big project shows only where you are.
 
 **One file at a time**, like a browser: opening a file replaces the open one, asking first if it has unsaved changes, and back and forward walk the files you've opened. To keep several open, tick **Keep files open in tabs** in the **⋯** menu at the top of the project.
 
@@ -106,21 +108,23 @@ Drawn the way usd-refgraph draws it. Files flow left to right as a tree: every f
 - **Hover** a card to light everything it reaches and everything that reaches it.
 - **What it uses / What uses it** turns the tree around. The second reads every layer in the project once, then only what changes.
 - **Navigating** works like usd-refgraph: drag empty space (left or middle button) to pan, one to one with the pointer, and let go to throw it: it glides on and eases to a stop, and it can't be thrown out of sight. The **wheel** zooms about the pointer (12 % to 260 %), **Shift+wheel** pans. **F** frames everything, **+** and **−** zoom, **0** goes back to 100 %; the readout in the corner does too when clicked. Moves animate with a spring you can grab mid-flight. **Drag a card** to move it with everything hanging off it (**Alt**: the card alone); its wires follow. A new file starts framed.
-- **Fragments** (off by default) folds fragments away. The graph then shows entities, and the opened file's own first level: a set's light rig and placement, an asset's geo and look. What sits between two entities is folded into one wire, and its tooltip names the files it runs through. An entity with folded files shows **▸** and how many; **click it** to unfold everything it pulls in, down to the next entities, which stay folded. Click again to fold it. A file several entities share is drawn once. With Fragments on, everything is shown.
+- **Fragments** (off by default) folds fragments away. The graph then shows entities, and the opened file's own first level: a set's light rig and placement, an asset's geo and look. What sits between two entities is folded into one wire, and its tooltip names the files it runs through. An entity with folded files shows **▸** and how many; **click it** to unfold everything it pulls in, down to the next entities, which stay folded. Click again to fold it. One entity is unfolded at a time: clicking another folds the previous one, unless the new one sits inside it, so you can unfold your way down. A file several entities share is drawn once. With Fragments on, everything is shown.
 - **Textures** and **Missing** (with its count) filter the graph. An **arc chip** isolates that kind: only what it brings in, with the path to each. Click it again for everything.
 - The graph opens on the file at a readable size. The wheel zooms, dragging pans, **Fit** (or F) frames it all.
 
 ## The scene
 
-The prim tree and the viewport side by side, with the variant sets under the tree.
+The prim tree and the viewport side by side, with the variant sets under the tree for assets and fragments.
 
-**The tree** speaks Houdini's visual language:
-- Each prim has the icon Solaris's Scene Graph Tree gives its type. On an Xform, a Scope or a typeless prim with a kind, the kind's stars stand in.
-- Flags follow the name: the Set Variant icon with the selection, the Reference icon, the payload icon (grey while unloaded) and the instance icon. On a narrow tree the variant pill drops its text; hover the row for it.
-- Overs are italic; classes, deactivated prims (struck through) and prims inside instances are grey. Connector lines run from each open prim to its children.
-- Materials stay closed over their shaders. **Expand all** and **Collapse all** sit above the tree, and **Payloads** turns payload loading off for a heavy shot.
+**The tree** is styled like Houdini 22's Scene Graph Tree:
+- Each prim has the icon Solaris gives its type. On an Xform, a Scope or a typeless prim with a kind, the kind's stars stand in.
+- The name's colour says what the prim is: **light blue** an instanceable prim, **dark blue** a prim inside an instance, **yellow** a loaded payload, **orange** an unloaded one, **green** another composition arc (a reference, inherit or specialize). Bold and italic say whether a payload is loaded: bold when it is, bold italic when not, on whatever colour the prim has. A deactivated prim is italic. Hover a row for the details.
+- A kind the model hierarchy doesn't allow gets a red **! kind** after the name, as in Houdini: a component or group whose parent isn't a group.
+- Variant sets follow the name as pills with their selection. On a narrow tree the pill drops its text.
+- A file opens as usd-refgraph opens it: everything expanded except materials and any component below the top of the stage. An asset opens whole; a set or shot opens as its list of assets. **Expand all** and **Collapse all** sit above the tree, and **Payloads** turns payload loading off for a heavy shot.
+- Click empty space below the rows to pick nothing: the details and the viewport's highlight clear too.
 
-**Variants** lists every variant set in the stage, prims inside instances included, with a menu and **‹ ›** to step through the variants. Choices go into the session layer: they change what you see, never a file, and they survive edits in the composer. A blue dot marks a set you've changed; **Reset** puts them all back to what the files say. To keep a choice, set it in Compose's **Variant selections**.
+**Variants** (assets and fragments only: a set or shot has already chosen its assets' variants) lists every variant set in the stage, prims inside instances included, with a menu and **‹ ›** to step through the variants. Choices go into the session layer: they change what you see, never a file, and they survive edits in the composer. A blue dot marks a set you've changed; **Reset** puts them all back to what the files say. To keep a choice, set it in Compose's **Variant selections**.
 
 **The viewport** is usdview's own (Storm), after `setup_viewport.bat`; without it, its side explains this and the tree and variants still work. It's for looking, and it's laid out like Blender's 3D viewport:
 - **The header**, left: **View** (Frame All `F`, Frame Selected `.`, Orthographic `5`, the viewpoints Front `1`, Right `3`, Top `7` and their opposites, and Orbit at Pointer), the **camera** (the free camera or any camera in the stage; orbiting from a scene camera leaves it for a free camera at the same view), the **purpose** (proxy, render or guide, one at a time; geometry with no purpose always shows), and **Frame**, for stages with a range.

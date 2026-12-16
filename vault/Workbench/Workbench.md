@@ -33,6 +33,8 @@ opens from   Explorer right-click        Open in workbench, Where used, New enti
 - A fragment with one file is its own data. The workbench opens it read-only and never sends it to the assembler.
 - A geo or scatter folder with data files and no front door is listed in the composer's library as not assembled, and can be assembled from there. An entity can only reference a front door.
 - A binary layer (`.usdc`) has no Source view.
+- The Scene tree is styled like Houdini's Scene Graph Tree, and opens like usd-refgraph's: an asset whole, a set or shot as its list of assets. Variants are explored for assets and fragments only: a set or shot has already chosen them.
+- The project tree opens only the branch of the open file, and the graph unfolds one entity at a time.
 - Variant choices made in Scene go into the session layer. They change what you see, never a file.
 - The viewport previews Karma-only materials in memory, by pointing Storm at each material's MaterialX surface. Nothing is written.
 - `setup.bat` installs it without the viewport, and `setup_viewport.bat` with it. Either one adds the right-click entries.

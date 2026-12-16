@@ -289,12 +289,23 @@ class ProjectBrowser(QWidget):
         for i in range(self.tree.topLevelItemCount()):
             visit(self.tree.topLevelItem(i))
 
-    def select_path(self, path):
+    def select_path(self, path, follow=True):
+        """Pick the item for path. With follow, the tree opens the branch path is in and closes every other
+        one (the sections stay open), so a big project shows only where you are."""
         it = self.items.get(key(path))
         if it is None and os.path.basename(os.path.dirname(path)):
             it = self.items.get(key(os.path.dirname(path)))
         if it:
             self.tree.blockSignals(True)
+            if follow and not self.filter.text().strip():
+                chain, p = set(), it
+                while p is not None:
+                    chain.add(id(p))
+                    p = p.parent()
+                for other in self.items.values():
+                    if other.parent() is not None and other.childCount():
+                        other.setExpanded(id(other) in chain and (other is not it or
+                                                                  other.data(0, self.KIND) in ("fragfolder",)))
             self.tree.setCurrentItem(it)
             self.tree.scrollToItem(it)
             self.tree.blockSignals(False)
@@ -309,7 +320,7 @@ class ProjectBrowser(QWidget):
         if kind in ("entity", "file"):
             self.requested.emit("open", path)
         elif kind == "fragfolder":
-            self.requested.emit("assemble", path)
+            self.requested.emit("openfolder", path)  # like opening a file: the view you're in stays
         elif kind == "singlefolder":
             self.requested.emit("open", item.data(0, self.PATH + 10))
 
@@ -572,7 +583,8 @@ class Workbench(QMainWindow):
 
     # ------------------------------------------------------------------ opening
     def request(self, action, path):
-        {"open": self.open, "new": self.new_entity, "assemble": self.assemble}[action](path)
+        {"open": self.open, "new": self.new_entity, "assemble": self.assemble,
+         "openfolder": lambda p: self.assemble(p, view=None)}[action](path)
 
     def handle_args(self, args):
         """Arguments from the command line, or handed over by a second start."""
@@ -648,7 +660,9 @@ class Workbench(QMainWindow):
             doc = editors.FileView(path, graph.project, node)
         self.add_doc(doc, view)
 
-    def assemble(self, folder):
+    def assemble(self, folder, view=stage_mod.EDIT):
+        """Open a fragment folder's front door in the assembler. view None keeps the view you're in, as
+        opening any file does; an explicit Assemble (the menu, Explorer) asks for the assembler."""
         try:
             fd = FrontDoor.open(folder)
         except SingleFile as ex:                     # nothing to assemble: open the fragment's one file
@@ -656,11 +670,12 @@ class Workbench(QMainWindow):
         i = self.find_doc(fd.path)
         if i >= 0:
             self.tabs.setCurrentIndex(i)
-            self.stage.set_view(stage_mod.EDIT)
+            if view is not None:
+                self.stage.set_view(view)
             return
         if not self.make_room():
             return
-        self.add_doc(editors.FrontDoorEditor(fd), stage_mod.EDIT)
+        self.add_doc(editors.FrontDoorEditor(fd), view)
 
     def new_entity(self, folder):
         entity = editors.ask_new_entity(folder)
@@ -733,7 +748,10 @@ class Workbench(QMainWindow):
         try:
             if not self.use_tabs and cur is not None:
                 cur.set_dirty(False)                 # already asked: opening the next one won't ask again
-            (self.assemble if action == "assemble" else self.open)(target)
+            if action == "assemble":
+                self.assemble(target, view=None)
+            else:
+                self.open(target)
         finally:
             self._navigating = False
             self.update_history()
