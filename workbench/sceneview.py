@@ -6,7 +6,8 @@ what it is: light blue an instanceable prim, dark blue a prim inside an instance
 orange an unloaded one, green another composition arc (a reference, inherit or specialize). Bold and italic
 say whether a payload is loaded: bold when it is, bold italic when not. They stack, so an instance with an
 unloaded payload is bold italic light blue. A deactivated prim is italic. A kind the
-model hierarchy doesn't allow gets a red "! kind" after the name. Variant sets show as pills with their
+model hierarchy doesn't allow shows red, as "! kind", in the Kind column. Rows alternate in shade, and the
+Type, Children and Kind columns take the name's colour, as in Houdini. Variant sets show as pills with their
 selection.
 
 A file opens the way usd-refgraph opens it: everything expanded, except materials (over their shaders) and
@@ -14,7 +15,8 @@ any component below the top of the stage. An asset opens whole; a set or shot op
 """
 from PySide6.QtCore import QEvent, QObject, QRect, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetrics
-from PySide6.QtWidgets import (QComboBox, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QStyle, QStyledItemDelegate,
+from PySide6.QtWidgets import (QComboBox, QHBoxLayout, QHeaderView, QLabel, QPushButton, QSizePolicy, QStyle,
+                               QStyledItemDelegate,
                                QStyleOptionViewItem, QTreeWidget,
                                QTreeWidgetItem, QVBoxLayout, QWidget)
 
@@ -22,8 +24,10 @@ from pxr import Sdf, Usd
 
 import theme
 
-FLAGS = Qt.UserRole + 1        # [(icon name, text, tooltip, greyed)]; icon "!" is the red invalid-kind mark
+FLAGS = Qt.UserRole + 1        # [(icon name, text, tooltip, greyed)]: the variant pills after the name
 PATH = Qt.UserRole
+COLUMNS = ["Scene Graph Path", "Primitive Type", "Children", "Kind"]
+TYPE_COL, COUNT_COL, KIND_COL = 1, 2, 3
 KIND = Qt.UserRole + 3
 MODEL_KINDS = ("component", "group", "assembly")
 
@@ -69,6 +73,8 @@ class FlagDelegate(QStyledItemDelegate):
             p.fillRect(r, QColor(theme.ACCENT))
         elif option.state & QStyle.State_MouseOver:
             p.fillRect(r, QColor(theme.BG3))
+        elif option.features & QStyleOptionViewItem.Alternate:
+            p.fillRect(r, QColor(theme.SCENE_ROW_ALT))
         opt.rect = QRect(r.x(), r.y(), name_area, r.height())
         opt.state &= ~QStyle.State_HasFocus
         super().paint(p, opt, index)
@@ -80,14 +86,7 @@ class FlagDelegate(QStyledItemDelegate):
             if x + w > r.right() + 2:
                 break
             p.setOpacity(0.35 if grey else 1.0)
-            if name == "!":                        # Houdini's invalid kind: red text, no pill
-                p.setPen(QColor(theme.SCENE_INVALID))
-                bold = QFont(f)
-                bold.setBold(True)
-                p.setFont(bold)
-                p.drawText(QRect(x + 4, cy - 9, w, 18), Qt.AlignVCenter | Qt.AlignLeft, "!" if compact else text)
-                p.setFont(f)
-            elif text and not compact:
+            if text and not compact:
                 p.setPen(Qt.NoPen)
                 p.setBrush(QColor(theme.BG4))
                 p.drawRoundedRect(QRect(x, cy - 9, w - 4, 18), 9, 9)
@@ -159,8 +158,15 @@ class SceneView(QWidget):
             bar.addWidget(b)
         v.addLayout(bar)
         self.tree = QTreeWidget(objectName="scene")
-        self.tree.setHeaderHidden(True)
-        self.tree.setColumnCount(1)
+        self.tree.setColumnCount(len(COLUMNS))
+        self.tree.setHeaderLabels(COLUMNS)
+        head = self.tree.header()
+        head.setStretchLastSection(False)
+        head.setSectionResizeMode(0, QHeaderView.Stretch)
+        for c, w in ((TYPE_COL, 118), (COUNT_COL, 62), (KIND_COL, 108)):
+            head.setSectionResizeMode(c, QHeaderView.Interactive)
+            self.tree.setColumnWidth(c, w)
+        self.tree.setAlternatingRowColors(True)
         self.tree.setIndentation(16)
         self.tree.setUniformRowHeights(True)
         self.tree.setItemDelegateForColumn(0, FlagDelegate(self.tree))
@@ -227,7 +233,12 @@ class SceneView(QWidget):
     def _add(self, prim, parent):
         type_name = prim.GetTypeName()
         kind = Usd.ModelAPI(prim).GetKind()
-        it = QTreeWidgetItem([prim.GetName()])
+        pred = Usd.TraverseInstanceProxies(Usd.PrimAllPrimsPredicate) if prim.IsInstance() else Usd.PrimAllPrimsPredicate
+        children = list(prim.GetFilteredChildren(pred) if prim.IsInstance() else prim.GetAllChildren())
+        bad_kind = invalid_kind(prim, kind)
+        it = QTreeWidgetItem([prim.GetName(), type_name, str(len(children)) if children else "",
+                              (f"! {kind}" if bad_kind else kind)])
+        it.setTextAlignment(COUNT_COL, Qt.AlignRight | Qt.AlignVCenter)
         it.setData(0, PATH, str(prim.GetPath()))
         it.setData(0, Qt.UserRole + 2, type_name)
         it.setData(0, KIND, kind)
@@ -260,13 +271,19 @@ class SceneView(QWidget):
         if not prim.IsActive():
             arrives.append("deactivated")
             f.setItalic(True)
-        it.setFont(0, f)
-        if colour:
-            it.setForeground(0, QColor(colour))
-        flags = []
-        bad_kind = invalid_kind(prim, kind)
+        for c in range(len(COLUMNS)):
+            it.setFont(c, f)
+            if colour:
+                it.setForeground(c, QColor(colour))
+            elif c:
+                it.setForeground(c, QColor(theme.FG2))
         if bad_kind:
-            flags.append(("!", f"! {kind}", bad_kind, False))
+            it.setForeground(KIND_COL, QColor(theme.SCENE_INVALID))
+            bold = QFont(f)
+            bold.setBold(True)
+            it.setFont(KIND_COL, bold)
+            it.setToolTip(KIND_COL, bad_kind)
+        flags = []
         vsets = prim.GetVariantSets()
         for name in vsets.GetNames():
             sel = vsets.GetVariantSet(name).GetVariantSelection()
@@ -286,8 +303,6 @@ class SceneView(QWidget):
         (parent.addChild(it) if parent is not None else self.tree.addTopLevelItem(it))
         self.items[str(prim.GetPath())] = it
         n = 1
-        pred = Usd.TraverseInstanceProxies(Usd.PrimAllPrimsPredicate) if prim.IsInstance() else Usd.PrimAllPrimsPredicate
-        children = prim.GetFilteredChildren(pred) if prim.IsInstance() else prim.GetAllChildren()
         for c in children:
             n += self._add(c, it)
         return n

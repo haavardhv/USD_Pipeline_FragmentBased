@@ -47,6 +47,7 @@ SCENE_ARC = "#7dcc7e"           # other composition arcs: references, inherits, 
 SCENE_INSTANCE = "#8fc6f3"      # an instanceable prim
 SCENE_PROXY = "#6d8de0"         # inside an instance (an instance proxy)
 SCENE_INVALID = "#ff5a36"       # a kind the model hierarchy doesn't allow
+SCENE_ROW_ALT = "#26262a"       # every other row, as Houdini's tree alternates them
 RAIL = "#4a4a4f"                # tree connector lines
 STATUS_COLOUR = {"placeholder": "#ff9f0a", "production_ready": "#0a84ff", "locked": "#30d158"}
 STATUS_UNKNOWN = "#636366"
@@ -375,7 +376,10 @@ QLabel#mono {{ font-family: "Cascadia Mono", Consolas, monospace; font-size: 11p
 QListWidget#rows {{ background: {BG2}; border: 1px solid {LINE}; border-radius: 10px; padding: 2px; }}
 
 /* scene tree: Houdini icons, connector lines */
-QTreeWidget#scene {{ background: {BG1}; border: 1px solid {LINE}; border-radius: 10px; padding: 4px; }}
+QTreeWidget#scene {{ background: {BG1}; alternate-background-color: {SCENE_ROW_ALT}; border: 1px solid {LINE};
+                     border-radius: 10px; padding: 4px; }}
+QTreeWidget#scene QHeaderView::section {{ background: {BG1}; color: {FG3}; padding: 3px 6px; border: none;
+                                          border-bottom: 1px solid {LINE}; border-right: 1px solid {LINE}; }}
 QTreeWidget#scene::item {{ padding: 2px 2px; border-radius: 0; }}
 QTreeWidget#scene::branch:has-siblings:!adjoins-item {{ border-image: url({i['vline']}) 0; }}
 QTreeWidget#scene::branch:has-siblings:adjoins-item {{ border-image: url({i['branch-more']}) 0; }}

@@ -105,12 +105,18 @@ class ProjectBrowser(QWidget):
         self.tree.header().setSectionResizeMode(1, QHeaderView.ResizeToContents)
         self.tree.setIndentation(14)
         self.tree.setTextElideMode(Qt.ElideMiddle)
-        self.tree.itemDoubleClicked.connect(self.double_clicked)
+        # One click does it: a file opens, a folder opens or closes. Opening a folder closes its siblings,
+        # so the tree only ever shows the branch you're in.
+        self.tree.setExpandsOnDoubleClick(False)
+        self._settling = False                  # True while the tree is opened by code, not by a click
+        self.tree.itemClicked.connect(lambda it, _c: self.clicked(it, toggle=True))
+        self.tree.itemActivated.connect(lambda it, _c: self.clicked(it, toggle=False))   # Enter
+        self.tree.itemExpanded.connect(self.close_siblings)
         self.tree.setContextMenuPolicy(Qt.CustomContextMenu)
         self.tree.customContextMenuRequested.connect(self.context_menu)
         v.addWidget(self.tree, 1)
         self.legend = QLabel("", objectName="hint", wordWrap=True)
-        self.legend.setText("Double-click to open. Right-click a folder for <i>New entity here</i>.<br>"
+        self.legend.setText("Click to open. Right-click a folder for <i>New entity here</i>.<br>"
                             + "  ".join(f"<span style='color:{theme.status_colour(s)}'>●</span> {s.replace('_', ' ')}"
                                         for s in theme.STATUS_COLOUR))
         v.addWidget(self.legend)
@@ -137,6 +143,13 @@ class ProjectBrowser(QWidget):
             return ""
 
     def rebuild(self):
+        self._settling = True
+        try:
+            self._rebuild()
+        finally:
+            self._settling = False
+
+    def _rebuild(self):
         expanded = {it.data(0, self.PATH) for it in self.items.values() if it.isExpanded()}
         self.tree.clear()
         self.items = {}
@@ -297,6 +310,7 @@ class ProjectBrowser(QWidget):
             it = self.items.get(key(os.path.dirname(path)))
         if it:
             self.tree.blockSignals(True)
+            self._settling = True
             if follow and not self.filter.text().strip():
                 chain, p = set(), it
                 while p is not None:
@@ -308,6 +322,7 @@ class ProjectBrowser(QWidget):
                                                                   other.data(0, self.KIND) in ("fragfolder",)))
             self.tree.setCurrentItem(it)
             self.tree.scrollToItem(it)
+            self._settling = False
             self.tree.blockSignals(False)
 
     def all_files(self):
@@ -315,14 +330,29 @@ class ProjectBrowser(QWidget):
         return [(it.data(0, self.KIND), it.data(0, self.PATH)) for it in self.items.values()
                 if it.data(0, self.KIND) in ("entity", "file", "fragfolder")]   # single-file: its file is listed
 
-    def double_clicked(self, item, _col):
+    def clicked(self, item, toggle):
+        """A file or entity opens. A folder opens (closing its siblings) or, clicked again, closes; a
+        fragment folder also opens its front door, or its one file, in the view you're in."""
         kind, path = item.data(0, self.KIND), item.data(0, self.PATH)
         if kind in ("entity", "file"):
             self.requested.emit("open", path)
-        elif kind == "fragfolder":
+            return
+        if item.childCount():
+            item.setExpanded(not item.isExpanded() if toggle else True)
+        if kind == "fragfolder" and item.isExpanded():
             self.requested.emit("openfolder", path)  # like opening a file: the view you're in stays
-        elif kind == "singlefolder":
+        elif kind == "singlefolder" and item.isExpanded():
             self.requested.emit("open", item.data(0, self.PATH + 10))
+
+    def close_siblings(self, item):
+        """Opening a folder by hand closes the other folders beside it (the sections stay as they are)."""
+        if self._settling or self.filter.text().strip() or item.parent() is None:
+            return
+        parent = item.parent()
+        for i in range(parent.childCount()):
+            other = parent.child(i)
+            if other is not item and other.isExpanded():
+                other.setExpanded(False)
 
     def context_menu(self, pos):
         item = self.tree.itemAt(pos)

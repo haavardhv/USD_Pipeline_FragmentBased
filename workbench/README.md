@@ -19,7 +19,7 @@ The stage's views (Ctrl+1 to Ctrl+4):
 
 Opening another file keeps the view you're in: if you're looking at the viewport, the next file opens in the viewport too, with the camera where it was (F frames it). Double-clicking a fragment folder in the project opens its front door in the view you're in; only **Assemble front door** (the right-click menu, or Explorer's) goes to the assembler. A file without that view falls back (a data file has nothing to compose, so it opens in Scene; a texture has only its graph), and the next file that has it goes back to it.
 
-The project tree follows the open file: the branch it's in opens and every other one closes (the sections stay open), so a big project shows only where you are.
+The project tree works with single clicks: click a file or entity to open it, click a folder to open or close it. Opening a folder, by a click or its arrow, closes the folders beside it, and a fragment folder also opens its front door (or its one file). The tree follows the open file too: the branch it's in opens and every other one closes (the sections stay open), so a big project shows only where you are. Enter opens the picked row.
 
 **One file at a time**, like a browser: opening a file replaces the open one, asking first if it has unsaved changes, and back and forward walk the files you've opened. To keep several open, tick **Keep files open in tabs** in the **⋯** menu at the top of the project.
 
@@ -119,7 +119,7 @@ The prim tree and the viewport side by side, with the variant sets under the tre
 **The tree** is styled like Houdini 22's Scene Graph Tree:
 - Each prim has the icon Solaris gives its type. On an Xform, a Scope or a typeless prim with a kind, the kind's stars stand in.
 - The name's colour says what the prim is: **light blue** an instanceable prim, **dark blue** a prim inside an instance, **yellow** a loaded payload, **orange** an unloaded one, **green** another composition arc (a reference, inherit or specialize). Bold and italic say whether a payload is loaded: bold when it is, bold italic when not, on whatever colour the prim has. A deactivated prim is italic. Hover a row for the details.
-- A kind the model hierarchy doesn't allow gets a red **! kind** after the name, as in Houdini: a component or group whose parent isn't a group.
+- Columns as in Houdini: **Primitive Type**, **Children** (how many) and **Kind**, in the name's colour, on rows of alternating shade. A kind the model hierarchy doesn't allow shows red as **! kind**: a component or group whose parent isn't a group. Hover it for why.
 - Variant sets follow the name as pills with their selection. On a narrow tree the pill drops its text.
 - A file opens as usd-refgraph opens it: everything expanded except materials and any component below the top of the stage. An asset opens whole; a set or shot opens as its list of assets. **Expand all** and **Collapse all** sit above the tree, and **Payloads** turns payload loading off for a heavy shot.
 - Click empty space below the rows to pick nothing: the details and the viewport's highlight clear too.
