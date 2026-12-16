@@ -168,8 +168,17 @@ def build():
         d.setExtraFileOption(event + "/IsScript", True)
     set_section(d, "Help", HELP)
     d.setComment("Exports a material's texture into its mtl fragment's tex/ folder.")
-    d.save(d.libraryFilePath())
-    print("Saved %s to %s" % (NEW, d.libraryFilePath()))
+    loaded_from = d.libraryFilePath()
+    d.save(HDA_FILE)                    # always into this repo, even when Houdini loaded it from elsewhere
+    if os.path.normcase(os.path.abspath(loaded_from)) != os.path.normcase(os.path.abspath(HDA_FILE)):
+        print("Note: Houdini had this asset loaded from %s. Take that folder off HOUDINI_OTLSCAN_PATH, "
+              "or that copy keeps competing with this one." % loaded_from)
+        try:
+            hou.hda.uninstallFile(loaded_from)
+        except hou.OperationFailed:
+            pass
+        hou.hda.installFile(HDA_FILE)
+    print("Saved %s to %s" % (NEW, HDA_FILE))
     return d
 
 

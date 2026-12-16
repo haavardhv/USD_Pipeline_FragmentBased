@@ -299,12 +299,20 @@ def build():
         set_section(definition, "Tools.shelf", TOOLS_SHELF)
         set_section(definition, "DescriptiveParmName", "name")
         definition.setComment("Publishes the input stage as the data files of one fragment.")
-        definition.save(definition.libraryFilePath())
+        loaded_from = definition.libraryFilePath()
+        definition.save(HDA_FILE)        # always into this repo, even when Houdini loaded it from elsewhere
         asset.matchCurrentDefinition()
-        saved_to = definition.libraryFilePath()
+        saved_to = HDA_FILE
     finally:
         work.destroy()
 
+    if os.path.normcase(os.path.abspath(loaded_from)) != os.path.normcase(os.path.abspath(HDA_FILE)):
+        print("Note: Houdini had this asset loaded from %s. Take that folder off HOUDINI_OTLSCAN_PATH, "
+              "or that copy keeps competing with this one." % loaded_from)
+        try:
+            hou.hda.uninstallFile(loaded_from)
+        except hou.OperationFailed:
+            pass
     hou.hda.installFile(saved_to)
     print("Saved %s to %s" % (ASSET_NAME, saved_to))
     return definition
