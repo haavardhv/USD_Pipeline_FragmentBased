@@ -37,5 +37,6 @@ network            input → pointinstancer1 → mz_create_parent_prim → outpu
 
 ## Open
 
-- [[Instancing]] says PointInstancers are built in SOPs with Copy to Points and brought in with a SOP Import LOP. This HDA builds them in LOPs instead. Which one is the pipeline way?
-- The HDA answers two of the [[Instancing]] open questions one way: prototypes live under `<instancer>/Prototypes`, and the instancer is `/<name>/PointInstancer`. Settle them there.
+- Built in SOPs or in LOPs with this HDA? The question is open in [[Instancing]].
+- A scatter fragment's data file is `/Root`, a Scope carrying nothing, with the PointInstancer below. This HDA's output, `/<name>` with kind `group`, would have to sit under that `/Root`, and fragments carry no kind.
+- The instancer is `/<name>/PointInstancer`, which the naming question in [[Instancing]] has to settle.

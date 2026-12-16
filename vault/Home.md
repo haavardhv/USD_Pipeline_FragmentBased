@@ -13,17 +13,18 @@ The source of truth for the Houdini Solaris and USD pipeline. How the vault is w
 
 - [[Project tree]]
 - [[Work tree]]
+- [[Entity file]]
+- [[Fragments]]
 - [[Asset scene graph]]
 - [[World scene graph]]
 - [[Instancing]]
-- [[Assembly file]]
 - [[Stage metrics]]
 
 **Naming**
 
 - [[Filename grammar]]
 - [[Entity names]]
-- [[Block names]]
+- [[Fragment names]]
 - [[Published USD filenames]]
 - [[HIP filenames]]
 - [[Texture filenames]]
@@ -51,9 +52,13 @@ The source of truth for the Houdini Solaris and USD pipeline. How the vault is w
 
 - [[Karma]]
 
-## HDAs
+## Tools
 
-- [[HDAs]]
+- [[HDAs]]: the Houdini digital assets
+- [[Blender]]: the Blender add-on
+- [[Workbench]]: the entity composer, fragment assembler and USD inspector
+
+The tools and this vault live in one repository, `USD_Pipeline_FragmentBased`. Test projects stay outside it.
 
 ## Ideas
 

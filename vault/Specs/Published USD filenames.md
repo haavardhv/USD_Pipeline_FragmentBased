@@ -1,31 +1,33 @@
 ---
 type: spec
 status: draft
-summary: The filename patterns for blocks, assemblies and the other published files.
+summary: The names of entity files, fragment files, front doors and variant files.
 ---
 
 # Published USD filenames
 
-The names of the files in an entity folder. Where the folder is, is in [[Project tree]].
+The names of published USD files. Where they live is in [[Project tree]].
 
 ## Structure
 
 ```
-block        <name>_<block>.<usda|usdc>       char-robot_model.usda
-assembly     <name>.usda                      char-robot.usda, kilo-0010.usda
-payload      <name>_<block>_<payload>.usdc    char-robot_model_lod0.usdc, char-robot_model_proxy.usdc
+entity         <entity>.usda                                       char-robot.usda, kilo-0010.usda
+fragment       <name>_<type>.<ext>                                 mtl-stone_mtl.usda, test-0010-cam-a_camera.usdc
+front door     <name>_<type>.usda                                  env-column_geo.usda
+variant file   <name>_<type>_<variant | default>[_<purpose>].<ext> env-column_geo_pristine_render.usdc
+                                                                   env-column_binding_mossy.usda
 
-rig HDA      <asset>_rig.hda                  char-robot_rig.hda
-snapshot     <name>_<block>_v###.<ext>        in versions/ only
+ext            usdc   geo, scatter, camera, edit
+               usda   every other type, every front door and every entity
+purpose        render | proxy                                      geo and scatter only
 ```
 
-`<name>` is from [[Entity names]], and `<block>` is from [[Block names]].
+`<entity>` is from [[Entity names]], `<name>` from [[Fragment names]] and `<type>` from [[Fragments]].
 
 ## Notes
 
 - A published filename never carries a version or an artist. SVN holds the history.
-- The assembly is the file with no block token. What it contains is in [[Assembly file]].
-- An assembly is always `.usda`.
-- A block is `.usda` for composition, overrides and materials, and `.usdc` for animation and caches.
-- Asset geometry goes in payload files, which are always `.usdc`, or for a small asset in a `.usdc` model block. `<payload>` names what the file holds: `lod0`, `lod1`, `proxy`. Only its block points at a payload file. Which prims carry payloads is in [[Asset scene graph]].
+- A fragment with one file has only `<name>_<type>`, and that file is the data. With variant files beside it, the same name is its front door.
+- `<variant>` is the variant's name, lowercased, or `default` when the fragment has no variant set. `default`, `render` and `proxy` are never variant names.
+- Which file a variant file is also lives in its metadata. Tools read the metadata, people read the name.
 - Changing a file's extension counts as renaming it.

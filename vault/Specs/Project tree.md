@@ -12,28 +12,22 @@ Published data, kept in SVN and reached through `$PROJECT` (see [[Environment va
 
 ```
 $PROJECT/
+├── fragment_types.json               the fragment types, read by every tool
 ├── content/
 │   ├── <project>/                    robot-film/
 │   │   ├── assets/
 │   │   │   └── [<sub-folder>/]
-│   │   │       └── <asset>/          char-robot/
-│   │   │           ├── assembly
-│   │   │           ├── block(s)
-│   │   │           ├── payload(s)    geometry
-│   │   │           ├── rig HDA       if rigged
-│   │   │           └── tex/
+│   │   │       └── <asset>.usda      char-robot.usda
 │   │   ├── sets/
-│   │   │   └── [<sub-folder>/]
-│   │   │       └── <set>/            set-living-room/
-│   │   │           ├── assembly
-│   │   │           ├── block(s)
-│   │   │           └── tex/
-│   │   └── shots/
-│   │       └── <sequence>/           kilo/
-│   │           └── <shot>/           0010/
-│   │               ├── assembly      the shot root
-│   │               ├── block(s)
-│   │               └── cache/
+│   │   │   └── <set>.usda            set-living-room.usda
+│   │   ├── shots/
+│   │   │   └── <sequence>/           kilo/
+│   │   │       └── <shot>.usda       kilo-0010.usda
+│   │   └── _fragments/
+│   │       └── <type>/               geo/
+│   │           └── <name>/           char-robot/
+│   │               ├── front door, data files
+│   │               └── tex/          mtl fragments only
 │   ├── <other project>/              migrated from another project
 │   └── library/                      shared by every project folder
 ├── houdini/
@@ -47,10 +41,11 @@ $PROJECT/
 
 - `content/` holds one folder per project, like the content folder in Unreal Engine. This project's own work goes in a folder named after it. Work migrated from another project keeps that project's folder, so its names never clash with ours.
 - A project folder can be copied into another project unchanged, because the paths inside published files are relative (see [[File paths]]). Anything it points at outside itself, such as `library/`, has to come with it.
+- An entity is always one file, the [[Entity file]], so entities have no folders. A fragment can grow, so every fragment keeps its own folder, even with one file in it.
+- Fragments are sorted by type, never by entity. The folder name `_fragments` is set in `fragment_types.json`, and its underscore sorts it apart from the entity folders.
+- A texture is data of the material that reads it, so it lives in that mtl fragment's `tex/`.
 - `houdini/` and `docs/` belong to the whole project and stay outside `content/`.
-- The sub-folder is optional, and only for assets and sets. Its name may also use underscores, such as `_global`.
-- An assembly and its blocks sit directly in the entity folder.
-- `tex/`, `materials/`, `cache/` and `versions/` appear only where an entity needs them.
+- The sub-folder is optional, and only for assets.
 - A file belongs here if anything resolves it by path. Otherwise it belongs in the work tree.
 
 ## Open
@@ -58,4 +53,4 @@ $PROJECT/
 - Can sub-folders nest?
 - Must asset and set names be unique across sub-folders?
 - Must they be unique across project folders? Two `char-robot` assets would share an `assetInfo` name.
-- Do shots get a `tex/` folder?
+- Does `library/` hold its own `_fragments/`?

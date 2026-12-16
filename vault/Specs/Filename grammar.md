@@ -13,7 +13,7 @@ The one rule behind every filename in the pipeline. The patterns built from it a
 ```
 <token>_<token>_<token>.<ext>
 
-token    one or more words joined by hyphens      char-robot, fg-dressing
+token    one or more words joined by hyphens      char-robot, set-living-room
 ```
 
 ## Notes

@@ -23,7 +23,7 @@ A blank column in a structure block means none. Nothing in a spec repeats its ow
 
 ## Folders
 
-`Specs/` and `Concepts/` hold notes that apply to the whole pipeline. A folder named after a tool, such as `Karma/`, holds everything about that tool, whatever the note type. Each tool folder has a hub note with its own name.
+`Specs/` and `Concepts/` hold notes that apply to the whole pipeline. A folder named after a tool, such as `Karma/`, `HDAs/`, `Blender/` or `Workbench/`, holds everything about that tool, whatever the note type. Each tool folder has a hub note with its own name.
 
 ## Findings
 
@@ -39,7 +39,7 @@ A finding is only true for the build and hardware it was tested on, so `houdini`
 
 | Property | Values |
 | --- | --- |
-| `type` | `spec`, `concept` for background on how USD or a tool works, `finding` for a result we tested, `hda` for one of our digital assets, `idea` for something to explore later, or `meta` for notes about the vault. More types are added when they are needed |
+| `type` | `spec`, `concept` for background on how USD or a tool works, `finding` for a result we tested, `hda` for one of our digital assets, `tool` for one of our tools outside Houdini, such as a Blender add-on or the workbench, `idea` for something to explore later, or `meta` for notes about the vault. More types are added when they are needed |
 | `status` | `stub`, `draft` or `decided`. A `stub` is a placeholder whose contents are not worked through yet. Only a person sets `decided`. A finding is `observed` until a measured test makes it `confirmed` |
 | `summary` | One sentence saying what the note settles |
 | `houdini`, `engine` | Findings only: the Houdini build and the Karma engine tested |

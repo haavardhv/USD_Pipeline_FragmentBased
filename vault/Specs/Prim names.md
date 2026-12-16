@@ -18,3 +18,4 @@ PascalCase      Root, Geo, Hero, CrateA, KeyLight, Main
 
 - No underscores and no spaces. This also sets prims apart from filenames, which are lowercase.
 - A name says what the prim is for: `KeyLight`, not `Light1`.
+- The prim a fragment lands on is named from the fragment's name, as in [[Fragment names]].

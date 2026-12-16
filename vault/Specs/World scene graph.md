@@ -11,39 +11,41 @@ The prim hierarchy of a composed set or shot. What an asset looks like inside is
 ## Structure
 
 ```
-prim              type             kind
-/World            Xform            assembly
-  /Characters     Scope            group
-    /<Instance>   Xform            component
-  /Props          Scope            group
-    /<Instance>   Xform            component
-  /Environment    Scope            group
-    /<Instance>   Xform            component
-  /FX             Scope
-  /Cameras        Scope
-    /<Camera>     Camera
-  /Lighting       Scope
-    /<Light>      UsdLux light
-/Render           Scope
-  /<Settings>     RenderSettings
-  /<Product>      RenderProduct
-  /<Var>          RenderVar
+prim                 type             kind        from
+/World               Xform            assembly    the entity
+  /Characters        Scope            group
+    /<Instance>      Xform            component
+  /Props             Scope            group
+    /<Layer>         Xform            group       a placement or scatter, in a shot
+  /Environment       Scope            group
+    /<Layer>         Xform            group       a placement or scatter, in a set
+      /<Instance>    Xform            component   placed by the placement
+  /FX                Scope
+  /Cameras           Scope
+    /<Camera>        Camera                       a camera fragment
+  /Lighting          Scope            group
+    /<Rig>           Xform            group       a light rig fragment
+      /<Light>       UsdLux light
+/Render              Scope
+  /<Settings>        RenderSettings
+  /<Product>         RenderProduct
+  /<Var>             RenderVar
 ```
 
 ## Notes
 
-- Sets and shots author into the same structure.
+- Sets and shots author into the same structure. The entity file holds the scopes, their types and kinds, and the landing prims with their kind. Fragments bring everything below, including the landing prim's type.
+- A layer, a camera or a rig is named after its fragment, as in [[Fragment names]].
 - An instance's type and kind come from the asset's root through the reference. Whoever places the asset authors neither.
-- A scope is a `group` only if it holds models. `FX`, `Cameras` and `Lighting` hold none, so they have no kind.
-- Lights are any UsdLux type, such as `DomeLight` or `RectLight`.
+- A scope is a `group` only if it holds models. `Lighting` holds rigs, which are groups. `FX` and `Cameras` hold no models, so they have no kind.
+- Inside a layer, a placement may group instances under an `Xform` or `Scope` of kind `group`, such as `Fences`, and may hold small PointInstancers. Large ones are scatter fragments, as in [[Instancing]].
+- Lights are any UsdLux type, such as `DomeLight` or `RectLight`. A rig's lights reach only prims inside the rig, so there is no light linking.
 - `/Render` holds the render settings. It is outside the model hierarchy and has no kind.
-- An asset is referenced at `/World/<Scope>/<Instance>`: `Hero`, `CrateA`, `CrateB`. Repeats take letters, not numbers.
-- Set dressing establishes `Props` and `Environment`. Layout establishes `Characters` and `Cameras`. Lighting establishes `Lighting` and `/Render`.
+- An asset is referenced at `<Layer>/<Instance>` or `/World/Characters/<Instance>`: `Hero`, `CrateA`, `CrateB`. Repeats take letters, not numbers.
 
 ## Open
 
-- Which prim names are used below `/Render`, and do products and vars nest?
+- Which prim names are used below `/Render`, and do products and vars nest? Who publishes it?
 - Who establishes `/World/FX`?
 - Where do vehicles go?
-- Can instances be grouped inside a scope, such as `/World/Props/Kitchen/Kettle`? If so, the grouping prim is an `Xform` of kind `group`.
 - Do FX publishes ever arrive as referenced components? If so, `/World/FX` becomes a `group`.

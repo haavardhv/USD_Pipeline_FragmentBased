@@ -19,7 +19,7 @@ other  converted to a mipmapped .rat beside the original
 ## Notes
 
 - RAT and EXR are filtered by different libraries and can look different. One user test found the EXRs blurrier than the RATs.
-- Karma converts any texture without mipmaps or tiles to a RAT at render time, unless `HOUDINI_TEXTURE_DISK_CACHE` turns it off. Writing the RAT at export moves that cost off the render.
+- Karma converts any texture without mipmaps or tiles to a RAT at render time, unless `HOUDINI_TEXTURE_DISK_CACHE` turns it off. The pipeline writes no RAT at export, so that cost stays with the render ([[Texture export]]).
 - XPU loads textures in tiles, on demand. Textures used by lights are loaded whole.
 - XPU filters with OptiX hardware filtering, which can give artifacts in normal maps. Cubic filtering on the MtlX Image node fixes it.
 - XPU has no Ptex. UDIMs are limited to 10 × 10 tiles by default.

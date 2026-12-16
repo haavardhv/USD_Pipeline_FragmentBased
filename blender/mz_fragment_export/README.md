@@ -56,7 +56,7 @@ After: `check_file()` from `fragment_publish.py`, exactly as in the ROP, and a w
 | `convert.py` | Blender's export to the fragment's shape. Only `pxr`, no Blender. |
 | `publish.py` | Which collections publish, the Blender checks, the exporter's settings, and the publish. |
 | `ui.py` | The Mz sidebar panel, the Collection panel and their operators. |
-| `shared/` | Loads `fragment_publish.py`: from the zip, or from `src/mz_fragment_rop/` when run from the source tree. |
+| `shared/` | Loads `fragment_publish.py`: from the zip, or from `houdini/src/mz_fragment_rop/` when run from the source tree. |
 
 ## Build
 

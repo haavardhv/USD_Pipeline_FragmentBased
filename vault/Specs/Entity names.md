@@ -15,7 +15,7 @@ asset       <category>-<name>         char-robot, prop-crate
 set         set-<name>                set-living-room
 shot        <sequence>-<shot>         kilo-0010
 
-category    char | prop | env | veh | fx | mtl     defaults, open list
+category    char | prop | env | veh | fx           defaults, open list
 sequence    3 to 5 letters            kilo
 shot        4 digits, in steps of 10  0010, 0020
 ```
@@ -27,6 +27,7 @@ shot        4 digits, in steps of 10  0010, 0020
 - Shots step by 10 so a shot can be inserted later without renumbering.
 - Sequence codes are chosen once, at the start of a project.
 - The categories are defaults. A project can add its own, and `set` is never one of them.
+- Materials are not entities. They are mtl fragments, named in [[Fragment names]].
 
 ## Open
 

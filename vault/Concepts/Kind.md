@@ -38,5 +38,6 @@ subcomponent          a named, important part inside a component; not a model
 - Below a component, prims carry no kind, or `subcomponent` for a part worth picking or addressing on its own.
 - Tools rely on kind. Houdini's viewport selects by kind, and traversals can stop at models instead of walking every prim.
 - Houdini's Component Builder authors `component` on the asset root. The Configure Primitive LOP sets kind on any prim.
-- USD's `assembly` kind is unrelated to our [[Assembly file]]. Say "assembly kind" when you mean the USD one.
+- Kind belongs to the entity, never to a fragment. The entity composer writes `group` on the prims placement, scatter and light rig fragments land on, as in [[Entity file]].
+- USD's `assembly` kind is unrelated to the fragment assembler and its front doors. Say "assembly kind" when you mean the USD one.
 - In this vault, `group` always means the kind. An `Xform` that organises geometry inside an asset is a part, as in [[Asset scene graph]].
