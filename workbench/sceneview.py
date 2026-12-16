@@ -178,8 +178,11 @@ class SceneView(QWidget):
         v.addWidget(self.note)
 
     # ------------------------------------------------------------------ fill
-    def set_stage(self, stage, keep=None):
-        """Show stage's prims. keep is a prim path to select again, if it's still there."""
+    def set_stage(self, stage, keep=None, check_kinds=True):
+        """Show stage's prims. keep is a prim path to select again, if it's still there. check_kinds marks
+        kinds that break the model hierarchy; off for a fragment, whose /Root carries no kind by design,
+        so only the entity it lands in has a hierarchy to check."""
+        self.check_kinds = check_kinds
         root_key = stage.GetRootLayer().identifier if stage else None
         if self.stage is not None and self.items:
             self.expanded[self._root_key] = {p for p, it in self.items.items() if it.isExpanded()}
@@ -235,7 +238,7 @@ class SceneView(QWidget):
         kind = Usd.ModelAPI(prim).GetKind()
         pred = Usd.TraverseInstanceProxies(Usd.PrimAllPrimsPredicate) if prim.IsInstance() else Usd.PrimAllPrimsPredicate
         children = list(prim.GetFilteredChildren(pred) if prim.IsInstance() else prim.GetAllChildren())
-        bad_kind = invalid_kind(prim, kind)
+        bad_kind = invalid_kind(prim, kind) if getattr(self, "check_kinds", True) else ""
         it = QTreeWidgetItem([prim.GetName(), type_name, str(len(children)) if children else "",
                               (f"! {kind}" if bad_kind else kind)])
         it.setTextAlignment(COUNT_COL, Qt.AlignRight | Qt.AlignVCenter)

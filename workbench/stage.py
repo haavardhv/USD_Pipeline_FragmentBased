@@ -424,11 +424,16 @@ class Stage(QWidget):
 
     def fill_scene(self):
         stage = self.get_stage()
-        self.scene.set_stage(stage)
+        self.scene.set_stage(stage, check_kinds=not self.is_fragment())
         explore = self.explores_variants()
         self.variants.setVisible(explore)
         self.variants.set_stage(stage if explore else None)
         self.fill_viewport()
+
+    def is_fragment(self):
+        """The open file is part of a fragment: its hierarchy is only whole in the entity it lands in."""
+        p = self.graph.project if self.doc else None
+        return bool(p) and p.rel(self.doc.path).split("/")[0] == p.fragments_dir
 
     def explores_variants(self):
         """A set or shot has already chosen its assets' variants: the explorer is for assets and fragments."""
@@ -501,7 +506,7 @@ class Stage(QWidget):
 
     def session_changed(self, keep=None):
         """A variant was shown or reset: the tree, the variants and the view follow; nothing is written."""
-        self.scene.set_stage(self.stage, keep=keep)
+        self.scene.set_stage(self.stage, keep=keep, check_kinds=not self.is_fragment())
         self.variants.set_stage(self.stage)
         if self.viewport:
             self.viewport.refresh()               # bounds too: usdview's cache doesn't see a variant change
