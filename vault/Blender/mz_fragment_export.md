@@ -19,7 +19,7 @@ panel            3D view sidebar (N), tab Mz: project root, variant set, artist,
 
 writes           <project root>/_fragments/geo/<fragment>/<fragment>_geo_<variant | default>[_<purpose>].usdc
 
-file             /Root                    Scope, carrying nothing
+file             /Root                    untyped, carrying nothing
                    /<Fragment>            the collection, in PascalCase
                      /<Object>/<Mesh>     as Blender names them
                        /<Slot>            a GeomSubset per material slot, named after its material
@@ -27,7 +27,7 @@ file             /Root                    Scope, carrying nothing
 
 ## Notes
 
-- Blender can't author the fragment shape itself, so the add-on reshapes its export the same way every time. It makes `/Root` a Scope, pushes the Z-up to Y-up rotation down into the objects, removes materials and bindings but keeps the slot subsets, and drops Blender's `.001` name suffixes.
+- Blender can't author the fragment shape itself, so the add-on reshapes its export the same way every time. It removes `/Root`'s type, pushes the Z-up to Y-up rotation down into the objects, removes materials and bindings but keeps the slot subsets, and drops Blender's `.001` name suffixes.
 - Nothing the artist chose changes: names, hierarchy and geometry stay as Blender wrote them.
 - A slot's material is only a name here: give each slot a material named after the slot to bind to. Materials are mtl fragments and the assignment is a binding, both made in Houdini.
 - The collection's prim has the same name in every variant and purpose, so one binding fits them all.

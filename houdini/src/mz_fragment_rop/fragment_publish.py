@@ -222,6 +222,12 @@ def check_file(L, ftype, registry):
                        f"{', '.join('/' + n for n in names) or 'none'}.")
         root = roots[0] if len(roots) == 1 else None
         if root is not None:
+            if rule.get("root_typeless") and root.typeName:
+                hint = (" From SOPs, for example: a packed primitive with the string attribute usdprimtype = "
+                        "\"None\" in SOP Import." if ftype in ("geo", "scatter") else "")
+                out.append(f"/{root.name} must have no type; it is a {root.typeName}. It is only a container: the "
+                           "prim it lands on is typed by the front door or the entity. Author it without a type from "
+                           f"the start, since a later node can't take a type away.{hint}")
             if rule.get("root_types") and root.typeName not in rule["root_types"]:
                 out.append(f"/{root.name} must be a {' or '.join(rule['root_types'])}; it is "
                            f"{root.typeName or 'untyped'}.")

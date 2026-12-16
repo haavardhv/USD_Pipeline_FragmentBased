@@ -14,7 +14,6 @@ One window for composing entities, assembling fragment front doors and looking a
 writes       entity files                the entity composer: fragments, their order, landing prims,
                                          a shot's set and frame range, variant selections
              front doors                 the fragment assembler: variant sets, arcs, purposes, extentsHint
-             renames                     a fragment or entity renamed, every path to it re-pointed
 
 views        Compose | Assemble          the editor for the open entity or fragment, with its checks
              Graph                       what a file uses, or what uses it; entities fold their fragments
@@ -22,6 +21,8 @@ views        Compose | Assemble          the editor for the open entity or fragm
              Source                      the file as text
 
 reads        fragment_types.json         at or above the content root
+scripts      rename.py                   a fragment or entity renamed, every path to it re-pointed
+             untype_roots.py             clears the type on old geo and scatter data roots
 opens from   Explorer right-click        Open in workbench, Where used, New entity here, Assemble fragment
 ```
 
@@ -30,6 +31,8 @@ opens from   Explorer right-click        Open in workbench, Where used, New enti
 - It writes only what an [[Entity file]] or a front door may hold, and refuses to save over anything it doesn't manage.
 - Its checks follow [[Fragments]]: names, types allowed per tier, arcs, landing prims, slots, that an edit's base is the set the shot uses, and that the result composes.
 - A fragment with one file is its own data. The workbench opens it read-only and never sends it to the assembler.
+- A geo or scatter folder with data files and no front door is listed in the composer's library as not assembled, and can be assembled from there. An entity can only reference a front door.
+- A binary layer (`.usdc`) has no Source view.
 - Variant choices made in Scene go into the session layer. They change what you see, never a file.
 - The viewport previews Karma-only materials in memory, by pointing Storm at each material's MaterialX surface. Nothing is written.
 - `setup.bat` installs it without the viewport, and `setup_viewport.bat` with it. Either one adds the right-click entries.

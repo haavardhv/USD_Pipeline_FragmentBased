@@ -10,6 +10,7 @@ point the tools at a project tree (a folder with `fragment_types.json` at or abo
 
 | Folder | What it is |
 |---|---|
+| `fragment_types.json` | The fragment type registry: every type, how it enters a stage, where it lands and what its data files must look like. The ROP, the Blender exporter and the workbench read it from the project tree they work on, so a project tree holds a copy of this file. |
 | `vault/` | The Obsidian vault: the source of truth for specs and decisions. Open the folder as a vault in Obsidian. Start at `Home.md`. |
 | `houdini/` | HDAs: `mz_fragment_rop` (publishes one fragment data file and checks it against its type) and `mz_texture_rop` (1.0 and 2.0). Sources and build scripts in `houdini/src/`. |
 | `blender/` | `mz_fragment_export`, the Blender 5.3 geo fragment exporter. `python blender/build_mz_fragment_export.py` (Python 3.11+) builds `blender/dist/mz_fragment_export-<version>.zip`. It shares `fragment_publish.py` with the fragment ROP. |

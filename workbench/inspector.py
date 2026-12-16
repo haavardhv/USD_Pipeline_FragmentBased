@@ -430,6 +430,20 @@ class Inspector(QWidget):
         self._end()
 
 
+def is_crate(path):
+    """True for a binary (crate) layer: any .usdc, and a .usd that holds crate data."""
+    ext = os.path.splitext(path)[1].lower()
+    if ext == ".usdc":
+        return True
+    if ext == ".usd":
+        try:
+            with open(path, "rb") as f:
+                return f.read(8) == b"PXR-USDC"
+        except OSError:
+            return False
+    return False
+
+
 def layer_text(path, size=0):
     """(text, note) for the Source view of a file on disk."""
     from pxr import Sdf

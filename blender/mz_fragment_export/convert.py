@@ -3,7 +3,7 @@ file Blender wrote, so it's tested outside it, and it never touches the user's o
 
 Blender can't author that shape itself, so these changes are fixed and the same for every file:
 
-    /Root                   Blender writes an Xform with its own customData.   -> a Scope carrying nothing
+    /Root                   Blender writes an Xform with its own customData.   -> untyped, carrying nothing
     /Root/<Collection>      Blender puts the Y-up rotation here.                -> carries nothing; the rotation
                                                                                    is multiplied into each
                                                                                    object below it
@@ -113,9 +113,10 @@ def to_fragment_layout(path, prim_name):
 
     notes += _undo_duplicate_names(layer)
 
-    # /Root: a Scope carrying nothing. The collection prim: carries nothing either.
+    # /Root: untyped, carrying nothing; the front door types the prim it lands on. The collection prim:
+    # carries nothing either.
     rs = layer.GetPrimAtPath("/Root")
-    rs.typeName = "Scope"
+    rs.ClearInfo("typeName")
     for spec in (rs, layer.GetPrimAtPath(f"/Root/{prim_name}")):
         if spec.HasInfo("customData"):
             spec.ClearInfo("customData")

@@ -27,4 +27,4 @@ landing      <name> minus the entity's name and its type prefix, in PascalCase
 - A descriptor taken from a prim name starts a new word at each capital, `CamA` → `cam-a`, so the name converts back to the landing prim's name.
 - An asset's own material is `mtl-` plus the asset's name without its category: env-pebbles' is `mtl-pebbles`. A shared material is named for what it is: `mtl-stone`.
 - A material that comes in versions is one fragment per version: `mtl-stone`, `mtl-stone-mossy`.
-- Renaming a fragment is done with the [[Workbench]]'s rename, which re-points every path to it.
+- Renaming a fragment is done with `rename.py` beside the [[Workbench]], which re-points every path to it.

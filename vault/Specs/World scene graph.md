@@ -16,15 +16,15 @@ prim                 type             kind        from
   /Characters        Scope            group
     /<Instance>      Xform            component
   /Props             Scope            group
-    /<Layer>         Xform            group       a placement or scatter, in a shot
+    /<Layer>         Xform            group       the entity; a placement or scatter lands here, in a shot
   /Environment       Scope            group
-    /<Layer>         Xform            group       a placement or scatter, in a set
+    /<Layer>         Xform            group       the entity; a placement or scatter lands here, in a set
       /<Instance>    Xform            component   placed by the placement
   /FX                Scope
   /Cameras           Scope
     /<Camera>        Camera                       a camera fragment
   /Lighting          Scope            group
-    /<Rig>           Xform            group       a light rig fragment
+    /<Rig>           Xform            group       the entity; a light rig lands here
       /<Light>       UsdLux light
 /Render              Scope
   /<Settings>        RenderSettings
@@ -34,7 +34,7 @@ prim                 type             kind        from
 
 ## Notes
 
-- Sets and shots author into the same structure. The entity file holds the scopes, their types and kinds, and the landing prims with their kind. Fragments bring everything below, including the landing prim's type.
+- Sets and shots author into the same structure. The entity file holds the scopes and the landing prims, with their types and kinds. Fragments bring everything below. A camera is the exception: its fragment's root is the Camera, so it brings the landing prim's type.
 - A layer, a camera or a rig is named after its fragment, as in [[Fragment names]].
 - An instance's type and kind come from the asset's root through the reference. Whoever places the asset authors neither.
 - A scope is a `group` only if it holds models. `Lighting` holds rigs, which are groups. `FX` and `Cameras` hold no models, so they have no kind.

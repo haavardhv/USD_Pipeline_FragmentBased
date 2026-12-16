@@ -41,11 +41,11 @@ or front doors: use Compose entity and Assemble fragment (right-click menu) for 
 The ROP exports what it is fed, and checks it. Nothing is cut, renamed or re-rooted: author the data
 the way the type says, and the ROP refuses anything else with the reason in Message. One ROP writes
 exactly one file. The rules per type are in `fragment_types.json` ("file"):
-- __geo__: `<name>_geo_<variant or default>[_<purpose>].usdc`. One root prim, `/Root`, a Scope that
-  carries nothing, with the meshes below. No variants, no kind, no transform on the root. Variant,
+- __geo__: `<name>_geo_<variant or default>[_<purpose>].usdc`. One root prim, `/Root`, with no type
+  and carrying nothing, with the meshes below. No variants, no kind, no transform on the root. Variant,
   Variant Set and Purpose name the file and go in its metadata. Give each variant and purpose its own
   ROP, fed only that data. Assemble fragment puts the files together in the front door.
-- __binding__: the asset's look. `/Root` (def or over) with `material:binding` relationships to slots
+- __binding__: the asset's look. `/Root` (def or over, untyped) with `material:binding` relationships to slots
   `/Root/Mtl/<Slot>`, and each slot filled by a reference to an mtl fragment. That reference is the
   only composition allowed. Every bound slot must be filled and every filled slot bound. Put the
   geometry above the Layer Break, and the material references and assignments below it.
@@ -54,13 +54,13 @@ exactly one file. The rules per type are in `fragment_types.json` ("file"):
   It writes `<name>_binding_<look>.usda`, and Assemble fragment writes the front door that selects one.
 - __mtl__: `/Root`, a Material.
 - __nodegraph__: one NodeGraph, any name.
-- __placement__: one layer of dressing under `/Root`, an Xform that carries nothing; every prim it places
+- __placement__: one layer of dressing under `/Root`, untyped and carrying nothing; every prim it places
   sets its full transform, ops and `xformOpOrder`. The composer references it onto
   `/World/Environment/<Name>` (a set) or `/World/Props/<Name>` (a shot).
-- __scatter__: like geo, `<name>_scatter_<variant or default>[_<purpose>].usdc`: `/Root`, a Scope carrying
+- __scatter__: like geo, `<name>_scatter_<variant or default>[_<purpose>].usdc`: `/Root`, untyped and carrying
   nothing, with one PointInstancer below it whose prototypes reference entities. Assemble fragment
   writes the front door that payloads it, with its bounds.
-- __lightrig__: `/Root`, an Xform carrying nothing, with the rig's lights below it, referenced onto
+- __lightrig__: `/Root`, untyped and carrying nothing, with the rig's lights below it, referenced onto
   `/World/Lighting/<Name>`. Alternatives (day, night): Variant Set `lightVariant`, one ROP per rig.
 - __camera__: `/Root`, the Camera itself, referenced onto `/World/Cameras/<Name>` in a shot.
 - __edit__: overrides of what a set or shot holds, with absolute paths and written against __Base__,
@@ -261,6 +261,19 @@ def build_network(parent):
     parent.layoutChildren()
 
 
+# A new node looks like Houdini's own USD ROP: the same shape and colour, read from that node type.
+ON_CREATED = """node = kwargs['node']
+usd_rop = hou.lopNodeTypeCategory().nodeType('usd_rop')
+if usd_rop is not None:
+    try:
+        node.setUserData('nodeshape', usd_rop.defaultShape())
+        node.setColor(usd_rop.defaultColor())
+    except (AttributeError, hou.OperationFailed):
+        pass
+node.hdaModule().refresh(node)
+"""
+
+
 def build():
     code = "\n\n".join(open(f, encoding="utf-8").read() for f in MODULE_FILES)
 
@@ -291,7 +304,7 @@ def build():
         definition.setExtraFileOption("PythonModule/IsPython", True)
         definition.setExtraFileOption("PythonModule/IsScript", True)
         definition.setExtraFileOption("PythonModule/IsExpr", False)
-        on_created = "kwargs['node'].hdaModule().refresh(kwargs['node'])\n"
+        on_created = ON_CREATED
         set_section(definition, "OnCreated", on_created)
         definition.setExtraFileOption("OnCreated/IsPython", True)
         definition.setExtraFileOption("OnCreated/IsScript", True)

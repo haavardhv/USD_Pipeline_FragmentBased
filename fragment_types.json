@@ -1,0 +1,307 @@
+{
+  "about": "Fragment type registry. One home for the closed type list: what each type is, how it enters a stage, and where it lands in each kind of entity. Read by the checks and the entity composer. PROPOSED, not decided: changes go through the vault.",
+  "status": "proposed",
+  "fragments_folder": "_fragments",
+  "fragments_folder_about": "The folder in the content root that holds every fragment, as <folder>/<type>/<name>/. The underscore sorts it apart from the entity folders (assets, sets, shots). Every tool reads the name from here.",
+  "landing_name": "{Name} is the fragment name, minus the entity name and its own type prefix, in PascalCase: set-alhambra-natural in set-alhambra lands as Natural; mtl-stone lands as Stone. A material goes to the first slot a binding names that is still empty, if there is one.",
+  "sublayered": "Edit fragments are sublayered with absolute paths: authored where the prims they change live in the set or shot, and written against a base (needs_base), the entity they edit. Every other fragment has a /Root and is referenced onto a landing prim: placement, light rig and scatter in a set or shot, camera in a shot.",
+  "file_rules": "What a published data file must look like, per type: the ROP checks a file against this and publishes nothing when it doesn't fit; it never reshapes the data. 'root': the one root prim (and the default prim); '*' any name; null for absolute paths (no default prim). 'areas': for absolute files, the prims they may author: everything sits in one of these subtrees or is an ancestor of it, and ancestors carry no properties. 'needs_types': types the file must contain at least one of. 'root_types': allowed types of the root. 'root_typeless': the root has no type at all (def \"Root\"), because it is only a container: the prim it lands on gets its type from the front door or the entity. A root that is itself the data (a Material, a NodeGraph, a Camera) keeps its type. 'root_specifiers': def (the default) and/or over. 'root_empty': the root carries no properties and no metadata. 'below_only_properties': the only properties allowed under the root (a trailing * matches a prefix). 'no_types': prim types not allowed anywhere in the file. 'slot_arcs': the only composition allowed: references on the prims directly under 'under', each to a fragment of one of 'to_types'; nothing else references, payloads, inherits or specializes. 'slots_filled': every material:binding target under /Root/Mtl is a slot this file fills, and every slot it fills is bound. 'full_transforms': every prim that places something (has references or payloads) and sets xformOp values also sets xformOpOrder. Every file: no sublayers, no variant sets on the root, no kind on the root.",
+  "variant_files": "Which types are written as one file per variant, assembled into a front door <name>_<type>.usda by the fragment assembler. 'arc': how the front door brings each file in (payload or reference). 'lands': where the arc goes, 'purpose' (on <purpose_root>, <purpose_root>/Render or <purpose_root>/Proxy, by the file's purpose; purpose_root is Geo unless the type names another; an empty purpose_root lands on /Root itself and /Root/Render, /Root/Proxy). 'purpose_kind': the kind the front door writes on those purpose prims, so the model hierarchy stays unbroken or 'root' (on /Root itself, inside its variant). 'set': the variant set's name, when the type has a fixed one. 'purposes': the file may be render or proxy. A type without 'variants' is always one file, <name>_<type>.<ext>, and that file is the fragment's data. A type with 'variants' and no variant files yet is also one file until its first variant is published.",
+  "tiers": {
+    "asset": {
+      "folder": "assets",
+      "file": "assets/[<sub-folder>/]<name>.usda",
+      "name_rule": "<category>-<name>",
+      "root": "/Root",
+      "root_type": "Xform",
+      "kind": "component"
+    },
+    "set": {
+      "folder": "sets",
+      "file": "sets/<name>.usda",
+      "name_rule": "set-<name>",
+      "root": "/World"
+    },
+    "shot": {
+      "folder": "shots",
+      "file": "shots/<sequence>/<sequence>-<shot>.usda",
+      "name_rule": "<sequence>-<shot>",
+      "root": "/World",
+      "includes_set": true,
+      "frame_range": true
+    }
+  },
+  "world": {
+    "/World": {
+      "type": "Xform",
+      "kind": "assembly"
+    },
+    "/World/Characters": {
+      "type": "Scope",
+      "kind": "group"
+    },
+    "/World/Props": {
+      "type": "Scope",
+      "kind": "group"
+    },
+    "/World/Environment": {
+      "type": "Scope",
+      "kind": "group"
+    },
+    "/World/FX": {
+      "type": "Scope"
+    },
+    "/World/Cameras": {
+      "type": "Scope"
+    },
+    "/World/Lighting": {
+      "type": "Scope",
+      "kind": "group"
+    }
+  },
+  "types": {
+    "geo": {
+      "arcs": [
+        "reference"
+      ],
+      "lands": {
+        "asset": "/Root"
+      },
+      "producer": "model publish",
+      "schema": "/Root/Geo with purposes and payloads; transform, variants and extentsHint above the payloads; each data file is /Root, untyped and carrying nothing, with the meshes below",
+      "origin": "ALab geo",
+      "file": {
+        "root": "Root",
+        "root_typeless": true,
+        "root_empty": true
+      },
+      "variants": {
+        "arc": "payload",
+        "lands": "purpose",
+        "purposes": true
+      }
+    },
+    "binding": {
+      "arcs": [
+        "reference"
+      ],
+      "lands": {
+        "asset": "/Root"
+      },
+      "producer": "lookdev publish (material assignment, reviewed in Houdini)",
+      "schema": "the asset's look: material bindings on /Root/Geo/..., pointing at named slots /Root/Mtl/<Slot>, and each slot filled by a reference to an mtl fragment; no materials of its own. One look is one file, <name>_binding.usda. Several looks are one file each, <name>_binding_<look>.usda, and the front door <name>_binding.usda selects one with lookVariant",
+      "origin": "ALab look, without its materials",
+      "file": {
+        "root": "Root",
+        "root_typeless": true,
+        "below_only_properties": [
+          "material:binding*"
+        ],
+        "no_types": [
+          "Material",
+          "Shader",
+          "NodeGraph"
+        ],
+        "root_specifiers": [
+          "def",
+          "over"
+        ],
+        "slot_arcs": {
+          "under": "/Root/Mtl",
+          "to_types": [
+            "mtl"
+          ]
+        },
+        "slots_filled": true
+      },
+      "variants": {
+        "arc": "reference",
+        "lands": "root",
+        "set": "lookVariant",
+        "purposes": false
+      }
+    },
+    "rig": {
+      "arcs": [
+        "reference"
+      ],
+      "lands": {
+        "asset": "/Root"
+      },
+      "used": false,
+      "producer": "rig publish",
+      "schema": "/Root/Rig (SkelRoot)",
+      "origin": "ALab perfrig",
+      "file": {
+        "root": "Root"
+      }
+    },
+    "mtl": {
+      "arcs": [
+        "reference"
+      ],
+      "lands": {},
+      "producer": "material publish",
+      "schema": "one Material at /Root, with its render contexts; referenced by binding fragments into a slot /Root/Mtl/<Slot>",
+      "origin": "added for _global/mtl-stone",
+      "instanceable": true,
+      "file": {
+        "root": "Root",
+        "root_types": [
+          "Material"
+        ]
+      }
+    },
+    "nodegraph": {
+      "arcs": [
+        "reference"
+      ],
+      "lands": {},
+      "producer": "node graph publish",
+      "schema": "one NodeGraph; referenced by mtl fragments",
+      "origin": "added for _global/mtlf-flakes",
+      "file": {
+        "root": "*",
+        "root_types": [
+          "NodeGraph"
+        ]
+      }
+    },
+    "placement": {
+      "arcs": [
+        "reference"
+      ],
+      "lands": {
+        "set": "/World/Environment/{Name}",
+        "shot": "/World/Props/{Name}"
+      },
+      "landing_kind": "group",
+      "landing_type": "Xform",
+      "producer": "set dressing",
+      "schema": "/Root, untyped and carrying nothing, holding one layer of dressing: references to entities, each with its full transform, and PointInstancers for small amounts. A large scatter is a scatter fragment",
+      "origin": "ALab assembly",
+      "file": {
+        "root": "Root",
+        "root_typeless": true,
+        "root_empty": true,
+        "full_transforms": true
+      }
+    },
+    "scatter": {
+      "arcs": [
+        "reference"
+      ],
+      "lands": {
+        "set": "/World/Environment/{Name}",
+        "shot": "/World/Props/{Name}"
+      },
+      "landing_kind": "group",
+      "landing_type": "Xform",
+      "producer": "scatter (Houdini or Blender)",
+      "schema": "data files: /Root, untyped and carrying nothing, with one PointInstancer below it whose prototypes reference entities. One file per variant and purpose (<name>_scatter_<variant | default>[_<purpose>].usdc); the front door payloads each onto /Root itself, or onto /Root/Render and /Root/Proxy (Scopes of kind group) with purposes, with extentsHint, so the instancer sits right under the prim the entity lands it on, so an unloaded scatter still has its bounds",
+      "origin": "ALab spawn",
+      "file": {
+        "root": "Root",
+        "root_typeless": true,
+        "root_empty": true,
+        "needs_types": [
+          "PointInstancer"
+        ]
+      },
+      "variants": {
+        "arc": "payload",
+        "lands": "purpose",
+        "purpose_root": "",
+        "purpose_kind": "group",
+        "purposes": true
+      }
+    },
+    "lightrig": {
+      "arcs": [
+        "reference"
+      ],
+      "lands": {
+        "set": "/World/Lighting/{Name}",
+        "shot": "/World/Lighting/{Name}"
+      },
+      "landing_kind": "group",
+      "landing_type": "Xform",
+      "producer": "lighting publish",
+      "schema": "/Root, untyped and carrying nothing, with the rig's UsdLux lights and filters below it. Alternatives (day, night) are one file each, <name>_lightrig_<variant>.usda, and a front door selects one with lightVariant",
+      "origin": "ALab lightrig",
+      "file": {
+        "root": "Root",
+        "root_typeless": true,
+        "root_empty": true
+      },
+      "variants": {
+        "arc": "reference",
+        "lands": "root",
+        "set": "lightVariant",
+        "purposes": false
+      }
+    },
+    "camera": {
+      "arcs": [
+        "reference"
+      ],
+      "lands": {
+        "shot": "/World/Cameras/{Name}"
+      },
+      "producer": "layout camera export",
+      "schema": "/Root, the Camera itself, animated or not",
+      "origin": "ALab cameracache",
+      "file": {
+        "root": "Root",
+        "root_types": [
+          "Camera"
+        ]
+      }
+    },
+    "edit": {
+      "arcs": [
+        "sublayer"
+      ],
+      "lands": {
+        "set": null,
+        "shot": null
+      },
+      "producer": "Edit, Light (edit), Prune and other LOPs after a Layer Break",
+      "schema": {
+        "specifiers": [
+          "over"
+        ],
+        "properties": "*",
+        "prim_fields": [
+          "active",
+          "instanceable",
+          "variantSelection",
+          "hidden"
+        ]
+      },
+      "about": "Overrides of what a set or shot already holds: overs only, never defs, written against a base, the entity it edits. Every over must land on a prim the base has, and not inside an instance. A prune is an edit that only deactivates or hides",
+      "origin": "ALab shot department layers; Houdini Prune LOP",
+      "file": {
+        "root": null
+      },
+      "needs_base": true
+    },
+    "cache": {
+      "arcs": [
+        "reference",
+        "sublayer"
+      ],
+      "lands": {
+        "shot": "/World/Characters/{Name}"
+      },
+      "used": false,
+      "producer": "animation or FX bake",
+      "schema": "time-sampled geometry",
+      "origin": "ALab geocache, fxcache",
+      "file": {
+        "root": "Root"
+      }
+    }
+  },
+  "landing_kind": "landing_kind: the kind the composer writes on the prim a fragment lands on, so a set's model hierarchy (/World, Environment, its layers, then the asset entities) stays unbroken. Kind is the entity's, never the fragment's. landing_type: the type the composer writes on that prim, for fragments whose /Root is an untyped container. Type, like kind, is the entity's."
+}

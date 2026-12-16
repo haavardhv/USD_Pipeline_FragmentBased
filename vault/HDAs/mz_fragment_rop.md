@@ -34,7 +34,8 @@ network          input → usd_rop write          writes <output>.publishing.<ex
 ## Notes
 
 - One ROP writes one file. A geo variant, a purpose, a look or a rig alternative is its own ROP, fed only that data.
-- Referenced types are authored under `/Root`. A placement, scatter, light rig or camera authored at its `/World` path is refused.
+- Referenced types are authored under `/Root`. A placement, scatter, light rig or camera authored at its `/World` path is refused. A geo or scatter `/Root` must have no type.
+- A new node takes the shape and colour of Houdini's USD ROP.
 - An edit is checked against its base: every over must land on a prim the base has, and not inside an instance unless the edit sets `instanceable = false` on it. A def in an edit is refused.
 - Variant files are put together by the fragment assembler in the [[Workbench]], not by the ROP.
 - Publish stays disabled until the fields pass. A binding published without a variant once looks exist is refused, because it would overwrite the front door. The first look published next to a one-file binding is warned about, because assembling replaces that file.

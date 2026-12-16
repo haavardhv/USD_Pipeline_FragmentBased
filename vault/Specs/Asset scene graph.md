@@ -12,7 +12,7 @@ The prim hierarchy of a composed asset. Where the asset is placed in a scene is 
 
 ```
 prim              type                 kind              from
-/Root             Xform                component         the entity: kind, assetInfo
+/Root             Xform                component         the entity: type, kind, assetInfo
                                                          geo front door: variants, extentsHint
   /Geo            Scope                                  geo front door
     /Render       Scope                                  geo front door, payload per variant
@@ -29,10 +29,10 @@ prim              type                 kind              from
 
 ## Notes
 
-- The root prim is the default prim, and is always named `Root`. Its `assetInfo` carries the asset's name, such as `char-robot`. The [[Entity file]] authors both.
+- The root prim is the default prim, and is always named `Root`. Its `assetInfo` carries the asset's name, such as `char-robot`. The [[Entity file]] authors it, with its type and kind. The geo and binding fragments land on it with untyped roots.
 - Geometry sits behind payloads. Everything else stays above them, so an unloaded asset still has its kind, variants, purposes, materials and an `extentsHint` on `Root`.
 - Each variant of the geo variant set payloads its own file onto `Render` and `Proxy`. Without purposes, the payload goes on `Geo`.
-- A geo data file is `/Root`, a Scope carrying nothing, with the parts and meshes below. The payload maps it onto the prim that holds the arc, so its root name never reaches the stage.
+- A geo data file is `/Root`, untyped and carrying nothing, with the parts and meshes below. The payload maps it onto the prim that holds the arc, so its root name never reaches the stage.
 - Every asset root is a `component`, whatever its category. The root is the only model in an asset: nothing below it is a `component`, `group` or `assembly`.
 - The root carries no transform. Whoever places the asset writes the full transform.
 - `Render` and `Proxy` exist only in assets with purposes. Each authors its purpose, `render` or `proxy`, and its children inherit it.

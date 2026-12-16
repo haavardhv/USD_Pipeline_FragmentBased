@@ -28,7 +28,7 @@ DATA_EXT = (".usd", ".usda", ".usdc")
 METRICS = ["metersPerUnit", "upAxis", "timeCodesPerSecond", "framesPerSecond"]
 ROOT_FIELDS = {"specifier", "typeName", "variantSetNames", "variantSelection", "primChildren", "properties",
                "variantSetChildren", "references", "payload"}
-CHAIN_FIELDS = {"specifier", "typeName", "payload", "references", "primChildren", "properties"}
+CHAIN_FIELDS = {"specifier", "typeName", "payload", "references", "primChildren", "properties", "kind"}
 GEO_VARIANTS = {"arc": "payload", "lands": "purpose", "purposes": True}
 
 
@@ -195,13 +195,18 @@ class FrontDoor:
                 f.source = "filename"
             else:
                 f.source = ""
-        # A geo data file is /Root with the meshes below; where it lands follows from its purpose.
+        f.lands_on = self.default_lands(f)
+
+    def default_lands(self, f):
+        """Where a data file lands under the front door's /Root. A geo file follows from its purpose: Geo,
+        Geo/Render or Geo/Proxy. A scatter (purpose_root "") lands on /Root itself, or on /Root/Render and
+        /Root/Proxy, so the instancer sits right under the prim the entity lands it on."""
         if self.on_root:
-            f.lands_on = ""
-        else:
-            top = self.rule.get("purpose_root", "Geo")
-            f.lands_on = (f"{top}/{f.purpose.capitalize()}" if f.purpose in PURPOSES else top) \
-                if self.bounds else f.default_prim
+            return ""
+        if not self.bounds:
+            return f.default_prim
+        top = self.rule.get("purpose_root", "Geo")
+        return "/".join(p for p in (top, f.purpose.capitalize() if f.purpose in PURPOSES else "") if p)
 
     def _pick_defaults(self):
         for vs, variants in self.variant_sets().items():
@@ -275,6 +280,8 @@ class FrontDoor:
                 self._prefill(f)
                 f.use = False
                 f.source = (f.source + ", " if f.source else "") + "not in the current front door"
+            elif self.bounds and "purpose_root" in self.rule:
+                f.lands_on = self.default_lands(f)   # the layout is the registry's, not a choice
         self._pick_defaults()
 
     # ------------------------------------------------------------------ queries
@@ -313,8 +320,8 @@ class FrontDoor:
         if self.on_root:                  # an opinion on the entity's /Root, like the files it selects
             root = Sdf.PrimSpec(L, "Root", Sdf.SpecifierOver)
         else:
-            root = Sdf.PrimSpec(L, "Root", Sdf.SpecifierDef,
-                                self.project.types.get(self.type, {}).get("root_type", "Xform"))
+            root = Sdf.CreatePrimInLayer(L, "/Root")              # a container: the entity types where it lands
+            root.specifier = Sdf.SpecifierDef
         sets = self.variant_sets()
         variant_spec = {}
         for vs_name in sorted(sets):
@@ -329,15 +336,19 @@ class FrontDoor:
             if parent is not None and self.on_root:
                 self._add_arc(parent, f.name)
                 continue
-            if parent is None or not f.lands_on or not Sdf.Path.IsValidPathString("/Root/" + f.lands_on):
+            on_root = self.bounds and f.lands_on == "" and self.rule.get("purpose_root") == ""
+            if parent is None or (not on_root and (not f.lands_on or
+                                                   not Sdf.Path.IsValidPathString("/Root/" + f.lands_on))):
                 continue
-            names = f.lands_on.split("/")
+            names = f.lands_on.split("/") if f.lands_on else []
             for i, n in enumerate(names):
                 child = parent.nameChildren.get(n)
                 if not child:
                     last = i == len(names) - 1
                     child = Sdf.PrimSpec(parent, n, Sdf.SpecifierDef, (f.type_name or "Scope") if last else "Scope")
-                parent = child
+                    if self.rule.get("purpose_kind"):
+                        child.kind = self.rule["purpose_kind"]   # keeps the model hierarchy unbroken down to
+                parent = child                                   # the instancer's prototypes
             if f.purpose:
                 a = parent.attributes.get("purpose") or Sdf.AttributeSpec(
                     parent, "purpose", Sdf.ValueTypeNames.Token, Sdf.VariabilityUniform)
@@ -447,11 +458,16 @@ class FrontDoor:
                 elif self.rule.get("set") and f.variant_set != self.rule["set"]:
                     out.append(("warning", f"{n}: the variant set is '{f.variant_set}'; every {self.type} uses "
                                            f"{self.rule['set']} (fragment_types.json), so all assets switch the same way."))
-            elif not f.lands_on or not Sdf.Path.IsValidPathString("/Root/" + f.lands_on):
+            elif not (self.bounds and f.lands_on == "" and self.rule.get("purpose_root") == "") and \
+                    (not f.lands_on or not Sdf.Path.IsValidPathString("/Root/" + f.lands_on)):
                 out.append(("error", f"{n}: '{f.lands_on}' is not a prim path under /Root to land on."))
-            if self.bounds and f.default_prim and (f.default_prim != "Root" or f.type_name != "Scope"):
-                out.append(("error", f"{n}: a {self.type} data file's default prim is /Root, a Scope, with the "
-                                     f"data below. This one is /{f.default_prim} ({f.type_name or 'no type'})."))
+            file_rule = self.project.types.get(self.type, {}).get("file", {})
+            if self.bounds and f.default_prim and f.default_prim != "Root":
+                out.append(("error", f"{n}: a {self.type} data file's default prim is /Root, holding the data "
+                                     f"below. This one is /{f.default_prim}."))
+            elif file_rule.get("root_typeless") and f.type_name:
+                out.append(("error", f"{n}: /Root is a {f.type_name}. A {self.type} data file's /Root is an untyped "
+                                     "container: republish it without a type."))
             elif self.bounds and f.root_extra:
                 out.append(("error", f"{n}: /Root carries {', '.join(f.root_extra)}. The root holds nothing: "
                                      "purpose, bounds and transforms belong to the front door."))

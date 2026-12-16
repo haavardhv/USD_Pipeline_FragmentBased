@@ -21,7 +21,7 @@ Each publish writes into `<project root>/_fragments/geo/<fragment>/`. Then right
 ## What the file looks like
 
 ```
-/Root                      Scope, carrying nothing
+/Root                      untyped, carrying nothing
   /EnvUrn                  the collection: the fragment's name in PascalCase (Prim Name on the collection changes it)
     /Body                  objects and meshes, as Blender names them
       /BodyMesh
@@ -34,7 +34,7 @@ The collection's prim has the same name in every variant and purpose, so one bin
 
 Blender can't author this shape on its own, so the add-on rewrites Blender's export the same way every time, in `convert.py`:
 
-- **`/Root`** becomes a Scope carrying nothing. Blender's root prim is always an Xform.
+- **`/Root`** loses its type and carries nothing. Blender's root prim is always an Xform, and a geo data file's root has no type: the front door types the prim it lands on.
 - **The Z-up to Y-up rotation** Blender puts on the collection's prim is multiplied into each object below it, so `/Root` and the collection's prim carry nothing.
 - **Materials and bindings** are removed: materials are mtl fragments and the assignments are a binding fragment. Blender writes them only so it writes the per-face subsets of the material slots, which stay. A slot's subset is named after its material, which is a name and nothing more here: give each slot a material with the name you want to bind to.
 - **`Body.001` becomes `Body`.** Blender keeps object and mesh names unique in the whole .blend, so the second variant's `Body` is `Body.001`. The suffix goes, so every variant has the same prim paths, unless a sibling already has that name.

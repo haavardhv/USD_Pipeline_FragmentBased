@@ -38,5 +38,5 @@ network            input → pointinstancer1 → mz_create_parent_prim → outpu
 ## Open
 
 - Built in SOPs or in LOPs with this HDA? The question is open in [[Instancing]].
-- A scatter fragment's data file is `/Root`, a Scope carrying nothing, with the PointInstancer below. This HDA's output, `/<name>` with kind `group`, would have to sit under that `/Root`, and fragments carry no kind.
+- A scatter fragment's data file is `/Root`, untyped and carrying nothing, with the PointInstancer below. This HDA's output, `/<name>` with kind `group`, would have to sit under that `/Root`, and fragments carry no kind.
 - The instancer is `/<name>/PointInstancer`, which the naming question in [[Instancing]] has to settle.

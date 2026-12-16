@@ -216,14 +216,18 @@ class Stage(QWidget):
             node = self.graph.node(doc.path)
             self.graph.uses(doc.path)
             readable = doc.editable or (layer and node.exists and not node.error)
+            binary = not doc.editable and insp.is_crate(doc.path)
             for i in (SCENE, SOURCE):
                 self.view_btns[i].setEnabled(readable)
+            self.view_btns[SOURCE].setVisible(not binary)    # a usdc is data, not text to read
             if view is not None:
                 self.preferred = view                # asked for (Assemble, New entity): it's the new habit
             view = self.preferred
             if view == EDIT and not doc.editable:
                 view = SCENE                         # nothing to edit: look at it instead
-            if not self.view_btns[view].isEnabled():
+            if view == SOURCE and binary:
+                view = SCENE
+            if not self.view_btns[view].isEnabled() or not self.view_btns[view].isVisibleTo(self):
                 view = GRAPH                         # not a layer (a texture): only the graph has something
             self.view_index = view
         self.update_header()

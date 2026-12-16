@@ -12,15 +12,16 @@ All published data lives in fragments. An [[Entity file]] only lists them. Where
 
 ```
 type        arc         lands on                                        data file root        variant files
-geo         reference   asset /Root                                     /Root Scope, empty    payloads onto Geo, Geo/Render, Geo/Proxy
-binding     reference   asset /Root                                     /Root, def or over    lookVariant, each look referenced onto /Root
+geo         reference   asset /Root                                     /Root untyped, empty  payloads onto Geo, Geo/Render, Geo/Proxy
+binding     reference   asset /Root                                     /Root untyped,        lookVariant, each look referenced onto /Root
+                                                                        def or over
 mtl         reference   a slot /Root/Mtl/<Slot>, by a binding           /Root Material
 nodegraph   reference   inside a material, by an mtl                    one NodeGraph
-placement   reference   set /World/Environment/<Name>                   /Root Xform, empty
+placement   reference   set /World/Environment/<Name>                   /Root untyped, empty
                         shot /World/Props/<Name>
-scatter     reference   as placement                                    /Root Scope, empty,   payloads onto Instances, Instances/Render,
-                                                                        one PointInstancer    Instances/Proxy
-lightrig    reference   set or shot /World/Lighting/<Name>              /Root Xform, empty    lightVariant, each rig referenced onto /Root
+scatter     reference   as placement                                    /Root untyped, empty, payloads onto /Root, or Render and Proxy
+                                                                        one PointInstancer    (Scopes of kind group)
+lightrig    reference   set or shot /World/Lighting/<Name>              /Root untyped, empty  lightVariant, each rig referenced onto /Root
 camera      reference   shot /World/Cameras/<Name>                      /Root Camera
 edit        sublayer    set or shot, at absolute paths, over its base   overs only
 ```
@@ -30,7 +31,10 @@ edit        sublayer    set or shot, at absolute paths, over its base   overs on
 - A type exists only if a tool needs to tell it apart. The list is closed, and only a change to this spec extends it. `rig` and `cache` are reserved and not used yet.
 - `fragment_types.json` is this table as data, for the tools. It sits at the top of the project tree, and a change goes here first.
 - A fragment carries no identity: no `kind` and no `assetInfo`. Those belong to the entity.
-- Every data file has one root prim, `/Root`, which is its default prim, with the data below. "Empty" means the root carries no properties and no metadata. An edit has no root: it is written where the prims it changes live.
+- Every data file has one root prim, `/Root`, which is its default prim, with the data below. "Empty" means the root carries no properties and no metadata.
+- A root that only holds other prims is a container and has no type: geo, scatter, placement, light rig and binding. Front doors have an untyped root too. The prim a fragment lands on is typed by the front door or the [[Entity file]]. A root that is itself the data keeps its type: the Material of an mtl, the NodeGraph of a nodegraph, the Camera of a camera.
+- A root is authored untyped from the start, because a later opinion can't take a type away.
+- A scatter's instancer sits right under the prim the entity lands it on: one file payloads onto `/Root` itself. With purposes, `Render` and `Proxy` are Scopes of kind `group`, so the model hierarchy runs unbroken to the prototypes. An edit has no root: it is written where the prims it changes live.
 - Referenced types are authored under `/Root` in Houdini. To work in context, reference that branch onto where it lands.
 - A fragment with several files has a front door, `<name>_<type>.usda`, written by the fragment assembler in the [[Workbench]]. It holds the variant set, the arc to each file, the purposes and `extentsHint`, so an unloaded geo or scatter still has its bounds. A fragment with one file is its own data and has no front door.
 - Geo and scatter files are payloads, so they can stay unloaded. Looks and light rigs are references, so they are there when the geometry is not.

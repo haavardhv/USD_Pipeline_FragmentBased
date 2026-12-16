@@ -115,6 +115,26 @@ class Project:
         self._fragments = out
         return out
 
+    def unassembled(self):
+        """[(type, name, folder, [data files])]: fragment folders that hold data files but no front door yet,
+        for the types that are written as one file per variant. An entity can't use them until they're assembled."""
+        out = []
+        base = os.path.join(self.root, self.fragments_dir)
+        for ftype in sorted(os.listdir(base)) if os.path.isdir(base) else []:
+            if not self.types.get(ftype, {}).get("variants") and ftype != "geo":
+                continue
+            tdir = os.path.join(base, ftype)
+            for name in sorted(os.listdir(tdir)) if os.path.isdir(tdir) else []:
+                folder = os.path.join(tdir, name)
+                if not os.path.isdir(folder) or any(os.path.exists(os.path.join(folder, f"{name}_{ftype}{e}"))
+                                                    for e in (".usda", ".usdc", ".usd")):
+                    continue
+                data = sorted(f for f in os.listdir(folder)
+                              if f.startswith(f"{name}_{ftype}_") and f.lower().endswith((".usd", ".usda", ".usdc")))
+                if data:
+                    out.append((ftype, name, folder, data))
+        return out
+
     def _describe(self, ftype, name, path):
         L = Sdf.Layer.FindOrOpen(path)
         data = dict(L.customLayerData)
@@ -353,17 +373,20 @@ class Entity:
         for x in self.entries:
             if x.arc == "reference" and x.landing:
                 by_landing.setdefault(x.landing, []).append(Sdf.Reference(rel_path(x.fragment, self.path)))
-        kinds = {}
+        kinds, types = {}, {}
         for x in self.entries:
             f = self.fragment(x)
             if x.arc == "reference" and x.landing and f:
                 kinds.setdefault(x.landing, self.project.types.get(f.type, {}).get("landing_kind"))
+                types.setdefault(x.landing, self.project.types.get(f.type, {}).get("landing_type"))
         for landing, refs in by_landing.items():
             if Sdf.Path.IsValidPathString(landing) and Sdf.Path(landing).IsAbsolutePath():
                 spec = ensure(landing)
                 spec.referenceList.prependedItems = refs
                 if kinds.get(landing) and not spec.HasInfo("kind"):
                     spec.kind = kinds[landing]      # the entity's, so the model hierarchy runs down to its assets
+                if types.get(landing) and spec.specifier == Sdf.SpecifierDef and not spec.typeName:
+                    spec.typeName = types[landing]  # the fragment's /Root is an untyped container: the entity types it
                 if self.instanceable.get(landing):
                     spec.instanceable = True
         for p, sels in self.variants.items():

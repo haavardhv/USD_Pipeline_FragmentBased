@@ -96,6 +96,7 @@ class Document(QWidget):
     updated = Signal()          # checks, text or preview changed (after a short pause in editing)
     stateChanged = Signal()     # the unsaved flag or the name changed
     saved = Signal(str)         # path written
+    openRequested = Signal(str)  # a file or fragment folder to open in the workbench
     editable = True
 
     def __init__(self):
@@ -320,12 +321,36 @@ class EntityEditor(Document):
                 g.setFont(0, font)
             it = QTreeWidgetItem(g, [f.name, f.arc])
             it.setData(0, Qt.UserRole, f.path)
+        for ftype, name, folder, data in self.e.project.unassembled():
+            if ftype not in allowed or (text and text not in f"{ftype}/{name}"):
+                continue
+            g = groups.get(ftype)
+            if not g:
+                g = groups[ftype] = QTreeWidgetItem(self.lib, [ftype, ""])
+                g.setFlags(Qt.ItemIsEnabled)
+                g.setExpanded(True)
+                font = g.font(0)
+                font.setBold(True)
+                g.setFont(0, font)
+            it = QTreeWidgetItem(g, [name, "assemble first"])
+            it.setData(0, Qt.UserRole + 1, folder)
+            for c in (0, 1):
+                it.setForeground(c, QColor(theme.FG3))
+            it.setToolTip(0, f"{len(data)} data file(s) and no front door yet. Double-click to assemble.")
         for t in allowed:
             if t not in groups and not text:
                 g = QTreeWidgetItem(self.lib, [f"{t}  (none yet)", ""])
                 g.setFlags(Qt.NoItemFlags)
 
     def show_fragment(self, item, *_):
+        folder = item.data(0, Qt.UserRole + 1) if item else None
+        if folder:
+            name, ftype = os.path.basename(folder), os.path.basename(os.path.dirname(folder))
+            files = next((d for t, n, fo, d in self.e.project.unassembled() if fo == folder), [])
+            self.detail.setText(f"<b>{ftype}/{name}</b> isn't assembled yet: {', '.join(files) or 'no data files'}, "
+                                f"and no front door. An entity brings a {ftype} in through its front door, "
+                                f"{name}_{ftype}.usda, which Assemble writes. Double-click to assemble it now.")
+            return
         path = item.data(0, Qt.UserRole) if item else None
         f = self.e.project.fragment_at(path) if path else None
         if not f:
@@ -398,6 +423,9 @@ class EntityEditor(Document):
 
     def add_selected(self):
         item = self.lib.currentItem()
+        folder = item.data(0, Qt.UserRole + 1) if item else None
+        if folder:
+            return self.assemble_folder(folder)
         path = item.data(0, Qt.UserRole) if item else None
         f = self.e.project.fragment_at(path) if path else None
         if not f:
@@ -405,6 +433,42 @@ class EntityEditor(Document):
         self.e.add(f)
         self.fill_table(select=len(self.e.entries) - 1)
         self.changed()
+
+    def assemble_folder(self, folder):
+        """Write the front door of a fragment that has only data files, after asking. When the assembler
+        has something to settle (an error, or a default it had to guess), open it there instead."""
+        name, ftype = os.path.basename(folder), os.path.basename(os.path.dirname(folder))
+        try:
+            fd = FrontDoor.open(folder)
+        except Exception as ex:
+            QMessageBox.warning(self, "Assemble", f"Can't assemble {ftype}/{name}: {ex}")
+            return
+        fd.compute_extents()
+        problems = [m for lvl, m in fd.check(compose=False) if lvl == "error"]
+        if problems or fd.guessed_defaults:
+            why = "; ".join(problems) if problems else \
+                f"pick the default for {', '.join(sorted(fd.guessed_defaults))}"
+            if QMessageBox.question(self, "Assemble", f"{ftype}/{name} needs a decision before its front door "
+                                    f"can be written: {why}.\n\nOpen it in the assembler?",
+                                    QMessageBox.Open | QMessageBox.Cancel) == QMessageBox.Open:
+                self.openRequested.emit(folder)
+            return
+        if QMessageBox.question(self, "Assemble", f"Write {os.path.basename(fd.path)}, the front door of "
+                                f"{ftype}/{name}, from {len(fd.used())} data file(s)?",
+                                QMessageBox.Yes | QMessageBox.Cancel) != QMessageBox.Yes:
+            return
+        try:
+            fd.save()
+        except Exception as ex:
+            QMessageBox.warning(self, "Assemble", str(ex))
+            return
+        self.e.project.fragments(refresh=True)
+        self.fill_library()
+        for i in range(self.lib.topLevelItemCount()):
+            g = self.lib.topLevelItem(i)
+            for j in range(g.childCount()):
+                if os.path.normcase(g.child(j).data(0, Qt.UserRole) or "") == os.path.normcase(fd.path):
+                    self.lib.setCurrentItem(g.child(j))
 
     def move(self, d):
         r = self.selected_row()

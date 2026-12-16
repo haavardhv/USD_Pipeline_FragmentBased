@@ -53,11 +53,12 @@ Open files from the project (double-click; right-click for more), with **Go to f
 
 ### The composer
 
-- **Fragment library** lists only the fragment types this kind of entity may use, from `fragment_types.json`. Double-click a fragment to add it.
+- **Fragment library** lists only the fragment types this kind of entity may use, from `fragment_types.json`. Double-click a fragment to add it. A geo, scatter, look or light rig folder that has data files but no front door yet is listed greyed, as **assemble first**: an entity can only reference its front door. Double-click it to assemble it there and then; when the assembler has something to decide (an error, or a default it would have to guess), it offers to open the folder in the assembler instead.
 - **Composition** is the ordered list, strongest first.
   - In sets and shots, double-click **Lands on** to change where a referenced fragment lands. Defaults come from the registry: a camera named `test-0010-cam-a` in shot `test-0010` lands on `/World/Cameras/CamA`.
   - A shot also picks its set (always the weakest layer) and its frame range.
   - **Variant selections** lists the variant sets the composed result offers, so you can choose, for example, `model = damaged`. That choice is saved in the entity, unlike the variant menus in the Scene view.
+- The composer writes each landing prim's kind and, for a fragment whose `/Root` is an untyped container (placement, scatter, light rig), its type: `def Xform "Natural" (kind = "group")`. A camera's landing stays untyped, since its `/Root` is the Camera.
 - Checks run on every change. The header says how they stand (click it to see them in the details panel). Save stays disabled while there are errors, and the **Source** view shows exactly what Save will write.
 
 ## Materials and bindings
@@ -84,13 +85,13 @@ Below the table:
 - **Opinions the assembler doesn't manage:** anything else in the existing front door, such as Houdini's root transforms, visibility and `__class__` inherit. It's kept by default. Unticking drops it, and the checks say what that means.
 
 Checks:
-- every used geo file's default prim is `/Root`, a Scope that carries nothing (where it lands follows from its purpose: `Geo/Render`, `Geo/Proxy`, or `Geo` without one)
+- every used geo or scatter file's default prim is `/Root`, untyped and carrying nothing (where it lands follows from its purpose: `Geo/Render`, `Geo/Proxy`, or `Geo` without one; `/Root` itself, or `Render` and `Proxy` with kind group, for a scatter). Files published while the rule was a Scope root: run `untype_roots.py <content root>` once
 - no two files land on the same prim in the same variant
 - variants of one set load the same prims (a warning, so a shared proxy is possible)
 - metadata that disagrees with a row, and filenames that don't match the pattern (warnings)
 - the result composes
 
-**Single-file fragments.** Only a fragment with data files beside it has a front door: geo (`<name>_geo_<variant>_<purpose>.usdc`), scatter (`<name>_scatter_<variant>_<purpose>.usdc`, payloaded onto `/Root/Instances/Render|Proxy`), a binding with several looks (`<name>_binding_<look>.usda`) and a light rig with alternatives (`<name>_lightrig_<variant>.usda`, in `lightVariant`). Every other fragment (mtl, nodegraph, binding, lightrig, placement, camera, edit) is one file, `<name>_<type>.usda` or `.usdc`, and that file *is* the fragment's data. The workbench opens it read-only and shows it as it is on disk, references included (mtl-stone → mtlf-flakes). It never sends it to the assembler, which would rebuild it as an empty front door and drop what it references.
+**Single-file fragments.** Only a fragment with data files beside it has a front door: geo (`<name>_geo_<variant>_<purpose>.usdc`), scatter (`<name>_scatter_<variant>_<purpose>.usdc`, payloaded onto `/Root`, or `/Root/Render` and `/Root/Proxy`), a binding with several looks (`<name>_binding_<look>.usda`) and a light rig with alternatives (`<name>_lightrig_<variant>.usda`, in `lightVariant`). Every other fragment (mtl, nodegraph, binding, lightrig, placement, camera, edit) is one file, `<name>_<type>.usda` or `.usdc`, and that file *is* the fragment's data. The workbench opens it read-only and shows it as it is on disk, references included (mtl-stone → mtlf-flakes). It never sends it to the assembler, which would rebuild it as an empty front door and drop what it references.
 
 **Looks.** A binding folder with look files (`env-column_binding_clean.usda`, `env-column_binding_mossy.usda`) assembles like geo, with three differences, all from `variants` in `fragment_types.json`. Each file is a whole look, so it lands on `/Root` itself, inside its variant of `lookVariant`. The front door references it rather than payloading it. And there are no purposes or bounds, so those columns and the Bounds box are hidden. The checks warn when the looks bind different prims (usually a look that wasn't republished after the geometry changed). They also warn when `<name>_binding.usda` is still the one-file look from before there were looks, since saving writes the front door over it.
 
@@ -165,6 +166,7 @@ In a shot, prims the set already defines are written as `over`, so a shot never 
 
 - `entity_model.py`: reading, checking and writing entity files. No GUI, so it can be tested and used by scripts.
 - `fragment_model.py`: the same for fragment front doors.
+- `untype_roots.py <content root>`: clears the type on `/Root` of every geo and scatter data file published while the rule was a Scope root, then checks that every entity composes the same. `--dry-run` lists them first. Run it with Houdini and usdview closed.
 - `rename.py`: renames a fragment, an entity or prims in one layer, and re-points every path in the tree that refers to them. Used by scripts for now; not in the workbench yet.
 - `dependency_model.py`: what a file uses and what uses it, and a prim's arcs and opinions. No GUI.
 - `workbench.py`: the window: project tree, back and forward, optional tabs, start page, Go to file, and handing files to an already-open window.
