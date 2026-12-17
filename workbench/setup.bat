@@ -23,7 +23,7 @@ if not defined PY (
 echo Creating the Python environment in %ENV%
 %PY% -m venv "%ENV%" || goto fail
 "%ENV%\Scripts\python.exe" -m pip install --upgrade pip
-"%ENV%\Scripts\python.exe" -m pip install PySide6-Essentials usd-core || goto fail
+"%ENV%\Scripts\python.exe" -m pip install PySide6-Essentials usd-core fast-simplification || goto fail
 
 echo Adding the Explorer right-click entries
 call "%HERE%register.bat" "%ENV%\Scripts\pythonw.exe" || goto fail

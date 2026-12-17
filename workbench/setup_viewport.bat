@@ -29,6 +29,9 @@ if exist "%ENV%\conda-meta" (
     "%MM%" create -y -r "%ROOT%\mamba" -p "%ENV%" -c conda-forge --override-channels %PKGS% || goto fail
 )
 
+echo Adding fast-simplification, for Create proxy
+"%ENV%\python.exe" -m pip install --no-deps --upgrade fast-simplification || goto fail
+
 echo Checking the viewport
 "%ENV%\python.exe" "%HERE%conda_env.py" --check || goto fail
 

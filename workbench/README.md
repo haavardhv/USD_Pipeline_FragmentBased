@@ -1,6 +1,6 @@
 # Workbench
 
-One window for composing entities, assembling fragment front doors and looking at any USD file. It writes composition only, and nothing else. This is a prototype, for getting a feel for the workflow.
+One window for composing entities, assembling fragment front doors and looking at any USD file. It writes composition only, with one exception: a geo fragment's proxy file, which it can make from a render file (see Create proxy). This is a prototype, for getting a feel for the workflow.
 
 It reads left to right, in the order you work:
 
@@ -166,11 +166,24 @@ Checks it runs:
 
 In a shot, prims the set already defines are written as `over`, so a shot never retypes the set's `/World/Lighting` or anything else.
 
+## Create proxy
+
+Right-click a geo render file in the project and choose **Create proxy…**, or a geo fragment folder and **Create proxies…** for every render file in it. Each one is decimated into the proxy file beside it: `<name>_geo_<variant or default>_proxy.usdc`.
+
+- **Keep**: the share of triangles each proxy keeps (10% by default). The dialog shows how many that comes to.
+- **One mesh for the whole file** (on by default): every mesh becomes one `ProxyMesh` under `/Root`, the lightest to draw. Off keeps the render file's hierarchy and decimates each mesh in place, and leaves out hidden meshes and guides.
+- **Keep open edges in place**: for open meshes, like a cloth or a terrain patch.
+
+Point instancers are kept either way, with their instance data (animated too), and each prototype is decimated: with one mesh on, each prototype becomes one `ProxyMesh`. The instances aren't baked out, so a fence of 32 pieces stays 32 instances of one light piece.
+
+Only the shape is kept: no UVs, normals, primvars or material slots, since a proxy is drawn in the viewport, not rendered. Meshes are triangulated, then decimated with quadric edge collapse (`fast-simplification`). The file is published like the ROP's and the Blender exporter's, through `fragment_publish.py`: the same checks, and the same tags, with purpose `proxy`, the render file's variant, and where it came from. The proxy is built in memory and written only when it is whole, so a failure leaves nothing behind. It replaces an existing proxy. Assemble the fragment afterwards to use it; the workbench offers to.
+
 ## Files
 
 - `entity_model.py`: reading, checking and writing entity files. No GUI, so it can be tested and used by scripts.
 - `bounds.py`: bounds from the geometry's points, for the viewport's box and the front door's `extentsHint`.
 - `fragment_model.py`: the same for fragment front doors.
+- `proxy.py`: Create proxy, without the dialog. It needs `fast-simplification` (setup installs it) and `fragment_publish.py` from `houdini/src/mz_fragment_rop` in the repository.
 - `untype_roots.py <content root>`: clears the type on `/Root` of every geo and scatter data file published while the rule was a Scope root, then checks that every entity composes the same. `--dry-run` lists them first. Run it with Houdini and usdview closed.
 - `rename.py`: renames a fragment, an entity or prims in one layer, and re-points every path in the tree that refers to them. Used by scripts for now; not in the workbench yet.
 - `dependency_model.py`: what a file uses and what uses it, and a prim's arcs and opinions. No GUI.

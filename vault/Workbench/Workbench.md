@@ -6,7 +6,7 @@ summary: The desktop tool that writes entity files and fragment front doors, and
 
 # Workbench
 
-One window for composing entities, assembling fragment front doors and looking at any USD file. It writes composition only: data comes from Houdini and Blender. Its source and its full manual are `workbench/` in the repository.
+One window for composing entities, assembling fragment front doors and looking at any USD file. It writes composition only, with one exception, a geo fragment's proxy file: data comes from Houdini and Blender. Its source and its full manual are `workbench/` in the repository.
 
 ## Structure
 
@@ -21,6 +21,8 @@ views        Compose | Assemble          the editor for the open entity or fragm
              Source                      the file as text
 
 reads        fragment_types.json         at or above the content root
+             proxies                     Create proxy: a geo render file decimated into its proxy file,
+                                         published through the same checks as the ROP
 scripts      rename.py                   a fragment or entity renamed, every path to it re-pointed
              untype_roots.py             clears the type on old geo and scatter data roots
 opens from   Explorer right-click        Open in workbench, Where used, New entity here, Assemble fragment
@@ -33,6 +35,7 @@ opens from   Explorer right-click        Open in workbench, Where used, New enti
 - A fragment with one file is its own data. The workbench opens it read-only and never sends it to the assembler.
 - A geo or scatter folder with data files and no front door is listed in the composer's library as not assembled, and can be assembled from there. An entity can only reference a front door.
 - A binary layer (`.usdc`) has no Source view.
+- Create proxy keeps only the shape: one mesh by default, or the render file's hierarchy, each mesh decimated to a share of its triangles. No UVs, normals or material slots: a proxy is drawn, not rendered. Point instancers stay instancers, with each prototype decimated: the instances aren't baked out.
 - The Scene tree is styled like Houdini's Scene Graph Tree, and opens like usd-refgraph's: an asset whole, a set or shot as its list of assets. Variants are explored for assets and fragments only: a set or shot has already chosen them.
 - The project tree opens only the branch of the open file, and the graph unfolds one entity at a time.
 - Variant choices made in Scene go into the session layer. They change what you see, never a file.
