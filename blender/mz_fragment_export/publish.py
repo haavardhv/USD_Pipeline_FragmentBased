@@ -19,7 +19,8 @@ EXPORT_SETTINGS = dict(
     export_materials=True, generate_preview_surface=False, generate_materialx_network=False,
     export_textures_mode="KEEP", convert_world_material=False,
     export_uvmaps=True, rename_uvmaps=True, export_normals=True, export_mesh_colors=True,
-    merge_parent_xform=True, triangulate_meshes=False, export_subdivision="BEST_MATCH",
+    merge_parent_xform=True, triangulate_meshes=False,
+    export_subdivision="TESSELLATE",       # modifiers are applied, Subdivision Surface too (at render levels)
     convert_orientation=True, export_global_up_selection="Y", export_global_forward_selection="NEGATIVE_Z",
     convert_scene_units="METERS", xform_op_mode="MAT", evaluation_mode="RENDER", selected_objects_only=False,
     relative_paths=True, allow_unicode=False,
@@ -47,11 +48,10 @@ class Job:
         try:
             ident = naming.parse(col.name)
         except ValueError as e:
-            self.ident, self.prim = None, ""
+            self.ident = None
             self.problems.append(("error", str(e)))
             return
         self.ident = ident
-        self.prim = col.mz_prim_name.strip() or naming.default_prim_name(ident["fragment"])
         vset = col.mz_variant_set.strip() or s.variant_set.strip()
         self.req = fp.Request(s.project_root, "geo", ident["fragment"], artist=s.artist, comment=s.comment,
                               status=s.status, hip_file=bpy.data.filepath, rop_path=f"{EXPORT}/{col.name}",
@@ -71,9 +71,6 @@ class Job:
             out.append(("error", f"{self.col.name} has the variant {self.ident['variant']}, but no Variant Set: "
                                  "set it in the Mz Fragments panel, or on the collection."))
         out += self.req.check(fp.find_registry(self.req.project_root))
-        if naming.bad_prim_names([self.prim]):
-            out.append(("error", f"Prim Name '{self.prim}' must be PascalCase: letters and digits, starting "
-                                 "with a capital."))
         out += blender_checks(self.col, scene)
         if not bpy.data.filepath:
             out.append(("warning", "The .blend isn't saved, so the file can't record where it came from."))
@@ -129,12 +126,13 @@ def publish(job, scene):
     req = job.req
     os.makedirs(req.folder(), exist_ok=True)
     temp = req.temp_output()
-    result = bpy.ops.wm.usd_export(filepath=temp, collection=job.col.name, root_prim_path=f"/Root/{job.prim}",
+    # The collection's objects go straight under /Root: the collection itself is no prim.
+    result = bpy.ops.wm.usd_export(filepath=temp, collection=job.col.name, root_prim_path="/Root",
                                    **EXPORT_SETTINGS)
     if "FINISHED" not in result or not os.path.exists(temp):
         return False, msgs + [("error", f"Blender's USD export didn't write {os.path.basename(temp)}.")]
     try:
-        notes = convert.to_fragment_layout(temp, job.prim)
+        notes = convert.to_fragment_layout(temp)
         bad = naming.bad_prim_names(convert.prim_names(temp))
         if bad:
             msgs.append(("warning", f"{len(bad)} prim name(s) aren't PascalCase, e.g. {bad[0]}. They come from "

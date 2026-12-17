@@ -119,7 +119,7 @@ def _draw_row(layout, job, state):
     col.label(text=job.col.name)
     sub = col.row()
     sub.enabled = False
-    sub.label(text=f"{job.file_name}   /Root/{job.prim}" if job.req else "not a file name")
+    sub.label(text=job.file_name if job.req else "not a file name")
     op = row.operator("mz.publish_fragments", text="", icon="EXPORT")
     op.collection = job.col.name
 
@@ -202,7 +202,6 @@ class COLLECTION_PT_mz_fragment(bpy.types.Panel):
         job = next(j for j in pub.plan(context.scene) if j.col == col)
         layout = self.layout
         layout.label(text=job.file_name, icon="FILE")
-        layout.prop(col, "mz_prim_name", text="Prim Name")
         layout.prop(col, "mz_variant_set", text="Variant Set")
         row = layout.row(align=True)
         row.operator("mz.publish_fragments", text="Publish", icon="EXPORT").collection = col.name
@@ -218,16 +217,12 @@ def register():
     for c in CLASSES:
         bpy.utils.register_class(c)
     bpy.types.Scene.mz_fragment = PointerProperty(type=MzFragmentSettings)
-    bpy.types.Collection.mz_prim_name = StringProperty(
-        name="Prim Name", description="The prim this collection becomes under /Root. Empty: the fragment's "
-                                      "name in PascalCase, the same for every variant and purpose")
     bpy.types.Collection.mz_variant_set = StringProperty(
         name="Variant Set", description="Empty: the Variant Set in the Mz Fragments panel")
 
 
 def unregister():
     del bpy.types.Collection.mz_variant_set
-    del bpy.types.Collection.mz_prim_name
     del bpy.types.Scene.mz_fragment
     for c in reversed(CLASSES):
         bpy.utils.unregister_class(c)

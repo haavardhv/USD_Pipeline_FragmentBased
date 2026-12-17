@@ -22,20 +22,20 @@ Each publish writes into `<project root>/_fragments/geo/<fragment>/`. Then right
 
 ```
 /Root                      untyped, carrying nothing
-  /EnvUrn                  the collection: the fragment's name in PascalCase (Prim Name on the collection changes it)
-    /Body                  objects and meshes, as Blender names them
-      /BodyMesh
-        /Stone  /Moss      one GeomSubset per material slot, when a mesh uses more than one
+  /Body                    the collection's objects and meshes, as Blender names them
+    /BodyMesh
+      /Stone  /Moss        one GeomSubset per material slot, when a mesh uses more than one
 ```
 
-The collection's prim has the same name in every variant and purpose, so one binding fragment fits them all. The files are Y-up and in metres, like everything in the pipeline.
+The collection itself is no prim: its objects sit straight under `/Root`. Every variant and purpose of a fragment has the same prim paths as long as its objects have the same names, so one binding fragment fits them all. Modifiers are applied, a Subdivision Surface too, at its render levels. The files are Y-up and in metres, like everything in the pipeline.
 
 ## What the add-on changes, and why
 
 Blender can't author this shape on its own, so the add-on rewrites Blender's export the same way every time, in `convert.py`:
 
 - **`/Root`** loses its type and carries nothing. Blender's root prim is always an Xform, and a geo data file's root has no type: the front door types the prim it lands on.
-- **The Z-up to Y-up rotation** Blender puts on the collection's prim is multiplied into each object below it, so `/Root` and the collection's prim carry nothing.
+- **The Z-up to Y-up rotation** Blender puts on `/Root` is multiplied into each object below it, so `/Root` carries nothing.
+- **The colour space** Blender puts on `/Root`, `lin_rec709_scene`, is removed: it's USD's fallback, so nothing changes. Any other colour space moves onto each object below `/Root`.
 - **Materials and bindings** are removed: materials are mtl fragments and the assignments are a binding fragment. Blender writes them only so it writes the per-face subsets of the material slots, which stay. A slot's subset is named after its material, which is a name and nothing more here: give each slot a material with the name you want to bind to.
 - **`Body.001` becomes `Body`.** Blender keeps object and mesh names unique in the whole .blend, so the second variant's `Body` is `Body.001`. The suffix goes, so every variant has the same prim paths, unless a sibling already has that name.
 

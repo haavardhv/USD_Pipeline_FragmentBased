@@ -5,9 +5,8 @@ A collection's name is the file's identity, in the filename grammar:
     <fragment>[_<variant>][_<purpose>]        env-column, env-column_render, env-column_damaged_proxy
 
 and it writes <fragment>_geo_<variant | default>[_<purpose>].usdc, the same file mz_fragment_rop writes for
-those fields. The prim the collection becomes under /Root is named after the fragment in PascalCase
-(env-column -> EnvColumn), so every variant and purpose of a fragment has the same prim paths, and one
-binding fits them all.
+those fields. The collection is no prim: its objects go straight under /Root, so a fragment's variants and
+purposes share prim paths as long as their objects share names (Blender's .001 suffixes are dropped).
 """
 import re
 
@@ -43,11 +42,6 @@ def parse(name):
         raise ValueError(f"'{name}': '{variant}' can't be a variant name. A collection without a variant "
                          "writes the default file.")
     return {"fragment": fragment, "variant": variant, "purpose": purpose}
-
-
-def default_prim_name(fragment):
-    """env-column -> EnvColumn."""
-    return "".join(w[:1].upper() + w[1:] for w in fragment.split("-"))
 
 
 def bad_prim_names(names):

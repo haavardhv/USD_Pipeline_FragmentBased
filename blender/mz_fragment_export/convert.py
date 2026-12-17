@@ -3,10 +3,13 @@ file Blender wrote, so it's tested outside it, and it never touches the user's o
 
 Blender can't author that shape itself, so these changes are fixed and the same for every file:
 
-    /Root                   Blender writes an Xform with its own customData.   -> untyped, carrying nothing
-    /Root/<Collection>      Blender puts the Y-up rotation here.                -> carries nothing; the rotation
-                                                                                   is multiplied into each
-                                                                                   object below it
+    /Root                   Blender writes an Xform with its own customData,   -> untyped, carrying nothing;
+                            and puts the Y-up rotation on it.                     the rotation is multiplied
+                                                                                  into each object below it
+    /Root colour space      Blender puts ColorSpaceAPI on it, with             -> removed: it is USD's fallback.
+                            colorSpace:name = lin_rec709_scene.                   Any other space moves onto
+                                                                                  each object below
+    /Root/<Object>          the collection's objects, straight under /Root: the collection itself is no prim
     materials               Blender writes them, and binds them.              -> removed, with every binding
     material slots          Blender writes a GeomSubset per slot, when a mesh  -> kept: the face sets a
                             uses more than one.                                   binding fragment binds to
@@ -68,25 +71,23 @@ def _push_down(prim, matrix):
             _push_down(child, matrix)
 
 
-def to_fragment_layout(path, prim_name):
+def to_fragment_layout(path):
     """Rewrite the file Blender wrote at path, in place. Returns notes on what it changed."""
     layer = Sdf.Layer.FindOrOpen(path)
     layer.Reload(force=True)                         # Blender wrote it with the same USD: drop any cached copy
     stage = Usd.Stage.Open(layer)
     notes = []
     root = stage.GetPrimAtPath("/Root")
-    group = stage.GetPrimAtPath(f"/Root/{prim_name}")
-    if not root or not group:
-        raise ValueError(f"Blender's export has no /Root/{prim_name}: did the collection export anything?")
+    if not root or not root.GetChildren():
+        raise ValueError("Blender's export has nothing under /Root: did the collection export anything?")
 
-    # The axis conversion: off /Root and the collection prim, into the objects.
-    for p in (root, group):
-        m = UsdGeom.Xformable(p).GetLocalTransformation() if p.IsA(UsdGeom.Xformable) else Gf.Matrix4d(1)
-        if m != Gf.Matrix4d(1):
-            _push_down(p, m)
-            notes.append(f"moved the Z-up to Y-up rotation from {p.GetPath()} into the objects below it")
-        if p.IsA(UsdGeom.Xformable):
-            _set_local(p, Gf.Matrix4d(1))
+    # The axis conversion: off /Root, into the objects.
+    m = UsdGeom.Xformable(root).GetLocalTransformation() if root.IsA(UsdGeom.Xformable) else Gf.Matrix4d(1)
+    if m != Gf.Matrix4d(1):
+        _push_down(root, m)
+        notes.append("moved the Z-up to Y-up rotation from /Root into the objects below it")
+    if root.IsA(UsdGeom.Xformable):
+        _set_local(root, Gf.Matrix4d(1))
 
     # Materials and bindings out; the slots' GeomSubsets stay.
     materials = [p.GetPath() for p in stage.Traverse() if p.IsA(UsdShade.Material)]
@@ -113,18 +114,42 @@ def to_fragment_layout(path, prim_name):
 
     notes += _undo_duplicate_names(layer)
 
-    # /Root: untyped, carrying nothing; the front door types the prim it lands on. The collection prim:
-    # carries nothing either.
+    notes += _colour_space_off_root(layer)
+
+    # /Root: untyped, carrying nothing; the front door types the prim it lands on.
     rs = layer.GetPrimAtPath("/Root")
     rs.ClearInfo("typeName")
-    for spec in (rs, layer.GetPrimAtPath(f"/Root/{prim_name}")):
-        if spec.HasInfo("customData"):
-            spec.ClearInfo("customData")
+    if rs.HasInfo("customData"):
+        rs.ClearInfo("customData")
     layer.defaultPrim = "Root"
     stage.SetMetadata("upAxis", UsdGeom.Tokens.y)
     stage.SetMetadata("metersPerUnit", 1.0)
     layer.Save()
     return notes
+
+
+FALLBACK_COLOUR_SPACE = "lin_rec709_scene"
+
+
+def _colour_space_off_root(layer):
+    """Blender authors its colour space on the root prim it writes into. A data file's /Root carries nothing,
+    so: drop it when it's USD's fallback (it changes nothing), else give each object below it the same."""
+    rs = layer.GetPrimAtPath("/Root")
+    attr = rs.attributes.get("colorSpace:name")
+    if attr is None:
+        _drop_api(rs, "ColorSpaceAPI")
+        return []
+    space = attr.default
+    rs.RemoveProperty(attr)
+    _drop_api(rs, "ColorSpaceAPI")
+    if not space or space == FALLBACK_COLOUR_SPACE:
+        return []
+    for child in rs.nameChildren:
+        if "colorSpace:name" not in child.attributes:
+            child.SetInfo("apiSchemas", Sdf.TokenListOp.Create(prependedItems=["ColorSpaceAPI"]))
+            a = Sdf.AttributeSpec(child, "colorSpace:name", Sdf.ValueTypeNames.Token, variability=Sdf.VariabilityUniform)
+            a.default = space
+    return [f"moved the colour space {space} from /Root onto the objects below it"]
 
 
 def _undo_duplicate_names(layer):
@@ -170,7 +195,7 @@ def prim_names(path):
     names = []
 
     def visit(p):
-        if p.IsPrimPath() and p.pathElementCount > 2:
+        if p.IsPrimPath() and p.pathElementCount > 1:
             names.append(p.name)
     layer.Traverse(Sdf.Path.absoluteRootPath, visit)
     return names

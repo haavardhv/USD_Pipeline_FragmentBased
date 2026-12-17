@@ -37,6 +37,70 @@ def _rotation(m):
     return r
 
 
+TIGHT_BOUNDS_LIMIT = 50000      # boundable prims; past this, bounds come from extents, as usdview's do
+
+
+def tight_bound(prims, purposes, time):
+    """The world box around what prims draw, from their points: a rotated mesh's box hugs it, where USD's
+    own bounds wrap its rotated extent box and grow. An unloaded payload counts with its extentsHint. None
+    past TIGHT_BOUNDS_LIMIT, so a heavy scene falls back to usdview's bounds."""
+    from pxr import Gf, Usd, UsdGeom
+    box, n = Gf.Range3d(), 0
+    xf = UsdGeom.XformCache(time)
+    allowed = set(purposes)
+    order = list(UsdGeom.Imageable.GetOrderedPurposeTokens())    # extentsHint holds one box per purpose
+    hinted = set()
+
+    def from_hint(p):
+        """An unloaded prim counts through the nearest extentsHint at or above it."""
+        a = p
+        while a and not a.IsPseudoRoot():
+            attr = UsdGeom.ModelAPI(a).GetExtentsHintAttr()
+            if attr.HasAuthoredValue():
+                if a.GetPath() in hinted:
+                    return
+                hinted.add(a.GetPath())
+                ext, world = attr.Get(time) or [], xf.GetLocalToWorldTransform(a)
+                for i in range(0, len(ext) - 1, 2):
+                    if i // 2 < len(order) and order[i // 2] in allowed:
+                        r = Gf.BBox3d(Gf.Range3d(Gf.Vec3d(ext[i]), Gf.Vec3d(ext[i + 1])), world)
+                        box.UnionWith(r.ComputeAlignedRange())
+                return
+            a = a.GetParent()
+
+    pred = Usd.TraverseInstanceProxies(Usd.PrimIsActive & Usd.PrimIsDefined & ~Usd.PrimIsAbstract)
+    for top in prims:
+        if not top or not top.IsActive():
+            continue
+        it = iter(Usd.PrimRange(top, pred))
+        for p in it:
+            if not p.IsLoaded():
+                from_hint(p)
+                it.PruneChildren()
+                continue
+            if not p.IsA(UsdGeom.Imageable):
+                continue
+            img = UsdGeom.Imageable(p)
+            if img.GetVisibilityAttr().Get(time) == UsdGeom.Tokens.invisible:
+                it.PruneChildren()
+                continue
+            if not (p.IsA(UsdGeom.Gprim) or p.IsA(UsdGeom.PointInstancer)):
+                continue
+            if img.ComputePurpose() not in allowed:
+                it.PruneChildren()
+                continue
+            n += 1
+            if n > TIGHT_BOUNDS_LIMIT:
+                return None
+            ext = UsdGeom.Boundable.ComputeExtentFromPlugins(UsdGeom.Boundable(p), time,
+                                                             xf.GetLocalToWorldTransform(p))
+            if ext:
+                box.UnionWith(Gf.Range3d(Gf.Vec3d(ext[0]), Gf.Vec3d(ext[1])))
+            if p.IsA(UsdGeom.PointInstancer):
+                it.PruneChildren()                   # its prototypes count through the instancer
+    return box
+
+
 def nav_stage_view():
     """usdview's StageView, with the camera on plain drags, picking on Ctrl+click, and navigation about
     the point under the pointer (see the module's docstring)."""
@@ -47,6 +111,32 @@ def nav_stage_view():
 
         class NavStageView(StageView):
             around_pointer = True         # Auto Depth and Zoom to Mouse Position; off: usdview's own
+
+            # ---------------------------------------------------------- bounds
+            def _tight(self, prims, fallback):
+                m = self._dataModel
+                try:
+                    r = tight_bound(prims, m.includedPurposes, m.currentFrame)
+                except Exception:
+                    r = None
+                if r is None:
+                    return fallback()
+                return Gf.BBox3d(r) if not r.IsEmpty() else Gf.BBox3d()
+
+            def getStageBBox(self):
+                """The box drawn and framed: tight around what's drawn (see tight_bound)."""
+                m = self._dataModel
+                if not m.stage:
+                    return StageView.getStageBBox(self)
+                bbox = self._tight([m.stage.GetPseudoRoot()], lambda: StageView.getStageBBox(self))
+                if bbox.GetRange().IsEmpty() or self._isInfiniteBBox(bbox):
+                    bbox = self._getEmptyBBox()
+                return bbox
+
+            def getSelectionBBox(self):
+                prims = [n for n in self._dataModel.selection.getLCDPrims()
+                         if n.IsActive() and not n.IsInPrototype()]
+                return self._tight(prims, lambda: StageView.getSelectionBBox(self))
 
             # ---------------------------------------------------------- points under the pointer
             def hit_at(self, x, y):
