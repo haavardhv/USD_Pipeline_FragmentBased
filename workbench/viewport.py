@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (QButtonGroup, QFrame, QHBoxLayout, QLabel, QMenu,
                                QVBoxLayout, QWidget)
 
 import theme
+from bounds import tight_bound
 
 PURPOSES = ("proxy", "render", "guide")
 _nav_class = None
@@ -35,70 +36,6 @@ def _rotation(m):
     r = Gf.Matrix4d(m)
     r.SetTranslateOnly(Gf.Vec3d(0))
     return r
-
-
-TIGHT_BOUNDS_LIMIT = 50000      # boundable prims; past this, bounds come from extents, as usdview's do
-
-
-def tight_bound(prims, purposes, time):
-    """The world box around what prims draw, from their points: a rotated mesh's box hugs it, where USD's
-    own bounds wrap its rotated extent box and grow. An unloaded payload counts with its extentsHint. None
-    past TIGHT_BOUNDS_LIMIT, so a heavy scene falls back to usdview's bounds."""
-    from pxr import Gf, Usd, UsdGeom
-    box, n = Gf.Range3d(), 0
-    xf = UsdGeom.XformCache(time)
-    allowed = set(purposes)
-    order = list(UsdGeom.Imageable.GetOrderedPurposeTokens())    # extentsHint holds one box per purpose
-    hinted = set()
-
-    def from_hint(p):
-        """An unloaded prim counts through the nearest extentsHint at or above it."""
-        a = p
-        while a and not a.IsPseudoRoot():
-            attr = UsdGeom.ModelAPI(a).GetExtentsHintAttr()
-            if attr.HasAuthoredValue():
-                if a.GetPath() in hinted:
-                    return
-                hinted.add(a.GetPath())
-                ext, world = attr.Get(time) or [], xf.GetLocalToWorldTransform(a)
-                for i in range(0, len(ext) - 1, 2):
-                    if i // 2 < len(order) and order[i // 2] in allowed:
-                        r = Gf.BBox3d(Gf.Range3d(Gf.Vec3d(ext[i]), Gf.Vec3d(ext[i + 1])), world)
-                        box.UnionWith(r.ComputeAlignedRange())
-                return
-            a = a.GetParent()
-
-    pred = Usd.TraverseInstanceProxies(Usd.PrimIsActive & Usd.PrimIsDefined & ~Usd.PrimIsAbstract)
-    for top in prims:
-        if not top or not top.IsActive():
-            continue
-        it = iter(Usd.PrimRange(top, pred))
-        for p in it:
-            if not p.IsLoaded():
-                from_hint(p)
-                it.PruneChildren()
-                continue
-            if not p.IsA(UsdGeom.Imageable):
-                continue
-            img = UsdGeom.Imageable(p)
-            if img.GetVisibilityAttr().Get(time) == UsdGeom.Tokens.invisible:
-                it.PruneChildren()
-                continue
-            if not (p.IsA(UsdGeom.Gprim) or p.IsA(UsdGeom.PointInstancer)):
-                continue
-            if img.ComputePurpose() not in allowed:
-                it.PruneChildren()
-                continue
-            n += 1
-            if n > TIGHT_BOUNDS_LIMIT:
-                return None
-            ext = UsdGeom.Boundable.ComputeExtentFromPlugins(UsdGeom.Boundable(p), time,
-                                                             xf.GetLocalToWorldTransform(p))
-            if ext:
-                box.UnionWith(Gf.Range3d(Gf.Vec3d(ext[0]), Gf.Vec3d(ext[1])))
-            if p.IsA(UsdGeom.PointInstancer):
-                it.PruneChildren()                   # its prototypes count through the instancer
-    return box
 
 
 def nav_stage_view():

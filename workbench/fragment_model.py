@@ -19,6 +19,7 @@ from dataclasses import dataclass, field
 
 from pxr import Sdf, Usd, UsdGeom, Vt
 
+from bounds import extents_hint
 from entity_model import TOKEN, Project
 from dependency_model import single_file
 
@@ -64,6 +65,27 @@ def bound_prims(path):
                 tuple(str(t) for t in spec.targetPathList.GetAddedOrExplicitItems())
     L.Traverse(Sdf.Path.absoluteRootPath, visit)
     return out
+
+
+
+def _describe(variant, purpose, purposes=True):
+    """'variant damaged, purpose render', 'no variant, no purpose': what a row or a file says it is."""
+    v = f"variant {variant}" if variant else "no variant"
+    if not purposes:
+        return v
+    return f"{v}, {'purpose ' + purpose if purpose else 'no purpose'}"
+
+
+def _difference(published, row, purposes=True):
+    """Only what differs between what a file says it is and what its row says: ('purpose render',
+    'purpose proxy'). A variant that agrees isn't mentioned."""
+    keys = ("variant", "purpose") if purposes else ("variant",)
+    was, now = [], []
+    for k, a, b in zip(keys, published, row):
+        if a != b:
+            was.append(f"{k} {a}" if a else f"no {k}")
+            now.append(f"{k} {b}" if b else f"no {k}")
+    return ", ".join(was), ", ".join(now)
 
 
 @dataclass
@@ -407,17 +429,16 @@ class FrontDoor:
         return out
 
     def compute_extents(self):
-        """extentsHint per variant from the geometry itself, one pair per purpose, as USD defines it."""
+        """extentsHint per variant from the geometry's points, one pair per purpose, as USD defines it."""
         stage, _layer = self.compose(load=True, with_extents=False)
         root = stage.GetPrimAtPath("/Root")
-        purposes = [UsdGeom.Tokens.default_, UsdGeom.Tokens.render, UsdGeom.Tokens.proxy, UsdGeom.Tokens.guide]
         out = {}
         for vs, v in self.extent_keys():
             if vs:
                 root.GetVariantSets().SetSelection(vs, v)
             # earliest time: Houdini often writes geometry as a single time sample, with no default value
-            hint = UsdGeom.ModelAPI(root).ComputeExtentsHint(UsdGeom.BBoxCache(Usd.TimeCode.EarliestTime(), purposes))
-            out[(vs, v)] = fill_empty_pairs([tuple(x) for x in hint])
+            # from the points, so a rotated mesh doesn't inflate the box (see bounds.py)
+            out[(vs, v)] = fill_empty_pairs(extents_hint(root, Usd.TimeCode.EarliestTime()))
         for vs, d in self.defaults.items():
             root.GetVariantSets().SetSelection(vs, d)
         self.extents = out
@@ -481,18 +502,25 @@ class FrontDoor:
                 out.append(("error", f"{n}: a {self.type} has no purposes. Clear the purpose."))
             elif f.purpose not in ("",) + PURPOSES:
                 out.append(("error", f"{n}: purpose is render, proxy or empty."))
-            elif f.purpose and f.lands_on.split("/")[-1].lower() != f.purpose:
-                out.append(("warning", f"{n}: purpose {f.purpose}, but it lands on {f.lands_on}."))
+            elif self.bounds and f.lands_on != self.default_lands(f):
+                where = self.default_lands(f) or "/Root"
+                out.append(("warning", f"{n} lands on {f.lands_on or '/Root'}, but a file with "
+                                       f"{_describe(f.variant, f.purpose, self.purposes)} lands on {where}."))
             key = (f.variant_set, f.variant, f.lands_on)
             if key in slots:
                 out.append(("error", f"{n} and {slots[key]} both land on {f.lands_on}"
                                      + (f" in {f.variant_set}={f.variant}." if f.variant else ".")))
             slots[key] = n
             m = f.meta
+            published = None                 # what the file says it is: its metadata, else its name
             if any(k in m for k in ("variant", "purpose")):
-                if (m.get("variant", ""), m.get("purpose", "")) != (f.variant, f.purpose):
-                    out.append(("warning", f"{n}: its metadata says variant '{m.get('variant', '')}', purpose "
-                                           f"'{m.get('purpose', '')}'; the row says '{f.variant}', '{f.purpose}'."))
+                published = (m.get("variant", ""), m.get("purpose", ""))
+            disagrees = published is not None and published != (f.variant, f.purpose)
+            if disagrees:
+                was, now = _difference(published, (f.variant, f.purpose), self.purposes)
+                out.append(("warning", f"{n} was published with {was}; this row gives it {now}. The front door "
+                                       f"follows the row. To make the file agree, republish it with {now}, or "
+                                       "set the row back."))
             if f.source == "filename":
                 out.append(("warning", f"{n}: {'variant and purpose were' if self.purposes else 'the variant was'} "
                                        "guessed from the filename. Confirm the row."))
@@ -501,8 +529,9 @@ class FrontDoor:
             expected = f"{self.name}_{self.type}_{(f.variant or 'default').lower()}" + (f"_{f.purpose}" if f.purpose else "")
             if self.on_root:
                 expected = f"{self.name}_{self.type}_{f.variant.lower()}" if f.variant else os.path.splitext(n)[0]
-            if os.path.splitext(n)[0] != expected:
-                out.append(("warning", f"{n}: by the naming pattern this file would be {expected}{os.path.splitext(n)[1]}."))
+            if os.path.splitext(n)[0] != expected and not disagrees:     # one cause, one message
+                out.append(("warning", f"{n} is named off the pattern: for {_describe(f.variant, f.purpose, self.purposes)} "
+                                       f"it would be {expected}{os.path.splitext(n)[1]}."))
         for vs, variants in self.variant_sets().items():
             lands = {v: sorted(f.lands_on for f in used if f.variant_set == vs and f.variant == v) for v in variants}
             if len({tuple(x) for x in lands.values()}) > 1:

@@ -764,6 +764,12 @@ class FrontDoorEditor(Document):
     def purpose_changed(self, row, value):
         f = self.fd.files[row]
         f.purpose, f.source = value, "manual"
+        if self.fd.bounds:                   # where a geo or scatter file lands follows from its purpose
+            f.lands_on = self.fd.default_lands(f)
+            self.table.blockSignals(True)
+            if self.table.item(row, 5):
+                self.table.item(row, 5).setText(f.lands_on or "/Root")
+            self.table.blockSignals(False)
         self.changed()
 
     def default_changed(self, vs, value):

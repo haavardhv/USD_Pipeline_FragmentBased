@@ -134,7 +134,7 @@ The prim tree and the viewport side by side, with the variant sets under the tre
 - **Drag** to orbit, **Shift-drag** or **middle-drag** to pan, **right-drag** or the **wheel** to zoom. usdview's Alt combinations still work. **Ctrl+click** picks a prim: it's selected in the tree, and the details panel (`N`) explains it. Picking in the tree highlights it in the view.
 - **Orbit at Pointer** (on by default) works like Blender's Auto Depth and Zoom to Mouse Position: orbiting turns about the surface under the pointer, zooming moves towards it, and panning keeps it under the pointer. Over empty space, orbit uses the camera's centre and zoom the point under the pointer at that depth.
 - **Clipping** follows what's in view: the near and far planes come from the scene's bounds and the closest surface, and framing scales to the scene, so a 2 cm object frames as closely as a set. The bounding box follows the variant shown.
-- It follows edits while keeping the camera. It's a GL preview, not Karma: MaterialX looks approximate. Its bounding box hugs what's drawn: each mesh's points are taken to world space, so a rotated mesh gets a tight box, where USD's own bounds wrap its rotated extent box and grow. An unloaded payload counts with its `extentsHint`, and past 50,000 meshes and instancers the box falls back to USD's bounds. Framing uses the same box.
+- It follows edits while keeping the camera. It's a GL preview, not Karma: MaterialX looks approximate. Its bounding box hugs what's drawn (`bounds.py`, which the assembler uses for `extentsHint` too): each mesh's points are taken to world space, so a rotated mesh gets a tight box, where USD's own bounds wrap its rotated extent box and grow. An unloaded payload counts with its `extentsHint`, and past 50,000 meshes and instancers the box falls back to USD's bounds. Framing uses the same box.
 
 The details panel (`N`) lists the picked prim's **opinions**: every layer with something to say about it, strongest first, each with the Houdini icon of the arc that brought it in. Arcs that reach the prim without saying anything are listed below.
 
@@ -169,6 +169,7 @@ In a shot, prims the set already defines are written as `over`, so a shot never 
 ## Files
 
 - `entity_model.py`: reading, checking and writing entity files. No GUI, so it can be tested and used by scripts.
+- `bounds.py`: bounds from the geometry's points, for the viewport's box and the front door's `extentsHint`.
 - `fragment_model.py`: the same for fragment front doors.
 - `untype_roots.py <content root>`: clears the type on `/Root` of every geo and scatter data file published while the rule was a Scope root, then checks that every entity composes the same. `--dry-run` lists them first. Run it with Houdini and usdview closed.
 - `rename.py`: renames a fragment, an entity or prims in one layer, and re-points every path in the tree that refers to them. Used by scripts for now; not in the workbench yet.
