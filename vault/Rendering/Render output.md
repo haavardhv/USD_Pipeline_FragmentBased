@@ -20,6 +20,7 @@ $OUTPUT/
         │       ├── <shot>_3d_greybox_v###.####.jpg                   or a Storm greybox
         │       ├── <shot>_3d_greybox_v###.mp4                        its movie, if made
         │       ├── session.usda                                      the greybox's clay
+        │       ├── worklight.png                                     its dome work light, if used
         │       ├── manifest.json
         │       └── husk.log | usdrecord.log
         ├── comp/
@@ -45,7 +46,7 @@ $OUTPUT/
 - `manifest.json` says what made the frames: the shot file relative to `$PROJECT`, the SVN revision of the checkout, the render settings prim, the camera, resolution, products and their vars, the frame range, the husk command, the OCIO config, user, machine, start and end times, exit code, frames written and a status (`running`, `done`, `failed`, `stopped`).
 - `husk.log` or `usdrecord.log` is the renderer's own output for that render, and ffmpeg's when it made a movie.
 - A Karma render is scene-linear ACEScg EXR. A Storm greybox is a viewport capture: sRGB JPEG, never graded, and its movie is H.264 at the shot's frame rate, each frame held for the render's step.
-- A greybox draws every surface in one grey through `session.usda`, a session layer that binds a clay material on `/World`, stronger than every binding below it. It is part of that render only: no published file changes.
+- A greybox draws every surface in one grey through `session.usda`, a session layer that binds a clay material on `/World`, stronger than every binding below it. Lit by the dome work light or a camera light only, the same layer deactivates `/World/Lighting`; the dome work light is a plain white DomeLight in that layer, its texture `worklight.png`. It is part of that render only: no published file changes.
 - Comp and encode come from the earlier research and have no tool yet. Only `3d/` is written today, by the [[Render queue]]. A greybox movie stays beside its frames: it is a preview of a 3d version, not an encode of a comp.
 
 ## Open

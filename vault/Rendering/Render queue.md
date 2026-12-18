@@ -22,8 +22,8 @@ runs         Karma     husk --settings <Name> -f -n -i -o <one path per product>
                          [--disableCameraLight] <shot> <frames>.####.jpg
              movie     ffmpeg, H.264, after the greybox frames are done
 job          Karma     shot, settings, frames, version, engine, skip existing, extra arguments
-             greybox   shot, frames, version, proxies or render geometry, the shot's lights or a camera light,
-                         width, complexity, movie, extra arguments
+             greybox   shot, frames, version, proxies or render geometry, light (a dome work light, the
+                         shot's, a camera light only, or both), width, complexity, movie, extra arguments
 opens from   render_queue.bat, or a shot file or the project folder dropped on it
 ```
 
@@ -34,6 +34,8 @@ opens from   render_queue.bat, or a shot file or the project folder dropped on i
 - Test frame renders the shot's first frame into a temporary folder, to check husk starts and is licensed before anything goes into `$OUTPUT`.
 - For a husk under a Steam library it sets `SteamAppId` to Houdini Indie's, as Steam does for programs it starts, so the Steam licence applies. Steam has to be running.
 - It sets `PROJECT`, `OUTPUT` and, when the project keeps one in `houdini/ocio/`, `OCIO` for husk.
+- usdrecord can turn off its own camera light but not the scene's, so a greybox lit by the dome work light or the camera light only deactivates `/World/Lighting` in its session layer. Lights outside `/World/Lighting` stay on.
+- The dome work light, the default, is Houdini's Dome Light work light: a plain white dome, added by the session layer. Storm lights with a dome but casts no shadows from it.
 - A greybox ignores render settings, so it works on any shot with a camera. Its resolution follows the camera's aspect from the width given.
 - It runs in the [[Workbench]]'s Python environment and takes its look. The greybox needs the viewport environment (`setup_viewport.bat`), which brings usdrecord and ffmpeg.
 

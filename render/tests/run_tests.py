@@ -298,7 +298,7 @@ def test_storm(root, tool_dir):
     s1 = hj.list_shots(root)[0]
     out = os.path.join(root, "_out_storm")
     ff = (hj.find_ffmpeg() or [""])[0]
-    opts = hj.StormOptions("proxy", False, 1280, "low", True, ff, s1.fps)
+    opts = hj.StormOptions("proxy", "scene", 1280, "low", True, ff, s1.fps)
     job = hj.Job(s1, None, out, rec, 1001, 1010, renderer=hj.STORM, storm=opts)
     prog, args = job.program()
     script = os.path.join(os.path.dirname(rec), "usdrecord")
@@ -319,6 +319,50 @@ def test_storm(root, tool_dir):
     stepped = hj.Job(s1, None, out, rec, 1001, 1010, step=3, renderer=hj.STORM, storm=opts)
     check(stepped.args()[stepped.args().index("--frames") + 1] == "1001:1010x3", "a step becomes usdrecord's x")
 
+    cam_only = hj.Job(s1, None, out, rec, 1001, 1010, renderer=hj.STORM,
+                      storm=hj.StormOptions("proxy", "camera", fps=24))
+    both = hj.Job(s1, None, out, rec, 1001, 1010, renderer=hj.STORM, storm=hj.StormOptions("proxy", "both", fps=24))
+    check("--disableCameraLight" not in cam_only.args() and "--disableCameraLight" not in both.args(),
+          "camera light only, and both, keep usdrecord's camera light")
+    lit = Sdf.Layer.CreateAnonymous("lit.usda")
+    lit.ImportFromString('''#usda 1.0
+def Xform "World" {
+    def Scope "Lighting" {
+        def Xform "Natural" {
+            def DomeLight "Sky" {
+            }
+        }
+    }
+}''')
+    dome = hj.Job(s1, None, out, rec, 1001, 1010, renderer=hj.STORM, storm=hj.StormOptions("proxy", "dome", fps=24))
+    check(hj.StormOptions().light == "dome" and "--disableCameraLight" in dome.args(),
+          "the dome work light is the default, without the camera light")
+    dome.version = 9
+    dome.write_session(9)
+    sess_path = dome.session_path(9)
+    sess = Sdf.Layer.FindOrOpen(sess_path)
+    st = Usd.Stage.Open(lit, sess)
+    work = st.GetPrimAtPath("/RenderQueueClay/WorkDome")
+    tex = work.GetAttribute("inputs:texture:file").Get() if work else None
+    check(work and work.GetTypeName() == "DomeLight" and tex and os.path.isfile(tex.resolvedPath),
+          "the dome work light is in the session layer, its white texture beside it")
+    check(not st.GetPrimAtPath("/World/Lighting").IsActive(), "with the dome work light, the shot's lights are off")
+    png = open(os.path.join(dome.folder(9), hj.WORKLIGHT), "rb").read()
+    check(png[:8] == b"\x89PNG\r\n\x1a\n", "the work light texture is a PNG")
+    try:
+        from PySide6.QtGui import QImage
+        img = QImage(os.path.join(dome.folder(9), hj.WORKLIGHT))
+        check(img.width() == 64 and img.pixelColor(10, 10).lightness() == 255, "and it reads as plain white")
+    except ImportError:
+        pass
+    shutil.rmtree(dome.folder(9))
+    for scene_lights, what in ((True, "the shot's lights stay on"), (False, "camera light only switches them off")):
+        sess = Sdf.Layer.CreateAnonymous(".usda")
+        sess.ImportFromString(hj.clay_session_layer(scene_lights))
+        st = Usd.Stage.Open(lit, sess)
+        dome = st.GetPrimAtPath("/World/Lighting/Natural/Sky")
+        check(bool(dome) == scene_lights and st.GetPrimAtPath("/World/Lighting").IsActive() == scene_lights,
+              f"{what}: the dome light is {'there' if scene_lights else 'inactive'}")
     L = Sdf.Layer.CreateAnonymous(".usda")
     check(L.ImportFromString(hj.clay_session_layer()), "the clay session layer parses")
     from pxr import UsdShade

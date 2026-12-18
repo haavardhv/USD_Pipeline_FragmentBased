@@ -353,8 +353,10 @@ class Window(QMainWindow):
         self.purpose_combo.addItem("Proxies", "proxy")
         self.purpose_combo.addItem("Render geometry", "render")
         self.light_combo = QComboBox()
-        self.light_combo.addItem("The shot's lights", False)
-        self.light_combo.addItem("Camera light", True)
+        self.light_combo.addItem("Dome work light", "dome")
+        self.light_combo.addItem("The shot's lights", "scene")
+        self.light_combo.addItem("Camera light only", "camera")
+        self.light_combo.addItem("The shot's lights and a camera light", "both")
         self.width_spin = QSpinBox(minimum=128, maximum=8192, singleStep=64, suffix=" px wide")
         self.width_spin.setValue(1280)
         self.complexity_combo = QComboBox()
@@ -560,10 +562,9 @@ class Window(QMainWindow):
         """The renderer and Storm options as they were last time."""
         st = self.settings
         for combo, key in ((self.renderer_combo, "renderer"), (self.purpose_combo, "storm_purpose"),
-                           (self.complexity_combo, "storm_complexity")):
+                           (self.complexity_combo, "storm_complexity"), (self.light_combo, "storm_light")):
             i = combo.findData(st.value(key, combo.currentData()))
             combo.setCurrentIndex(max(i, 0))
-        self.light_combo.setCurrentIndex(1 if st.value("storm_camera_light", "false") in (True, "true") else 0)
         self.width_spin.setValue(int(st.value("storm_width", 1280)))
         self.movie_check.setChecked(st.value("storm_movie", "true") in (True, "true"))
         self._renderer_changed()
@@ -573,7 +574,7 @@ class Window(QMainWindow):
         st.setValue("renderer", self.renderer_combo.currentData())
         st.setValue("storm_purpose", self.purpose_combo.currentData())
         st.setValue("storm_complexity", self.complexity_combo.currentData())
-        st.setValue("storm_camera_light", bool(self.light_combo.currentData()))
+        st.setValue("storm_light", self.light_combo.currentData())
         st.setValue("storm_width", self.width_spin.value())
         st.setValue("storm_movie", self.movie_check.isChecked())
 
@@ -768,7 +769,7 @@ class Window(QMainWindow):
             version = self.version_spin.value()
         opts = None
         if storm:
-            opts = hj.StormOptions(self.purpose_combo.currentData(), bool(self.light_combo.currentData()),
+            opts = hj.StormOptions(self.purpose_combo.currentData(), self.light_combo.currentData(),
                                    self.width_spin.value(), self.complexity_combo.currentData(),
                                    self.movie_check.isChecked(), self.ffmpeg_combo.currentText().strip(), shot.fps)
         job = hj.Job(shot, settings, output, exe, start, end, self.step_spin.value(), version,
@@ -812,7 +813,10 @@ class Window(QMainWindow):
                 lines.append(f"         v{v:03d} already holds files: they will be overwritten.")
             lines += [f"File     {os.path.basename(o)}" for o in job.outputs(v)]
             if storm:
-                lines.append(f"Session  {hj.SESSION}  (clay on every surface, this render only)")
+                off = {"camera": ", the shot's lights off",
+                       "dome": f", a white dome work light ({hj.WORKLIGHT}) instead of the shot's lights"}.get(
+                    job.storm.light, "")
+                lines.append(f"Session  {hj.SESSION}  (clay on every surface{off}; this render only)")
                 if job.wants_movie:
                     lines.append(f"Movie    {os.path.basename(job.movie_path(v))}  at {job.storm.fps:g} fps")
             lines += ["", "Command", job.command_line(v)]

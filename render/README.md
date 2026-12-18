@@ -48,7 +48,9 @@ The Storm greybox draws the shot the way the workbench viewport does, through th
 every surface the same grey: seconds per frame instead of minutes. It needs no render settings.
 
 - **Geometry**: proxies (fast; an asset without a proxy shows its default geometry only) or render geometry.
-- **Light**: the shot's own lights, or a camera light that follows the camera.
+- **Light**: a **dome work light** (the default, like Houdini's Dome Light work light: an even white dome,
+  with the shot's lights off), the shot's own lights, a camera light only (the session layer switches
+  `/World/Lighting` off, dome light included), or both.
 - **Size** is the width; the height follows the camera. **Complexity** is subdivision, as in usdview.
 - **Make an MP4** runs ffmpeg once the frames are done: H.264 at the shot's frame rate, beside the frames.
 

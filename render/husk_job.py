@@ -17,7 +17,9 @@ import re
 import shlex
 import shutil
 import socket
+import struct
 import subprocess
+import zlib
 
 from pxr import Sdf, Usd, UsdGeom, UsdRender
 
@@ -30,6 +32,10 @@ MOVIE_EXT = "mp4"
 SESSION = "session.usda"              # the clay session layer a Storm render used, kept beside its frames
 LOG = {KARMA: "husk.log", STORM: "usdrecord.log"}
 CLAY_GREY = 0.5                       # the clay's diffuse colour, linear
+LIGHTING = "/World/Lighting"          # where every shot's lights live (World scene graph)
+LIGHTS = ("dome", "scene", "camera", "both")  # a greybox's light: a white dome work light (as Houdini's
+                                              # viewport offers), the shot's, a camera light only, or both
+WORKLIGHT = "worklight.png"           # the dome work light's texture: plain white, kept beside session.usda
 SHOT_CAMERA = "/World/Cameras/Main"   # every shot's one camera (World scene graph)
 RENDER_SCOPE = "/Render"
 STEAM_APPID = "502570"                # Houdini Indie on Steam
@@ -431,10 +437,10 @@ def svn_revision(project_root):
 class StormOptions:
     """How a Storm greybox renders: which geometry, which light, how big, and whether to make a movie."""
 
-    def __init__(self, purpose="proxy", camera_light=False, width=1280, complexity="low", movie=True,
+    def __init__(self, purpose="proxy", light="dome", width=1280, complexity="low", movie=True,
                  ffmpeg="", fps=24.0):
         self.purpose = purpose                         # proxy or render: the geometry drawn besides default
-        self.camera_light = camera_light               # False: the shot's own lights only
+        self.light = light if light in LIGHTS else "dome"
         self.width = int(width)
         self.complexity = complexity
         self.movie = movie
@@ -442,7 +448,7 @@ class StormOptions:
         self.fps = float(fps or 24.0)
 
     def as_dict(self):
-        return {"purpose": self.purpose, "camera_light": self.camera_light, "width": self.width,
+        return {"purpose": self.purpose, "light": self.light, "width": self.width,
                 "complexity": self.complexity, "movie": self.movie, "fps": self.fps}
 
 
@@ -545,7 +551,7 @@ class Job:
              "--purposes", o.purpose, "--complexity", o.complexity, "--imageWidth", str(o.width),
              "--colorCorrectionMode", "sRGB",
              "--sessionLayer", self.session_path(version).replace("\\", "/")]
-        if not o.camera_light:
+        if o.light in ("scene", "dome"):
             a.append("--disableCameraLight")
         if self.extra_args.strip():
             a += split_args(self.extra_args)
@@ -576,11 +582,17 @@ class Job:
         return subprocess.list2cmdline([prog] + args)
 
     def write_session(self, version):
-        """The clay: one grey UsdPreviewSurface bound on /World, stronger than every binding below it. It is
-        a session layer, so it belongs to this render alone and no published file changes."""
-        os.makedirs(self.folder(version), exist_ok=True)
+        """The clay: one grey UsdPreviewSurface bound on /World, stronger than every binding below it. Lit by
+        the dome work light or the camera light only, /World/Lighting is switched off too, and the dome gets
+        its white texture beside the layer. It is a session layer, so it belongs to this render alone and no
+        published file changes."""
+        folder = self.folder(version)
+        os.makedirs(folder, exist_ok=True)
+        light = self.storm.light
+        if light == "dome":
+            write_white_png(os.path.join(folder, WORKLIGHT))
         with open(self.session_path(version), "w", encoding="utf-8") as f:
-            f.write(clay_session_layer())
+            f.write(clay_session_layer(scene_lights=light in ("scene", "both"), dome=light == "dome"))
 
     def movie_command(self, version, list_path, frame_count):
         """ffmpeg reading the frames through a concat list, so a stepped range plays at the right speed.
@@ -661,15 +673,43 @@ class Job:
         return sum(1 for f in self.frames if f in done)
 
 
-def clay_session_layer():
+def write_white_png(path, width=64, height=32):
+    """A plain white 8-bit PNG, written without any imaging library: the dome work light's texture."""
+    row = b"\x00" + b"\xff" * (width * 3)
+    raw = zlib.compress(row * height, 9)
+
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xffffffff)
+    png = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)) +
+           chunk(b"IDAT", raw) + chunk(b"IEND", b""))
+    with open(path, "wb") as f:
+        f.write(png)
+
+
+def clay_session_layer(scene_lights=True, dome=False):
     g = CLAY_GREY
+    work_dome = f'''
+    def DomeLight "WorkDome"
+    {{
+        asset inputs:texture:file = @./{WORKLIGHT}@
+        float inputs:intensity = 1
+        color3f inputs:color = (1, 1, 1)
+    }}
+''' if dome else ""
+    lights_off = "" if scene_lights else f'''
+    over "{LIGHTING.rsplit("/", 1)[-1]}" (
+        active = false
+    )
+    {{
+    }}
+'''
     return f'''#usda 1.0
 (
     doc = "Render queue clay: every surface grey, for a Storm greybox. Used for this render only."
 )
 
 def Scope "RenderQueueClay"
-{{
+{{{work_dome}
     def Material "Clay"
     {{
         token outputs:surface.connect = </RenderQueueClay/Clay/Surface.outputs:surface>
@@ -692,7 +732,7 @@ over "World" (
     rel material:binding = </RenderQueueClay/Clay> (
         bindMaterialAs = "strongerThanDescendants"
     )
-}}
+{lights_off}}}
 '''
 
 
