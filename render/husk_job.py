@@ -1,0 +1,439 @@
+"""The render queue's logic, without any GUI: finding shots, reading what a shot renders with, building
+the output paths and the husk command, and writing the manifest. render_queue.py is the window on top.
+
+What goes where under $OUTPUT is the vault's Render output spec. The constants below are that spec as
+code: change the spec first, then these.
+"""
+import datetime
+import getpass
+import glob
+import json
+import os
+import re
+import shlex
+import shutil
+import socket
+import subprocess
+
+from pxr import Sdf, Usd, UsdGeom, UsdRender
+
+OUTPUT_KIND = "3d"                    # $OUTPUT/<sequence>/<shot>/<kind>/v###/
+FRAME_TOKEN = "$F4"                   # husk expands it in -o; four digits, as the spec says
+IMAGE_EXT = "exr"
+SHOT_CAMERA = "/World/Cameras/Main"   # every shot's one camera (World scene graph)
+RENDER_SCOPE = "/Render"
+STEAM_APPID = "502570"                # Houdini Indie on Steam
+MANIFEST = "manifest.json"
+LOG = "husk.log"
+SHOT_NAME = re.compile(r"^([a-z0-9]+)-([0-9]+)$")
+VERSION_DIR = re.compile(r"^v(\d{3,})$")
+
+
+# ------------------------------------------------------------------------------------------- project
+def find_project_root(path):
+    """The project tree's root: the nearest folder at or above path that holds fragment_types.json."""
+    d = os.path.abspath(path if os.path.isdir(path) else os.path.dirname(path))
+    while True:
+        if os.path.isfile(os.path.join(d, "fragment_types.json")):
+            return d
+        if os.path.dirname(d) == d:
+            raise ValueError(f"No fragment_types.json at or above {path}")
+        d = os.path.dirname(d)
+
+
+class Shot:
+    """One shot entity file: content/<project folder>/shots/<sequence>/<sequence>-<shot>.usda."""
+
+    def __init__(self, path, project_root):
+        self.path = os.path.abspath(path)
+        self.project_root = project_root
+        self.name = os.path.splitext(os.path.basename(path))[0]
+        self.sequence, self.number = SHOT_NAME.match(self.name).groups()
+        parts = os.path.relpath(self.path, os.path.join(project_root, "content")).replace(os.sep, "/").split("/")
+        self.folder = parts[0]                         # the project folder under content/
+        self.start = self.end = self.fps = None
+        self.read_range()
+
+    def read_range(self):
+        # Opened anonymously, so a layer kept in memory by an earlier read never hides an edit on disk.
+        layer = Sdf.Layer.OpenAsAnonymous(self.path)
+        if layer is None:
+            return
+        pr = layer.pseudoRoot
+        self.start = pr.GetInfo("startTimeCode") if pr.HasInfo("startTimeCode") else None
+        self.end = pr.GetInfo("endTimeCode") if pr.HasInfo("endTimeCode") else None
+        self.fps = pr.GetInfo("timeCodesPerSecond") if pr.HasInfo("timeCodesPerSecond") else None
+
+    @property
+    def rel(self):
+        return os.path.relpath(self.path, self.project_root).replace(os.sep, "/")
+
+
+def list_shots(project_root):
+    """Every shot in every project folder under content/, sorted by folder, sequence and shot."""
+    out = []
+    for path in glob.glob(os.path.join(project_root, "content", "*", "shots", "*", "*.usd*")):
+        name = os.path.splitext(os.path.basename(path))[0]
+        seq_dir = os.path.basename(os.path.dirname(path))
+        m = SHOT_NAME.match(name)
+        if m and m.group(1) == seq_dir and path.lower().endswith((".usda", ".usdc", ".usd")):
+            out.append(Shot(path, project_root))
+    out.sort(key=lambda s: (s.folder, s.sequence, s.number))
+    return out
+
+
+# --------------------------------------------------------------------------------------- render info
+class Product:
+    def __init__(self, path, product_name, var_names):
+        self.path = path
+        self.name = path.rsplit("/", 1)[-1]
+        self.product_name = product_name               # what the fragment itself says; replaced at render
+        self.vars = var_names
+
+
+class Settings:
+    def __init__(self, path, resolution, camera, products):
+        self.path = path
+        self.name = path.rsplit("/", 1)[-1]
+        self.resolution = resolution
+        self.camera = camera
+        self.products = products
+
+    @property
+    def descriptor(self):
+        return pascal_to_token(self.name)
+
+
+class RenderInfo:
+    """What a shot can render with: its render settings under /Render and whether its camera is there."""
+
+    def __init__(self, settings, camera_ok, problems):
+        self.settings = settings
+        self.camera_ok = camera_ok
+        self.problems = problems
+
+    def get(self, name):
+        return next((s for s in self.settings if s.name == name), None)
+
+
+def read_render_info(shot_path):
+    """Compose only /Render and /World/Cameras, with payloads unloaded, so a heavy set costs nothing."""
+    mask = Usd.StagePopulationMask([RENDER_SCOPE, "/World/Cameras"])
+    stage = Usd.Stage.OpenMasked(shot_path, mask, Usd.Stage.LoadNone)
+    stage.Reload()                                     # pick up files changed since an earlier read
+    t = Usd.TimeCode.EarliestTime()                    # Houdini writes values as a sample, not a default
+    settings, problems = [], []
+    scope = stage.GetPrimAtPath(RENDER_SCOPE)
+    for prim in scope.GetChildren() if scope else []:
+        if not prim.IsA(UsdRender.Settings):
+            continue
+        rs = UsdRender.Settings(prim)
+        res = rs.GetResolutionAttr().Get(t)
+        cams = [str(p) for p in rs.GetCameraRel().GetForwardedTargets()]
+        targets = list(rs.GetProductsRel().GetForwardedTargets())
+        if not targets:
+            targets = [c.GetPath() for c in prim.GetChildren() if c.IsA(UsdRender.Product)]
+        products = []
+        for tp in targets:
+            pp = stage.GetPrimAtPath(tp)
+            if not pp or not pp.IsA(UsdRender.Product):
+                problems.append(f"{prim.GetPath()}: product {tp} is not a RenderProduct.")
+                continue
+            rp = UsdRender.Product(pp)
+            pname = rp.GetProductNameAttr().Get(t)
+            var_names = [str(v).rsplit("/", 1)[-1] for v in rp.GetOrderedVarsRel().GetForwardedTargets()]
+            products.append(Product(str(tp), str(pname) if pname else "", var_names))
+        if not products:
+            problems.append(f"{prim.GetPath()} has no render products.")
+        if cams and cams[0] != SHOT_CAMERA:
+            problems.append(f"{prim.GetPath()} renders {cams[0]}, not the shot camera {SHOT_CAMERA}.")
+        settings.append(Settings(str(prim.GetPath()), tuple(res) if res else None, cams[0] if cams else None,
+                                 products))
+    cam = stage.GetPrimAtPath(SHOT_CAMERA)
+    camera_ok = bool(cam) and cam.IsA(UsdGeom.Camera)
+    if not camera_ok:
+        problems.append(f"No camera at {SHOT_CAMERA}: pick the shot's camera in the workbench.")
+    if not settings:
+        problems.append("No render settings under /Render: sublayer a render fragment into the shot or its set.")
+    del stage
+    return RenderInfo(settings, camera_ok, problems)
+
+
+def pascal_to_token(name):
+    """Final → final, AnimaticLow → animatic-low: a prim name back to a filename token."""
+    words = re.findall(r"[A-Z]+(?=[A-Z][a-z]|[0-9]|$)|[A-Z]?[a-z]+|[0-9]+", name)
+    return "-".join(w.lower() for w in words) or name.lower()
+
+
+# ------------------------------------------------------------------------------------------- output
+def shot_output_dir(output_root, shot):
+    return os.path.join(output_root, shot.sequence, shot.name, OUTPUT_KIND)
+
+
+def version_dir(output_root, shot, version):
+    return os.path.join(shot_output_dir(output_root, shot), f"v{version:03d}")
+
+
+def existing_versions(output_root, shot):
+    d = shot_output_dir(output_root, shot)
+    found = []
+    for n in os.listdir(d) if os.path.isdir(d) else []:
+        m = VERSION_DIR.match(n)
+        if m and os.path.isdir(os.path.join(d, n)):
+            found.append(int(m.group(1)))
+    return sorted(found)
+
+
+def next_version(output_root, shot):
+    v = existing_versions(output_root, shot)
+    return (v[-1] + 1) if v else 1
+
+
+def image_names(shot, settings, version):
+    """One filename per product: <shot>_3d_<settings>[_<product>]_v###.$F4.exr. The product token only
+    appears when the settings have more than one product, so the usual single-product render reads as
+    the spec's simplest form."""
+    many = len(settings.products) > 1
+    names = []
+    for p in settings.products:
+        tokens = [shot.name, OUTPUT_KIND, settings.descriptor]
+        if many:
+            tokens.append(pascal_to_token(p.name))
+        tokens.append(f"v{version:03d}")
+        names.append("_".join(tokens) + f".{FRAME_TOKEN}.{IMAGE_EXT}")
+    return names
+
+
+def frame_files(folder, image_name):
+    """Frames of one product already on disk, as {frame: path}."""
+    prefix, _, ext = image_name.partition(f".{FRAME_TOKEN}.")
+    pat = re.compile(re.escape(prefix) + r"\.(-?\d+)\." + re.escape(ext) + "$")
+    out = {}
+    for n in os.listdir(folder) if os.path.isdir(folder) else []:
+        m = pat.match(n)
+        if m:
+            out[int(m.group(1))] = os.path.join(folder, n)
+    return out
+
+
+# --------------------------------------------------------------------------------------------- husk
+def steam_libraries():
+    """Steam library folders on this machine, from Steam's own libraryfolders.vdf."""
+    roots = []
+    for base in (os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)"),
+                 os.environ.get("ProgramFiles", r"C:\Program Files")):
+        steam = os.path.join(base, "Steam")
+        if os.path.isdir(steam):
+            roots.append(steam)
+            vdf = os.path.join(steam, "steamapps", "libraryfolders.vdf")
+            try:
+                with open(vdf, encoding="utf-8", errors="replace") as f:
+                    for m in re.finditer(r'"path"\s+"([^"]+)"', f.read()):
+                        roots.append(m.group(1).replace("\\\\", "\\"))
+            except OSError:
+                pass
+    seen, out = set(), []
+    for r in roots:
+        k = os.path.normcase(os.path.abspath(r))
+        if k not in seen:
+            seen.add(k)
+            out.append(r)
+    return out
+
+
+def find_husk():
+    """Every husk this machine seems to have, the likeliest first: $HFS, Steam, SideFX installs, PATH."""
+    exe = "husk.exe" if os.name == "nt" else "husk"
+    found = []
+    if os.environ.get("HFS"):
+        found.append(os.path.join(os.environ["HFS"], "bin", exe))
+    for lib in steam_libraries():
+        found.append(os.path.join(lib, "steamapps", "common", "Houdini Indie", "bin", exe))
+    sidefx = os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"), "Side Effects Software")
+    installs = glob.glob(os.path.join(sidefx, "Houdini *", "bin", exe))
+
+    def build(p):
+        m = re.search(r"Houdini (\d+)\.(\d+)\.(\d+)", p)
+        return tuple(int(x) for x in m.groups()) if m else (0,)
+    found += sorted(installs, key=build, reverse=True)
+    if shutil.which(exe):
+        found.append(shutil.which(exe))
+    seen, out = set(), []
+    for p in found:
+        k = os.path.normcase(os.path.abspath(p))
+        if k not in seen and os.path.isfile(p):
+            seen.add(k)
+            out.append(p)
+    return out
+
+
+def is_steam(husk_path):
+    return "steamapps" in husk_path.replace("\\", "/").lower()
+
+
+def project_ocio(project_root):
+    """The project's own OCIO config, if it keeps one in houdini/ocio/."""
+    for name in ("config.ocio",):
+        p = os.path.join(project_root, "houdini", "ocio", name)
+        if os.path.isfile(p):
+            return p
+    hits = glob.glob(os.path.join(project_root, "houdini", "ocio", "*.ocio"))
+    return hits[0] if hits else None
+
+
+def husk_env(base_env, husk_path, project_root, output_root, ocio):
+    """The environment husk runs in. A Steam husk gets the app id Steam gives the programs it starts
+    itself, so Steam can licence it; nothing else changes."""
+    env = dict(base_env)
+    env["PROJECT"] = project_root
+    env["OUTPUT"] = output_root
+    if ocio:
+        env["OCIO"] = ocio
+    if is_steam(husk_path):
+        env["SteamAppId"] = STEAM_APPID
+        env["SteamGameId"] = STEAM_APPID
+    return env
+
+
+def svn_revision(project_root):
+    """svnversion's answer for the project checkout (1234, 1234M, 1200:1234), or None without svn."""
+    exe = shutil.which("svnversion")
+    if not exe:
+        return None
+    try:
+        r = subprocess.run([exe, "-n", project_root], capture_output=True, text=True, timeout=30,
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        out = r.stdout.strip()
+        return out if r.returncode == 0 and out and "Unversioned" not in out else None
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+# ---------------------------------------------------------------------------------------------- job
+class Job:
+    """One render: one shot, one render settings prim, one frame range, one version folder."""
+
+    def __init__(self, shot, settings, output_root, husk, start, end, step=1, version=None, engine="",
+                 skip_existing=False, extra_args=""):
+        self.shot = shot
+        self.settings = settings
+        self.output_root = output_root
+        self.husk = husk
+        self.start, self.end, self.step = int(start), int(end), max(1, int(step))
+        self.version = version                         # None: the next free one, taken when the job starts
+        self.engine = engine
+        self.skip_existing = skip_existing
+        self.extra_args = extra_args
+        self.status = "queued"
+        self.progress = 0
+        self.frames_written = 0
+        self.exit_code = None
+        self.started = self.finished = None
+        self.svn = None
+        self.ocio = None
+        self.test_dir = None                           # a test frame renders here, outside $OUTPUT
+        self.run_version = None
+
+    @property
+    def is_test(self):
+        return self.test_dir is not None
+
+    @property
+    def count(self):
+        return (self.end - self.start) // self.step + 1
+
+    @property
+    def frames(self):
+        return list(range(self.start, self.end + 1, self.step))
+
+    def resolved_version(self):
+        return self.version if self.version is not None else next_version(self.output_root, self.shot)
+
+    def folder(self, version=None):
+        if self.test_dir:
+            return self.test_dir
+        return version_dir(self.output_root, self.shot, version or self.resolved_version())
+
+    def outputs(self, version=None):
+        v = version or self.resolved_version()
+        d = self.folder(v).replace("\\", "/")
+        return [f"{d}/{n}" for n in image_names(self.shot, self.settings, v)]
+
+    def args(self, version=None):
+        a = ["--settings", self.settings.name,
+             "-f", str(self.start), "-n", str(self.count), "-i", str(self.step),
+             "-o", ",".join(self.outputs(version)),
+             "--make-output-path", "-V", "2a"]
+        if self.engine:
+            a += ["--engine", self.engine]
+        if self.skip_existing:
+            a.append("--skip-existing-frames")
+        if self.extra_args.strip():
+            a += split_args(self.extra_args)
+        a.append(self.shot.path.replace("\\", "/"))
+        return a
+
+    def command_line(self, version=None):
+        return subprocess.list2cmdline([self.husk] + self.args(version))
+
+    def manifest(self, version):
+        return {
+            "manifest": 1,
+            "kind": OUTPUT_KIND,
+            "status": self.status,
+            "shot": self.shot.name,
+            "sequence": self.shot.sequence,
+            "version": f"v{version:03d}",
+            "usd_file": self.shot.rel,
+            "project_root": self.shot.project_root.replace("\\", "/"),
+            "svn_revision": self.svn,
+            "render_settings": self.settings.path,
+            "camera": self.settings.camera,
+            "resolution": list(self.settings.resolution) if self.settings.resolution else None,
+            "products": [{"prim": p.path, "file": os.path.basename(o), "vars": p.vars}
+                         for p, o in zip(self.settings.products, self.outputs(version))],
+            "frames": {"start": self.start, "end": self.end, "step": self.step},
+            "frames_written": self.frames_written,
+            "husk": {"path": self.husk.replace("\\", "/"), "args": self.args(version)},
+            "engine": self.engine or None,
+            "ocio": self.ocio.replace("\\", "/") if self.ocio else None,
+            "user": getpass.getuser(),
+            "machine": socket.gethostname(),
+            "started": self.started,
+            "finished": self.finished,
+            "exit_code": self.exit_code,
+        }
+
+    def write_manifest(self, version):
+        folder = self.folder(version)
+        os.makedirs(folder, exist_ok=True)
+        tmp = os.path.join(folder, MANIFEST + ".tmp")
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(self.manifest(version), f, indent=2)
+        os.replace(tmp, os.path.join(folder, MANIFEST))
+
+    def count_written(self, version):
+        names = image_names(self.shot, self.settings, version)
+        if not names:
+            return 0
+        done = frame_files(self.folder(version), names[0])
+        return sum(1 for f in self.frames if f in done)
+
+
+def split_args(text):
+    """Extra husk arguments typed by hand, split like a command line on this system."""
+    if os.name == "nt":
+        return [a[1:-1] if len(a) > 1 and a[0] == a[-1] == '"' else a for a in shlex.split(text, posix=False)]
+    return shlex.split(text)
+
+
+def now():
+    return datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+ALF = re.compile(r"ALF_PROGRESS\s+(\d+)\s*%")
+
+
+def parse_progress(line):
+    m = ALF.search(line)
+    return int(m.group(1)) if m else None

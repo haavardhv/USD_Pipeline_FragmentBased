@@ -25,7 +25,7 @@ A blank column in a structure block means none. Nothing in a spec repeats its ow
 
 ## Folders
 
-`Specs/` and `Concepts/` hold notes that apply to the whole pipeline. A folder named after a tool, such as `Karma/`, `HDAs/`, `Blender/` or `Workbench/`, holds everything about that tool, whatever the note type. Each tool folder has a hub note with its own name.
+`Specs/` and `Concepts/` hold notes that apply to the whole pipeline. A folder named after a tool, such as `Karma/`, `HDAs/`, `Blender/` or `Workbench/`, holds everything about that tool, whatever the note type. Each tool folder has a hub note with its own name. `Rendering/` is the one folder named after a stage of the work: what turns a shot into frames, across tools. The renderer itself stays in `Karma/`.
 
 ## Findings
 

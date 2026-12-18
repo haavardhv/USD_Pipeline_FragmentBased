@@ -16,6 +16,7 @@ pixel oracle    uniform, on XPU
 
 ## Notes
 
+- Where the frames go is in [[Render output]].
 - They are published as render fragments, one per way of rendering, such as `render-animatic` and `render-final`. The type is in [[Fragments]].
 - The pixel oracle follows [[Pixel oracle on XPU]], which is not yet confirmed.
 

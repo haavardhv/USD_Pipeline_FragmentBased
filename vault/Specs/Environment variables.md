@@ -22,3 +22,4 @@ $OCIO        the pinned OCIO config file
 - The variables are set per workfile, in Houdini's Aliases and Variables window (Edit menu), and saved with the HIP file.
 - Where each kind of path is used is in [[File paths]].
 - Which config `$OCIO` points at is in [[Colour configuration]].
+- What goes under `$OUTPUT` is in [[Render output]].
