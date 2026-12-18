@@ -61,7 +61,7 @@ The source of truth for the Houdini Solaris and USD pipeline. How the vault is w
 - [[HDAs]]: the Houdini digital assets
 - [[Blender]]: the Blender add-on
 - [[Workbench]]: the entity composer, fragment assembler and USD inspector
-- [[Render queue]]: renders shots with husk on one machine
+- [[Render queue]]: renders shots on one machine, with Karma or a Storm greybox
 
 The tools and this vault live in one repository, `USD_Pipeline_FragmentBased`. Test projects stay outside it.
 

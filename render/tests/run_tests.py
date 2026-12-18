@@ -7,6 +7,7 @@ Nothing is rendered there and nothing is written to it. Runs offscreen in a few 
 """
 import json
 import os
+import re
 import shutil
 import stat
 import sys
@@ -113,6 +114,46 @@ sys.exit(int(os.environ.get("FAKE_HUSK_EXIT", "0")))
 '''
 
 
+JPEG = ("/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIfIiEmKzcvJik0KSEiMEExNDk7"
+        "Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7"
+        "Ozv/wAARCAAkAEADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQR"
+        "BRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4"
+        "eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEA"
+        "AwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAV"
+        "YnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaan"
+        "qKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCjRRRQAUUUUAFFFFABRRRQAUUU"
+        "UAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFAH/9k=")
+
+FAKE_USDRECORD = r'''
+import base64, os, sys
+a = sys.argv[1:]
+def opt(k, d=None):
+    return a[a.index(k) + 1] if k in a else d
+usd, out = a[-2], a[-1]
+assert os.path.isfile(usd), usd
+assert os.path.isfile(opt("--sessionLayer")), "session layer missing"
+assert opt("--camera") == "/World/Cameras/Main"
+spec = opt("--frames")
+rng, _, stride = spec.partition("x")
+f0, f1 = (int(x) for x in rng.split(":"))
+step = int(stride or 1)
+data = base64.b64decode("JPEG_DATA")
+print("usdrecord (fake)", " ".join(a))
+for fr in range(f0, f1 + 1, step):
+    p = out.replace("####", "%04d" % fr)
+    with open(p, "wb") as f:
+        f.write(data)
+sys.exit(int(os.environ.get("FAKE_USDRECORD_EXIT", "0")))
+'''
+
+
+def make_fake_usdrecord(folder):
+    os.makedirs(folder, exist_ok=True)
+    py = os.path.join(folder, "usdrecord.py")
+    open(py, "w").write(FAKE_USDRECORD.replace("JPEG_DATA", JPEG))
+    return py
+
+
 def make_fake_husk(folder):
     os.makedirs(folder, exist_ok=True)
     py = os.path.join(folder, "fake_husk.py")
@@ -209,7 +250,8 @@ def test_runner(root, steam_dir):
     check(m["status"] == "done" and m["frames_written"] == 10 and m["exit_code"] == 0, "manifest records the result")
     check(m["usd_file"] == "content/alhambra/shots/kilo/kilo-0010.usda" and m["render_settings"] == "/Render/Final",
           "manifest records what was rendered")
-    check(os.path.exists(os.path.join(v1, hj.LOG)) and "ALF_PROGRESS" in open(os.path.join(v1, hj.LOG)).read(),
+    log = os.path.join(v1, j1.log_name)
+    check(j1.log_name == "husk.log" and os.path.exists(log) and "ALF_PROGRESS" in open(log).read(),
           "husk's output is kept in husk.log")
 
     os.environ["FAKE_HUSK_EXIT"] = "5"
@@ -226,7 +268,106 @@ def test_runner(root, steam_dir):
     return husk
 
 
-def test_window(root, husk, ini, shot_png=None):
+def run_jobs(runner, jobs):
+    from PySide6.QtCore import QEventLoop, QTimer
+    runner.jobs.extend(jobs)
+    loop = QEventLoop()
+    runner.idle.connect(loop.quit)
+    QTimer.singleShot(60000, loop.quit)
+    runner.start()
+    loop.exec()
+    runner.idle.disconnect(loop.quit)
+
+
+def test_storm(root, tool_dir):
+    print("storm greybox")
+    import render_queue as rq
+    rec = make_fake_usdrecord(tool_dir)
+    s1 = hj.list_shots(root)[0]
+    out = os.path.join(root, "_out_storm")
+    ff = (hj.find_ffmpeg() or [""])[0]
+    opts = hj.StormOptions("proxy", False, 1280, "low", True, ff, s1.fps)
+    job = hj.Job(s1, None, out, rec, 1001, 1010, renderer=hj.STORM, storm=opts)
+    prog, args = job.program()
+    check(prog == hj.python_for(rec) and args[0] == rec, "a usdrecord script runs in its environment's Python")
+    check(args[args.index("--frames") + 1] == "1001:1010" and args[args.index("--purposes") + 1] == "proxy",
+          "frames and purposes")
+    check("--disableCameraLight" in args and args[args.index("--colorCorrectionMode") + 1] == "sRGB",
+          "the shot's lights, sRGB")
+    check(args[-1].endswith("/kilo/kilo-0010/3d/v001/kilo-0010_3d_greybox_v001.####.jpg"),
+          "output: <shot>_3d_greybox_v###.####.jpg")
+    stepped = hj.Job(s1, None, out, rec, 1001, 1010, step=3, renderer=hj.STORM, storm=opts)
+    check(stepped.args()[stepped.args().index("--frames") + 1] == "1001:1010x3", "a step becomes usdrecord's x")
+
+    L = Sdf.Layer.CreateAnonymous(".usda")
+    check(L.ImportFromString(hj.clay_session_layer()), "the clay session layer parses")
+    from pxr import UsdShade
+    asset = Sdf.Layer.CreateAnonymous("asset.usda")
+    asset.ImportFromString('''#usda 1.0
+(defaultPrim = "Root")
+def Xform "Root" (kind = "component") {
+    def Scope "Geo" (prepend apiSchemas = ["MaterialBindingAPI"]) {
+        rel material:binding = </Root/Mtl/Red>
+        def Mesh "Body" {
+        }
+    }
+    def Scope "Mtl" {
+        def Material "Red" {
+        }
+    }
+}''')
+    shot = Sdf.Layer.CreateAnonymous("shot.usda")
+    shot.ImportFromString(f'''#usda 1.0
+def Xform "World" {{
+    def Xform "Crate" (references = @{asset.identifier}@) {{
+    }}
+    def Xform "CrateB" (instanceable = true
+        references = @{asset.identifier}@) {{
+    }}
+}}''')
+    stage = Usd.Stage.Open(shot, L)
+    for path, what in (("/World/Crate/Geo/Body", "an asset's own binding"),
+                       ("/World/CrateB/Geo/Body", "a binding inside a native instance")):
+        mat, _ = UsdShade.MaterialBindingAPI(stage.GetPrimAtPath(path)).ComputeBoundMaterial()
+        check(mat and str(mat.GetPath()) == "/RenderQueueClay/Clay", f"the clay wins over {what} (UsdShade)")
+
+    runner = rq.Runner()
+    run_jobs(runner, [job])
+    v = job.folder(1)
+    jpgs = sorted(f for f in os.listdir(v) if f.endswith(".jpg"))
+    check(job.status == "done" and len(jpgs) == 10, f"ten greybox frames ({job.status}, {len(jpgs)})")
+    check(os.path.exists(os.path.join(v, hj.SESSION)) and os.path.exists(os.path.join(v, "usdrecord.log")),
+          "session layer and usdrecord.log kept beside the frames")
+    m = json.load(open(os.path.join(v, hj.MANIFEST)))
+    check(m["renderer"] == "storm" and m["render_settings"] is None and m["storm"]["purpose"] == "proxy",
+          "manifest records the Storm render")
+    if ff:
+        mp4 = os.path.join(v, "kilo-0010_3d_greybox_v001.mp4")
+        check(job.movie == os.path.basename(mp4) and os.path.getsize(mp4) > 0 and m["movie"] == job.movie,
+              f"the MP4 is made with ffmpeg ({job.movie_error or 'ok'})")
+        import subprocess
+        r = subprocess.run([ff, "-hide_banner", "-i", mp4], capture_output=True, text=True)
+        check("24 fps" in r.stderr and "h264" in r.stderr, "the movie is H.264 at the shot's 24 fps")
+        def frames_in(path):
+            r = subprocess.run([ff, "-hide_banner", "-i", path, "-f", "null", "-"], capture_output=True, text=True)
+            hits = re.findall(r"frame=\s*(\d+)", r.stderr)
+            return int(hits[-1]) if hits else -1
+        check(frames_in(mp4) == 10, f"ten frames in, ten frames out ({frames_in(mp4)})")
+        st = hj.Job(s1, None, out, rec, 1001, 1010, step=2, renderer=hj.STORM, storm=opts)
+        run_jobs(runner, [st])
+        n = frames_in(st.movie_path(st.run_version))
+        check(st.status == "done" and n == 10, f"a stepped greybox holds each frame for its step: 5 frames ×2 ({n})")
+    else:
+        print("  skip  no ffmpeg here, so no movie test")
+    nomovie = hj.Job(s1, None, out, rec, 1001, 1002, renderer=hj.STORM,
+                     storm=hj.StormOptions(movie=True, ffmpeg="", fps=24))
+    run_jobs(runner, [nomovie])
+    check(nomovie.status == "done" and nomovie.movie is None and nomovie.movie_error,
+          "without ffmpeg the frames are still done, and the manifest says why there's no movie")
+    return rec
+
+
+def test_window(root, husk, ini, shot_png=None, usdrecord=None):
     print("window")
     from PySide6.QtCore import QSettings
     import render_queue as rq
@@ -249,7 +390,18 @@ def test_window(root, husk, ini, shot_png=None):
     w._add(start=False)
     check(len(w.runner.jobs) == 1 and w.table.rowCount() == 1, "Add to queue adds a row, and doesn't start it")
     check(w.runner.jobs[0].status == "queued" and w.start_btn.isEnabled(), "a queued job can be started")
-    w.resize(1200, 860)
+    if usdrecord:
+        w.usdrecord_combo.setCurrentText(usdrecord)
+        w.renderer_combo.setCurrentIndex(w.renderer_combo.findData(hj.STORM))
+        check(not w.settings_combo.isVisible() and w.purpose_combo.isVisible() or not w.isVisible(),
+              "Storm shows its own options instead of the render settings")
+        text = w.preview.toPlainText()
+        check("kilo-0010_3d_greybox_v" in text and "usdrecord" in text and "session.usda" in text,
+              "the preview shows the greybox file, the session layer and the usdrecord command")
+        w._add(start=False)
+        check(w.runner.jobs[-1].renderer == hj.STORM and w.table.item(1, 1).text() == "Greybox",
+              "a greybox job is queued")
+    w.resize(1200, 900)
     w.show()
     if shot_png:
         w.grab().save(shot_png)
@@ -276,7 +428,8 @@ def main():
         root = build_project(os.path.join(tmp, "project"))
         test_model(root)
         husk = test_runner(root, os.path.join(tmp, "steamapps", "common", "Houdini Indie", "bin"))
-        test_window(root, husk, os.path.join(tmp, "settings.ini"), os.environ.get("RENDER_QUEUE_SCREENSHOT"))
+        rec = test_storm(root, os.path.join(tmp, "viewenv", "Scripts"))
+        test_window(root, husk, os.path.join(tmp, "settings.ini"), os.environ.get("RENDER_QUEUE_SCREENSHOT"), rec)
         if len(sys.argv) > 1:
             test_real(sys.argv[1])
     finally:

@@ -34,7 +34,7 @@ Colour means two things only, as in usd-refgraph: **tier** (the colours the LOP 
 Pick one. Both are for your Windows user only, and `uninstall.bat` removes either.
 
 - **`setup.bat`**: everything except the 3D viewport. It creates a Python environment in `%LOCALAPPDATA%\EntityComposer\venv` with PySide6 and OpenUSD (`usd-core` from pip). It needs Python 3 installed and pip access to PyPI.
-- **`setup_viewport.bat`**: everything, including the viewport. It downloads micromamba (a single-file conda package manager) from GitHub, then creates `%LOCALAPPDATA%\EntityComposer\viewenv` from conda-forge with Python 3.12, OpenUSD 26.08 with imaging and usdview, PySide6 and PyOpenGL. That's about 380 MB to download and about 1.5 GB on disk. It needs no installed Python and no admin rights. Run it again to update.
+- **`setup_viewport.bat`**: everything, including the viewport. It downloads micromamba (a single-file conda package manager) from GitHub, then creates `%LOCALAPPDATA%\EntityComposer\viewenv` from conda-forge with Python 3.12, OpenUSD 26.08 with imaging and usdview, PySide6 and PyOpenGL, and ffmpeg for the render queue's greybox movies. That's about 380 MB to download and about 1.5 GB on disk. It needs no installed Python and no admin rights. Run it again to update.
 
 Both add the same right-click entries to Explorer (`register.bat` writes them), pointing at whichever environment was set up last. Every entry opens the workbench; if it's already open, the file goes to that window instead of starting another.
 - **Open in workbench**, on any `.usda`, `.usdc` or `.usd` file.

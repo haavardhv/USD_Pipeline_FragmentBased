@@ -1,5 +1,9 @@
 """The render queue's logic, without any GUI: finding shots, reading what a shot renders with, building
-the output paths and the husk command, and writing the manifest. render_queue.py is the window on top.
+the output paths, the husk, usdrecord and ffmpeg commands, and writing the manifest. render_queue.py is
+the window on top.
+
+Two renderers: Karma through husk, with the render settings the shot sublayers, and a Storm greybox
+through usdrecord, with a clay session layer and no render settings at all.
 
 What goes where under $OUTPUT is the vault's Render output spec. The constants below are that spec as
 code: change the spec first, then these.
@@ -18,13 +22,18 @@ import subprocess
 from pxr import Sdf, Usd, UsdGeom, UsdRender
 
 OUTPUT_KIND = "3d"                    # $OUTPUT/<sequence>/<shot>/<kind>/v###/
-FRAME_TOKEN = "$F4"                   # husk expands it in -o; four digits, as the spec says
-IMAGE_EXT = "exr"
+KARMA, STORM = "karma", "storm"
+FRAME_TOKEN = {KARMA: "$F4", STORM: "####"}   # what husk and usdrecord each expand to a 4-digit frame
+IMAGE_EXT = {KARMA: "exr", STORM: "jpg"}
+GREYBOX = "greybox"                   # the settings token of a Storm render
+MOVIE_EXT = "mp4"
+SESSION = "session.usda"              # the clay session layer a Storm render used, kept beside its frames
+LOG = {KARMA: "husk.log", STORM: "usdrecord.log"}
+CLAY_GREY = 0.5                       # the clay's diffuse colour, linear
 SHOT_CAMERA = "/World/Cameras/Main"   # every shot's one camera (World scene graph)
 RENDER_SCOPE = "/Render"
 STEAM_APPID = "502570"                # Houdini Indie on Steam
 MANIFEST = "manifest.json"
-LOG = "husk.log"
 SHOT_NAME = re.compile(r"^([a-z0-9]+)-([0-9]+)$")
 VERSION_DIR = re.compile(r"^v(\d{3,})$")
 
@@ -189,10 +198,13 @@ def next_version(output_root, shot):
     return (v[-1] + 1) if v else 1
 
 
-def image_names(shot, settings, version):
-    """One filename per product: <shot>_3d_<settings>[_<product>]_v###.$F4.exr. The product token only
-    appears when the settings have more than one product, so the usual single-product render reads as
-    the spec's simplest form."""
+def image_names(shot, settings, version, renderer=KARMA):
+    """One filename per product: <shot>_3d_<settings>[_<product>]_v###.<frame>.<ext>. The product token
+    only appears when the settings have more than one product, so the usual single-product render reads as
+    the spec's simplest form. A Storm greybox has no settings: one file, with greybox as its token."""
+    frame, ext = FRAME_TOKEN[renderer], IMAGE_EXT[renderer]
+    if renderer == STORM:
+        return [f"{shot.name}_{OUTPUT_KIND}_{GREYBOX}_v{version:03d}.{frame}.{ext}"]
     many = len(settings.products) > 1
     names = []
     for p in settings.products:
@@ -200,13 +212,14 @@ def image_names(shot, settings, version):
         if many:
             tokens.append(pascal_to_token(p.name))
         tokens.append(f"v{version:03d}")
-        names.append("_".join(tokens) + f".{FRAME_TOKEN}.{IMAGE_EXT}")
+        names.append("_".join(tokens) + f".{frame}.{ext}")
     return names
 
 
 def frame_files(folder, image_name):
     """Frames of one product already on disk, as {frame: path}."""
-    prefix, _, ext = image_name.partition(f".{FRAME_TOKEN}.")
+    token = next(t for t in FRAME_TOKEN.values() if f".{t}." in image_name)
+    prefix, _, ext = image_name.partition(f".{token}.")
     pat = re.compile(re.escape(prefix) + r"\.(-?\d+)\." + re.escape(ext) + "$")
     out = {}
     for n in os.listdir(folder) if os.path.isdir(folder) else []:
@@ -271,6 +284,76 @@ def is_steam(husk_path):
     return "steamapps" in husk_path.replace("\\", "/").lower()
 
 
+def _env_roots():
+    """Python environments that may hold OpenUSD's imaging tools: this one, then the workbench's."""
+    roots = [os.path.dirname(os.path.abspath(os.path.realpath(__import__("sys").executable)))]
+    local = os.environ.get("LOCALAPPDATA")
+    if local:
+        roots.append(os.path.join(local, "EntityComposer", "viewenv"))
+    out = []
+    for r in roots:
+        if os.path.basename(r).lower() in ("scripts", "bin"):
+            r = os.path.dirname(r)
+        if r not in out:
+            out.append(r)
+    return out
+
+
+def find_usdrecord():
+    """usdrecord, OpenUSD's command-line Storm renderer, from an environment built with imaging."""
+    found = []
+    for root in _env_roots():
+        for sub in ("Scripts", os.path.join("Library", "bin"), "bin"):
+            for name in ("usdrecord.exe", "usdrecord.cmd", "usdrecord.bat", "usdrecord", "usdrecord.py"):
+                found.append(os.path.join(root, sub, name))
+    if shutil.which("usdrecord"):
+        found.append(shutil.which("usdrecord"))
+    seen, out = set(), []
+    for p in found:
+        k = os.path.normcase(os.path.abspath(p))
+        if k not in seen and os.path.isfile(p):
+            seen.add(k)
+            out.append(p)
+    return out
+
+
+def find_ffmpeg():
+    """ffmpeg, from PATH or an environment beside usdrecord (setup_viewport.bat installs it)."""
+    exe = "ffmpeg.exe" if os.name == "nt" else "ffmpeg"
+    found = [shutil.which(exe)] if shutil.which(exe) else []
+    for root in _env_roots():
+        for sub in (os.path.join("Library", "bin"), "Scripts", "bin"):
+            found.append(os.path.join(root, sub, exe))
+    try:
+        import imageio_ffmpeg                          # noqa: PLC0415
+        found.append(imageio_ffmpeg.get_ffmpeg_exe())
+    except Exception:                                  # noqa: BLE001
+        pass
+    seen, out = set(), []
+    for p in found:
+        k = os.path.normcase(os.path.abspath(p))
+        if k not in seen and os.path.isfile(p):
+            seen.add(k)
+            out.append(p)
+    return out
+
+
+def python_for(script):
+    """The Python that should run a script without an .exe: the one of the environment it sits in."""
+    sys = __import__("sys")
+    d = os.path.dirname(os.path.abspath(script))
+    for _ in range(3):
+        for cand in ("python.exe", os.path.join("bin", "python3"), os.path.join("bin", "python")):
+            p = os.path.join(d, cand)
+            if os.path.isfile(p):
+                return p
+        d = os.path.dirname(d)
+    exe = sys.executable
+    if os.path.basename(exe).lower() == "pythonw.exe":
+        exe = os.path.join(os.path.dirname(exe), "python.exe")
+    return exe
+
+
 def project_ocio(project_root):
     """The project's own OCIO config, if it keeps one in houdini/ocio/."""
     for name in ("config.ocio",):
@@ -310,19 +393,40 @@ def svn_revision(project_root):
 
 
 # ---------------------------------------------------------------------------------------------- job
-class Job:
-    """One render: one shot, one render settings prim, one frame range, one version folder."""
+class StormOptions:
+    """How a Storm greybox renders: which geometry, which light, how big, and whether to make a movie."""
 
-    def __init__(self, shot, settings, output_root, husk, start, end, step=1, version=None, engine="",
-                 skip_existing=False, extra_args=""):
+    def __init__(self, purpose="proxy", camera_light=False, width=1280, complexity="low", movie=True,
+                 ffmpeg="", fps=24.0):
+        self.purpose = purpose                         # proxy or render: the geometry drawn besides default
+        self.camera_light = camera_light               # False: the shot's own lights only
+        self.width = int(width)
+        self.complexity = complexity
+        self.movie = movie
+        self.ffmpeg = ffmpeg
+        self.fps = float(fps or 24.0)
+
+    def as_dict(self):
+        return {"purpose": self.purpose, "camera_light": self.camera_light, "width": self.width,
+                "complexity": self.complexity, "movie": self.movie, "fps": self.fps}
+
+
+class Job:
+    """One render: one shot, one renderer (Karma with a render settings prim, or a Storm greybox), one frame
+    range, one version folder."""
+
+    def __init__(self, shot, settings, output_root, exe, start, end, step=1, version=None, engine="",
+                 skip_existing=False, extra_args="", renderer=KARMA, storm=None):
         self.shot = shot
-        self.settings = settings
+        self.settings = settings                       # None for a Storm greybox
         self.output_root = output_root
-        self.husk = husk
+        self.exe = exe                                 # husk, or usdrecord
+        self.renderer = renderer
+        self.storm = storm or (StormOptions(fps=shot.fps) if renderer == STORM else None)
         self.start, self.end, self.step = int(start), int(end), max(1, int(step))
         self.version = version                         # None: the next free one, taken when the job starts
         self.engine = engine
-        self.skip_existing = skip_existing
+        self.skip_existing = skip_existing and renderer == KARMA
         self.extra_args = extra_args
         self.status = "queued"
         self.progress = 0
@@ -333,10 +437,24 @@ class Job:
         self.ocio = None
         self.test_dir = None                           # a test frame renders here, outside $OUTPUT
         self.run_version = None
+        self.movie = None                              # the movie's file name, once made
+        self.movie_error = None
 
     @property
     def is_test(self):
         return self.test_dir is not None
+
+    @property
+    def label(self):
+        return "Greybox" if self.renderer == STORM else self.settings.name
+
+    @property
+    def wants_movie(self):
+        return self.renderer == STORM and self.storm.movie and not self.is_test
+
+    @property
+    def log_name(self):
+        return LOG[self.renderer]
 
     @property
     def count(self):
@@ -354,12 +472,24 @@ class Job:
             return self.test_dir
         return version_dir(self.output_root, self.shot, version or self.resolved_version())
 
+    def names(self, version=None):
+        return image_names(self.shot, self.settings, version or self.resolved_version(), self.renderer)
+
     def outputs(self, version=None):
         v = version or self.resolved_version()
         d = self.folder(v).replace("\\", "/")
-        return [f"{d}/{n}" for n in image_names(self.shot, self.settings, v)]
+        return [f"{d}/{n}" for n in self.names(v)]
+
+    def session_path(self, version=None):
+        return os.path.join(self.folder(version), SESSION)
+
+    def movie_path(self, version=None):
+        v = version or self.resolved_version()
+        return os.path.join(self.folder(v), f"{self.shot.name}_{OUTPUT_KIND}_{GREYBOX}_v{v:03d}.{MOVIE_EXT}")
 
     def args(self, version=None):
+        if self.renderer == STORM:
+            return self._storm_args(version)
         a = ["--settings", self.settings.name,
              "-f", str(self.start), "-n", str(self.count), "-i", str(self.step),
              "-o", ",".join(self.outputs(version)),
@@ -373,28 +503,87 @@ class Job:
         a.append(self.shot.path.replace("\\", "/"))
         return a
 
+    def _storm_args(self, version):
+        o = self.storm
+        frames = f"{self.start}:{self.end}" + (f"x{self.step}" if self.step > 1 else "")
+        a = ["--camera", SHOT_CAMERA, "--frames", frames,
+             "--purposes", o.purpose, "--complexity", o.complexity, "--imageWidth", str(o.width),
+             "--colorCorrectionMode", "sRGB",
+             "--sessionLayer", self.session_path(version).replace("\\", "/")]
+        if not o.camera_light:
+            a.append("--disableCameraLight")
+        if self.extra_args.strip():
+            a += split_args(self.extra_args)
+        a += [self.shot.path.replace("\\", "/"), self.outputs(version)[0]]
+        return a
+
+    def program(self, version=None):
+        """(program, arguments): usdrecord without an .exe runs as a script in its environment's Python."""
+        args = self.args(version)
+        ext = os.path.splitext(self.exe)[1].lower()
+        if self.renderer == STORM and ext not in (".exe", ".cmd", ".bat"):
+            return python_for(self.exe), [self.exe] + args
+        return self.exe, args
+
     def command_line(self, version=None):
-        return subprocess.list2cmdline([self.husk] + self.args(version))
+        prog, args = self.program(version)
+        return subprocess.list2cmdline([prog] + args)
+
+    def write_session(self, version):
+        """The clay: one grey UsdPreviewSurface bound on /World, stronger than every binding below it. It is
+        a session layer, so it belongs to this render alone and no published file changes."""
+        os.makedirs(self.folder(version), exist_ok=True)
+        with open(self.session_path(version), "w", encoding="utf-8") as f:
+            f.write(clay_session_layer())
+
+    def movie_command(self, version, list_path, frame_count):
+        """ffmpeg reading the frames through a concat list, so a stepped range plays at the right speed.
+        frame_count frames go out: each rendered frame held for its step."""
+        o = self.storm
+        return [o.ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
+                "-f", "concat", "-safe", "0", "-i", list_path,
+                "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2,format=yuv420p", "-r", f"{o.fps:g}",
+                "-frames:v", str(frame_count),
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-movflags", "+faststart",
+                self.movie_path(version)]
+
+    def write_concat(self, version, list_path):
+        """The frames on disk, in order, each held for its step. Returns how many there are."""
+        done = frame_files(self.folder(version), self.names(version)[0])
+        frames = [done[f] for f in self.frames if f in done]
+        hold = self.step / self.storm.fps
+        with open(list_path, "w", encoding="utf-8") as f:
+            f.write("ffconcat version 1.0\n")
+            for p in frames:
+                q = p.replace("\\", "/").replace("'", "'\\''")
+                f.write(f"file '{q}'\nduration {hold:.6f}\n")
+            if frames:                                 # ffmpeg drops the last duration without a repeat;
+                q = frames[-1].replace("\\", "/").replace("'", "'\\''")   # -frames:v trims the extra one
+                f.write(f"file '{q}'\n")
+        return len(frames)
 
     def manifest(self, version):
-        return {
+        s = self.settings
+        m = {
             "manifest": 1,
             "kind": OUTPUT_KIND,
             "status": self.status,
+            "renderer": self.renderer,
             "shot": self.shot.name,
             "sequence": self.shot.sequence,
             "version": f"v{version:03d}",
             "usd_file": self.shot.rel,
             "project_root": self.shot.project_root.replace("\\", "/"),
             "svn_revision": self.svn,
-            "render_settings": self.settings.path,
-            "camera": self.settings.camera,
-            "resolution": list(self.settings.resolution) if self.settings.resolution else None,
-            "products": [{"prim": p.path, "file": os.path.basename(o), "vars": p.vars}
-                         for p, o in zip(self.settings.products, self.outputs(version))],
+            "render_settings": s.path if s else None,
+            "camera": (s.camera if s else SHOT_CAMERA),
+            "resolution": list(s.resolution) if s and s.resolution else None,
+            "products": ([{"prim": p.path, "file": os.path.basename(o), "vars": p.vars}
+                          for p, o in zip(s.products, self.outputs(version))] if s else
+                         [{"prim": None, "file": os.path.basename(self.outputs(version)[0]), "vars": []}]),
             "frames": {"start": self.start, "end": self.end, "step": self.step},
             "frames_written": self.frames_written,
-            "husk": {"path": self.husk.replace("\\", "/"), "args": self.args(version)},
+            "command": {"program": self.program(version)[0].replace("\\", "/"), "args": self.program(version)[1]},
             "engine": self.engine or None,
             "ocio": self.ocio.replace("\\", "/") if self.ocio else None,
             "user": getpass.getuser(),
@@ -403,6 +592,12 @@ class Job:
             "finished": self.finished,
             "exit_code": self.exit_code,
         }
+        if self.renderer == STORM:
+            m["storm"] = dict(self.storm.as_dict(), session_layer=SESSION)
+            m["movie"] = self.movie
+            if self.movie_error:
+                m["movie_error"] = self.movie_error
+        return m
 
     def write_manifest(self, version):
         folder = self.folder(version)
@@ -413,11 +608,46 @@ class Job:
         os.replace(tmp, os.path.join(folder, MANIFEST))
 
     def count_written(self, version):
-        names = image_names(self.shot, self.settings, version)
+        names = self.names(version)
         if not names:
             return 0
         done = frame_files(self.folder(version), names[0])
         return sum(1 for f in self.frames if f in done)
+
+
+def clay_session_layer():
+    g = CLAY_GREY
+    return f'''#usda 1.0
+(
+    doc = "Render queue clay: every surface grey, for a Storm greybox. Used for this render only."
+)
+
+def Scope "RenderQueueClay"
+{{
+    def Material "Clay"
+    {{
+        token outputs:surface.connect = </RenderQueueClay/Clay/Surface.outputs:surface>
+
+        def Shader "Surface"
+        {{
+            uniform token info:id = "UsdPreviewSurface"
+            color3f inputs:diffuseColor = ({g}, {g}, {g})
+            float inputs:roughness = 0.6
+            float inputs:metallic = 0
+            token outputs:surface
+        }}
+    }}
+}}
+
+over "World" (
+    prepend apiSchemas = ["MaterialBindingAPI"]
+)
+{{
+    rel material:binding = </RenderQueueClay/Clay> (
+        bindMaterialAs = "strongerThanDescendants"
+    )
+}}
+'''
 
 
 def split_args(text):

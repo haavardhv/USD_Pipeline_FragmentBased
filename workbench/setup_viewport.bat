@@ -3,7 +3,8 @@ setlocal
 rem The workbench with a 3D viewport. Optional, and replaces setup.bat.
 rem 1. Downloads micromamba, a single-file conda package manager, from its GitHub releases.
 rem 2. Creates %LOCALAPPDATA%\EntityComposer\viewenv from conda-forge: Python 3.12, OpenUSD with
-rem    imaging and usdview, PySide6, PyOpenGL. A few hundred MB to download, about 1.5 GB on disk.
+rem    imaging and usdview, PySide6, PyOpenGL, and ffmpeg for the render queue's greybox movies.
+rem    A few hundred MB to download, about 1.5 GB on disk.
 rem    No admin rights and no installed Python needed.
 rem 3. Points the right-click entries at that environment. setup.bat points them back at the pip one.
 rem Running it again updates the environment. uninstall.bat removes everything.
@@ -13,7 +14,7 @@ set "ROOT=%LOCALAPPDATA%\EntityComposer"
 set "MM=%ROOT%\micromamba.exe"
 set "ENV=%ROOT%\viewenv"
 set "MMVER=2.9.0-0"
-set "PKGS=python=3.12 openusd=26.08 pyside6 pyopengl numpy"
+set "PKGS=python=3.12 openusd=26.08 pyside6 pyopengl numpy ffmpeg"
 if not exist "%ROOT%" mkdir "%ROOT%"
 
 if not exist "%MM%" (

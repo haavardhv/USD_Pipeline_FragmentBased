@@ -6,7 +6,7 @@ summary: Where rendered frames go under $OUTPUT, what they are called, and what 
 
 # Render output
 
-The output tree, on the NAS that `$OUTPUT` points at (see [[Environment variables]]). The image format and colour space are in [[Colour configuration]]. The render settings a frame is made with are in [[Render settings]].
+The output tree, on the NAS that `$OUTPUT` points at (see [[Environment variables]]). The colour space of a Karma render is in [[Colour configuration]]. The render settings a frame is made with are in [[Render settings]].
 
 ## Structure
 
@@ -16,9 +16,12 @@ $OUTPUT/
     └── <shot>/                                      kilo-0010/
         ├── 3d/
         │   └── v###/                                own counter
-        │       ├── <shot>_3d_<settings>[_<product>]_v###.####.exr
+        │       ├── <shot>_3d_<settings>[_<product>]_v###.####.exr     a Karma render
+        │       ├── <shot>_3d_greybox_v###.####.jpg                   or a Storm greybox
+        │       ├── <shot>_3d_greybox_v###.mp4                        its movie, if made
+        │       ├── session.usda                                      the greybox's clay
         │       ├── manifest.json
-        │       └── husk.log
+        │       └── husk.log | usdrecord.log
         ├── comp/
         │   └── v###/                                own counter
         │       ├── <shot>_comp[_<descriptor>]_v###.####.exr
@@ -40,8 +43,10 @@ $OUTPUT/
 - The output path is built by whatever starts husk, never stored in USD. A render fragment serves every shot, so it can't name one, and USD doesn't expand variables (see [[File paths]]). husk gets the path with `-o`, one per product, and expands `$F4` itself.
 - One render is one version folder. A new render takes the next free version; resuming one renders into the same folder and skips the frames already there.
 - `manifest.json` says what made the frames: the shot file relative to `$PROJECT`, the SVN revision of the checkout, the render settings prim, the camera, resolution, products and their vars, the frame range, the husk command, the OCIO config, user, machine, start and end times, exit code, frames written and a status (`running`, `done`, `failed`, `stopped`).
-- `husk.log` is husk's own output for that render.
-- Comp and encode come from the earlier research and have no tool yet. Only `3d/` is written today, by the [[Render queue]].
+- `husk.log` or `usdrecord.log` is the renderer's own output for that render, and ffmpeg's when it made a movie.
+- A Karma render is scene-linear ACEScg EXR. A Storm greybox is a viewport capture: sRGB JPEG, never graded, and its movie is H.264 at the shot's frame rate, each frame held for the render's step.
+- A greybox draws every surface in one grey through `session.usda`, a session layer that binds a clay material on `/World`, stronger than every binding below it. It is part of that render only: no published file changes.
+- Comp and encode come from the earlier research and have no tool yet. Only `3d/` is written today, by the [[Render queue]]. A greybox movie stays beside its frames: it is a preview of a 3d version, not an encode of a comp.
 
 ## Open
 

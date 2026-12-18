@@ -13,7 +13,7 @@ From a composed shot to frames on disk. The renderer itself, and how we run it, 
 
 ## Tools
 
-- [[Render queue]]: renders shots with husk on one machine.
+- [[Render queue]]: renders shots on one machine, with Karma or a Storm greybox.
 
 ## Notes
 
