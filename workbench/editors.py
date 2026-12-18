@@ -256,8 +256,17 @@ class EntityEditor(Document):
         self.fps = QDoubleSpinBox(decimals=3, maximum=1000, minimum=1)
         for w in (self.start, self.end, self.fps):
             w.valueChanged.connect(self.timing_changed)
+        self.slot_combos = {}
+        for t in self.e.project.slots(self.e.tier):     # a shot's camera: exactly one, on a fixed landing
+            c = QComboBox()
+            c.activated.connect(lambda _i, t=t: self.slot_changed(t))   # activated: picking the same one re-lands it
+            where = self.e.project.types.get(t, {}).get("lands", {}).get(self.e.tier, "")
+            c.setToolTip(f"The {self.e.tier}'s one {t} fragment. It lands on {where}.")
+            self.slot_combos[t] = c
         if self.e.tier == "shot":
             form.addRow("Set (weakest)", self.set_combo)
+            for t, c in self.slot_combos.items():
+                form.addRow(t.capitalize(), c)
             form.addRow("First frame", self.start)
             form.addRow("Last frame", self.end)
         form.addRow("Frames per second", self.fps)
@@ -300,11 +309,39 @@ class EntityEditor(Document):
             i = self.set_combo.count() - 1
         self.set_combo.setCurrentIndex(i)
         self.set_combo.blockSignals(False)
+        self.fill_slots()
         self.variant_rows = None
         self.changed(initial=True)
 
+    def fill_slots(self):
+        """Each slot's menu: every fragment of its type, and the one the entity holds."""
+        e = self.e
+        for t, combo in self.slot_combos.items():
+            combo.blockSignals(True)
+            combo.clear()
+            combo.addItem(f"(no {t})", "")
+            for f in e.project.fragments():
+                if f.type == t:
+                    combo.addItem(f.name, f.path)
+            x = e.slot(t)
+            i = combo.findData(x.fragment) if x else 0
+            if x and i < 0:
+                combo.addItem(e.project.rel(x.fragment) + " (missing)", x.fragment)
+                i = combo.count() - 1
+            combo.setCurrentIndex(i)
+            combo.blockSignals(False)
+
+    def slot_changed(self, ftype):
+        path = self.slot_combos[ftype].currentData() or ""
+        f = self.e.project.fragment_at(path) if path else None
+        if path and not f:
+            return                                  # a missing fragment stays as it is
+        self.e.set_slot(ftype, f)
+        self.fill_table()
+        self.changed()
+
     def fill_library(self):
-        allowed = self.e.project.types_for(self.e.tier)
+        allowed = [t for t in self.e.project.types_for(self.e.tier) if t not in self.e.project.slots(self.e.tier)]
         text = self.filter.text().strip().lower()
         self.lib.clear()
         groups = {}
@@ -369,9 +406,10 @@ class EntityEditor(Document):
 
     def fill_table(self, select=None):
         e = self.e
+        listed = e.listed_entries()                 # a slot (the shot's camera) is picked under Shot, not listed
         self.table.blockSignals(True)
-        self.table.setRowCount(len(e.entries))
-        for r, x in enumerate(e.entries):
+        self.table.setRowCount(len(listed))
+        for r, x in enumerate(listed):
             f = e.fragment(x)
             cells = [str(r + 1), f.type if f else "?", f.name if f else e.project.rel(x.fragment), x.arc,
                      x.landing if x.arc == "reference" else "(sublayer)"]
@@ -392,8 +430,9 @@ class EntityEditor(Document):
                 inst.setFlags(Qt.ItemIsSelectable | Qt.ItemIsEnabled)
             self.table.setItem(r, 5, inst)
         self.table.blockSignals(False)
-        if select is not None and 0 <= select < len(e.entries):
+        if select is not None and 0 <= select < len(listed):
             self.table.selectRow(select)
+        self.fill_slots()
 
     def fill_variants(self, found):
         """found: [(prim, set, [variants], current)] from the composed preview."""
@@ -431,7 +470,7 @@ class EntityEditor(Document):
         if not f:
             return
         self.e.add(f)
-        self.fill_table(select=len(self.e.entries) - 1)
+        self.fill_table(select=len(self.e.listed_entries()) - 1)
         self.changed()
 
     def assemble_folder(self, folder):
@@ -482,7 +521,7 @@ class EntityEditor(Document):
         if r < 0:
             return
         del self.e.entries[r]
-        self.fill_table(select=min(r, len(self.e.entries) - 1))
+        self.fill_table(select=min(r, len(self.e.listed_entries()) - 1))
         self.changed()
 
     def landing_edited(self, item):

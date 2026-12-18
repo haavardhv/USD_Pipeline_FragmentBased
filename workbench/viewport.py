@@ -538,6 +538,20 @@ class Viewport(QWidget):
             a = axes.addAction(name, lambda n=name: self.look_from(n))
             if name in VIEW_KEYS:
                 a.setShortcut(VIEW_KEYS[name])
+        mask = view_menu.addMenu("Camera Mask")
+        mask.setToolTipsVisible(True)
+        mg = QActionGroup(self)
+        self.mask_actions = {}
+        for name, label, tip in (("dim", "Dim", "Darken what lies outside the camera's film gate"),
+                                 ("opaque", "Opaque", "Draw only what the camera sees"),
+                                 ("off", "Off", "Fill the view, whatever the camera's aspect ratio")):
+            a = mask.addAction(label, lambda n=name: self.set_mask(n))
+            a.setCheckable(True)
+            a.setToolTip(tip)
+            mg.addAction(a)
+            self.mask_actions[name] = a
+        self.mask = "dim"
+        self.mask_actions["dim"].setChecked(True)
         view_menu.addSeparator()
         self.a_pointer = view_menu.addAction("Orbit at Pointer")
         self.a_pointer.setCheckable(True)
@@ -653,6 +667,11 @@ class Viewport(QWidget):
         self.view.setToolTip("A Storm preview (OpenGL), not a Karma render. Drag: orbit · Shift or middle-drag: "
                              "pan · right-drag or wheel: zoom · Ctrl+click: pick")
         self.view.installEventFilter(self)
+        try:                                        # the film gate outline: light grey, not usdview's black
+            from pxr import Gf
+            self.view._maskOutline._outlineColor = Gf.ConvertDisplayToLinear(Gf.Vec4f(0.62, 0.62, 0.65, 1.0))
+        except Exception:
+            pass
         self._make_gizmo()
         self.set_purpose(self.purpose)
         self._apply()
@@ -919,6 +938,12 @@ class Viewport(QWidget):
         vs.displayProxy, vs.displayRender, vs.displayGuide = (name == "proxy", name == "render", name == "guide")
         self.view.update()
 
+    def set_mask(self, name):
+        self.mask = name
+        for n, a in self.mask_actions.items():
+            a.setChecked(n == name)
+        self._apply()
+
     def set_shading(self, name):
         self.shading = name
         for n, b in self.shade_btns.items():
@@ -945,6 +970,14 @@ class Viewport(QWidget):
         vs.cullBackfaces = self.a_cull.isChecked()
         self.view.show_axes = ov and self.a_axes.isChecked()
         vs.displayCameraOracles = ov and self.a_cams.isChecked()
+        # Through a scene camera, usdview fits the whole film gate in the view and masks the rest; the free camera
+        # has no gate. usdview draws its partial mask at 0.45 of the colour's alpha, so the alpha here is above 1
+        # on purpose: 1.6 x 0.45 = 0.72.
+        from pxr.Usdviewq.common import CameraMaskModes
+        vs.cameraMaskMode = {"dim": CameraMaskModes.PARTIAL, "opaque": CameraMaskModes.FULL}.get(
+            self.mask, CameraMaskModes.NONE)
+        vs.cameraMaskColor = (0.0, 0.0, 0.0, 1.6)
+        vs.showMask_Outline = self.mask != "off"
         self.view.update()
 
     # ------------------------------------------------------------------ slots

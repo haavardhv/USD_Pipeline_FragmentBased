@@ -15,9 +15,9 @@ fragment     <origin>[-<descriptor>]       env-column, set-alhambra-natural, tes
 material     mtl-<name>                    mtl-stone, mtl-pebbles
 node graph   mtlf-<name>                   mtlf-flakes
 
-landing      <name> minus the entity's name and its type prefix, in PascalCase
+landing      <name> minus the entity's name and its type prefix, in PascalCase,
+             except a shot's camera, which always lands on Main
              set-alhambra-natural in set-alhambra    → Natural
-             test-0010-cam-a in test-0010            → CamA
              mtl-stone                               → Stone
 ```
 

@@ -62,10 +62,10 @@ exactly one file. The rules per type are in `fragment_types.json` ("file"):
   writes the front door that payloads it, with its bounds.
 - __lightrig__: `/Root`, untyped and carrying nothing, with the rig's lights below it, referenced onto
   `/World/Lighting/<Name>`. Alternatives (day, night): Variant Set `lightVariant`, one ROP per rig.
-- __camera__: `/Root`, the Camera itself, referenced onto `/World/Cameras/<Name>` in a shot.
+- __camera__: `/Root`, the Camera itself, referenced onto `/World/Cameras/Main` in a shot, its one camera.
 - __render__: `/Render/<Name>`, one RenderSettings named after the fragment, with its products and vars below
-  it, at absolute paths: nothing outside `/Render`. Sublayered into a set or shot, so it can name a camera
-  under `/World/Cameras`. One fragment per way of rendering: render-animatic, render-final.
+  it, at absolute paths: nothing outside `/Render`. Sublayered into a set or shot, so it can name the
+  shot's camera, `/World/Cameras/Main`. One fragment per way of rendering: render-animatic, render-final.
 - __edit__: overrides of what a set or shot holds, with absolute paths and written against __Base__,
   the entity it edits: overs only, never defs. Every over must land on a prim the base has, and not
   inside an instance. A prune is an edit that only deactivates or hides.
@@ -171,12 +171,16 @@ def parm_templates():
     ptg.append(_cb(b))
 
     ptg.append(hou.SeparatorParmTemplate("sep1"))
-    ptg.append(hou.MenuParmTemplate("trange", "Frames", ("current", "range"),
-                                    ("Current Frame", "Frame Range"), default_value=0))
+    tr = hou.MenuParmTemplate("trange", "Frames", ("current", "range", "stage"),
+                              ("Current Frame", "Frame Range", "Frame Range From Stage"), default_value=0)
+    tr.setHelp("Current Frame writes one frame. Frame Range writes Start/End. Frame Range From Stage writes the "
+               "input stage's own start and end time codes, as set by a Configure Layer: one ROP per shot camera, "
+               "each with its own range.")
+    ptg.append(tr)
     f = hou.FloatParmTemplate("f", "Start/End", 2, default_value=(1, 240),
                               default_expression=("$FSTART", "$FEND"),
                               default_expression_language=(hou.scriptLanguage.Hscript,) * 2)
-    f.setConditional(hou.parmCondType.HideWhen, "{ trange == current }")
+    f.setConditional(hou.parmCondType.HideWhen, "{ trange == current } { trange == stage }")
     ptg.append(f)
 
     ptg.append(hou.SeparatorParmTemplate("sep2"))
@@ -231,7 +235,8 @@ def build_network(parent):
     # Nodes inside a locked asset can't be changed from a callback, so the inner ROP reads its output
     # path and frames from the asset's own (hidden) parameters, which the Publish button sets.
     rop.parm("lopoutput").set('`chs("../temp_out")`')
-    rop.parm("trange").setExpression('ch("../trange")', hou.exprLanguage.Hscript)   # 0 current, 1 range
+    # Ours: 0 current, 1 range, 2 stage. The USD ROP's: 0 current, 1 range, 2 range (strict), 3 from stage.
+    rop.parm("trange").setExpression('if(ch("../trange") == 2, 3, ch("../trange"))', hou.exprLanguage.Hscript)
     rop.parm("f1").setExpression('ch("../f1")', hou.exprLanguage.Hscript)
     rop.parm("f2").setExpression('ch("../f2")', hou.exprLanguage.Hscript)
     rop.parm("f3").set(1)

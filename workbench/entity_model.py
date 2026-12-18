@@ -99,6 +99,10 @@ class Project:
     def types_for(self, tier):
         return [t for t, d in self.types.items() if tier in d.get("lands", {})]
 
+    def slots(self, tier):
+        """Fragment types a tier holds exactly one of, picked like a shot's set: a shot's camera."""
+        return list(self.registry["tiers"].get(tier, {}).get("slots", []))
+
     def fragments(self, refresh=False):
         if self._fragments is not None and not refresh:
             return self._fragments
@@ -174,8 +178,8 @@ class Project:
     def landing_ok(self, ftype, tier, landing):
         """Does landing fit the type's pattern for this tier? {Name} matches one prim name."""
         pattern = self.types.get(ftype, {}).get("lands", {}).get(tier) or ""
-        if "{Name}" not in pattern:
-            return landing == pattern if tier == "asset" else landing.startswith("/World/")
+        if "{Name}" not in pattern:                    # a fixed landing: /Root, a shot's /World/Cameras/Main
+            return landing == pattern if pattern else landing.startswith("/World/")
         prefix = pattern.split("{Name}")[0]
         rest = landing[len(prefix):]
         return landing.startswith(prefix) and bool(rest) and "/" not in rest
@@ -290,13 +294,35 @@ class Entity:
 
         for top in L.rootPrims:
             walk(top)
+        e.entries = e.listed_entries() + [x for x in e.entries if e.is_slot(x)]   # slots after the list
         return e
 
     # ------------------------------------------------------------------ edit
     def fragment(self, entry):
         return self.project.fragment_at(entry.fragment)
 
+    # ------------------------------------------------------------------ slots (a shot's camera)
+    def is_slot(self, x):
+        f = self.fragment(x)
+        return bool(f) and f.type in self.project.slots(self.tier)
+
+    def listed_entries(self):
+        """The entries the composition list shows: all but the slots, which always come after them."""
+        return [x for x in self.entries if not self.is_slot(x)]
+
+    def slot(self, ftype):
+        return next((x for x in self.entries if (self.fragment(x) or Fragment("", "", "", "")).type == ftype), None)
+
+    def set_slot(self, ftype, frag):
+        """Put frag (a Fragment, or None to empty it) in the slot for ftype, on the type's fixed landing."""
+        self.entries = [x for x in self.entries if (self.fragment(x) or Fragment("", "", "", "")).type != ftype]
+        if frag is not None:
+            self.entries.append(Entry(frag.path, frag.arc,
+                                      self.project.default_landing(frag.type, self.tier, frag.name, self.name)))
+
     def add(self, frag):
+        if frag.type in self.project.slots(self.tier):
+            return self.set_slot(frag.type, frag)
         landing = ""
         if frag.arc == "reference":
             pattern = self.project.types.get(frag.type, {}).get("lands", {}).get(self.tier) or ""
@@ -305,11 +331,12 @@ class Entity:
                 self.project.default_landing(frag.type, self.tier, frag.name, self.name)
             if self.project.types.get(frag.type, {}).get("instanceable"):
                 self.instanceable[landing] = True
-        self.entries.append(Entry(frag.path, frag.arc, landing))
+        self.entries.insert(len(self.listed_entries()), Entry(frag.path, frag.arc, landing))
 
     def move(self, i, d):
         j = i + d
-        if 0 <= i < len(self.entries) and 0 <= j < len(self.entries):
+        n = len(self.listed_entries())                  # the slots stay after the list
+        if 0 <= i < n and 0 <= j < n:
             self.entries[i], self.entries[j] = self.entries[j], self.entries[i]
             return j
         return i
@@ -537,38 +564,51 @@ class Entity:
         if self.loaded_mtime and os.path.exists(self.path) and os.path.getmtime(self.path) != self.loaded_mtime:
             out.append(("error", "The file changed on disk after it was opened. Revert before saving."))
         allowed = self.project.types_for(self.tier)
+        slots = self.project.slots(self.tier)
         seen = set()
         for i, x in enumerate(self.entries, 1):
             f = self.fragment(x)
             label = f.key if f else self.project.rel(x.fragment)
+            if f and f.type in slots:
+                i = f"The {f.type} slot:"                # messages read "The camera slot: camera/...", not a row number
+            else:
+                i = f"{i}."
             if not os.path.exists(x.fragment):
-                out.append(("error", f"{i}. {label}: the fragment file does not exist."))
+                out.append(("error", f"{i} {label}: the fragment file does not exist."))
                 continue
             if not f:
-                out.append(("error", f"{i}. {label}: not a fragment front door ({self.project.fragments_dir}/<type>/<name>/<name>_<type>)."))
+                out.append(("error", f"{i} {label}: not a fragment front door ({self.project.fragments_dir}/<type>/<name>/<name>_<type>)."))
                 continue
             if x.fragment in seen:
-                out.append(("warning", f"{i}. {label} is listed twice."))
+                out.append(("warning", f"{i} {label} is listed twice."))
             seen.add(x.fragment)
             if f.type not in allowed:
-                out.append(("error", f"{i}. {label}: a {f.type} fragment does not belong in a {self.tier} (fragment_types.json)."))
+                out.append(("error", f"{i} {label}: a {f.type} fragment does not belong in a {self.tier} (fragment_types.json)."))
             if f.arc != x.arc:
-                out.append(("error", f"{i}. {label}: the fragment says it is {f.arc}ed, the entity {x.arc}s it."))
+                out.append(("error", f"{i} {label}: the fragment says it is {f.arc}ed, the entity {x.arc}s it."))
             if x.arc not in reg["types"].get(f.type, {}).get("arcs", []):
-                out.append(("error", f"{i}. {label}: {f.type} fragments cannot be {x.arc}ed."))
+                out.append(("error", f"{i} {label}: {f.type} fragments cannot be {x.arc}ed."))
             if x.arc == "reference":
                 if not x.landing or not Sdf.Path.IsValidPathString(x.landing) or not Sdf.Path(x.landing).IsAbsolutePath():
-                    out.append(("error", f"{i}. {label}: '{x.landing}' is not a valid prim path to land on."))
+                    out.append(("error", f"{i} {label}: '{x.landing}' is not a valid prim path to land on."))
                 elif not self.project.landing_ok(f.type, self.tier, x.landing):
                     where = self.project.types[f.type]["lands"].get(self.tier) or "under /World"
-                    out.append(("error", f"{i}. {label}: lands on {x.landing}, but a {f.type} in {'an' if self.tier == 'asset' else 'a'} {self.tier} lands on {where}."))
+                    fix = f" Pick it again under {self.tier.capitalize()} to move it." if f.type in slots else ""
+                    out.append(("error", f"{i} {label}: lands on {x.landing}, but a {f.type} in {'an' if self.tier == 'asset' else 'a'} {self.tier} lands on {where}.{fix}"))
             if x.arc == "sublayer" and f.base:
                 if self.tier == "shot" and not self.set_path:
-                    out.append(("error", f"{i}. {label} was written against {f.base}, but this shot includes no set."))
+                    out.append(("error", f"{i} {label} was written against {f.base}, but this shot includes no set."))
                 else:
                     expected = self.project.rel(self.set_path) if self.tier == "shot" else self.project.rel(self.path)
                     if f.base != expected:
-                        out.append(("error", f"{i}. {label} was written against {f.base}, but this {self.tier} is built on {expected}."))
+                        out.append(("error", f"{i} {label} was written against {f.base}, but this {self.tier} is built on {expected}."))
+        for t in slots:
+            n = sum(1 for x in self.entries if (self.fragment(x) or Fragment("", "", "", "")).type == t)
+            if n == 0:
+                out.append(("warning", f"The {self.tier} has no {t}: pick one under {self.tier.capitalize()}."))
+            elif n > 1:
+                out.append(("error", f"The {self.tier} lists {n} {t} fragments, and holds exactly one. Pick one under "
+                                     f"{self.tier.capitalize()}."))
         if self.tier == "asset" and not any((self.fragment(x) or Fragment('', '', '', '')).type == "geo" for x in self.entries):
             out.append(("warning", "The asset has no geo fragment."))
         if self.tier == "shot":

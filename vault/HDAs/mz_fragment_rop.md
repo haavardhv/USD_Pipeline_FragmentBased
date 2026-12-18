@@ -20,7 +20,8 @@ name             the fragment
 variant_set      variant          geo, scatter, binding (lookVariant) and lightrig (lightVariant)
 purpose          none | render | proxy                                       geo and scatter
 base             the entity an edit is written against                       edit
-trange, f        artist       comment       status (placeholder | production_ready | locked)
+trange           current | range (f: start, end) | stage (the input stage's start and end time codes)
+artist           comment      status (placeholder | production_ready | locked)
 Publish          Open Folder      message
 
 output_path      <project_root>/_fragments/<type>/<name>/<file>, named as in Published USD filenames

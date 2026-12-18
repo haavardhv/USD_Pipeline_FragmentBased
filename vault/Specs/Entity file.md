@@ -20,7 +20,8 @@ set     /World           the World scene graph's scopes, with their types and ki
 
 shot    subLayers        its edits, strongest first, then the set, always the weakest
         start, end       the frame range
-        /World           landing prims for its own fragments: camera, placement, scatter, light rig
+        /World           landing prims for its own fragments: placement, scatter, light rig
+          /Cameras/Main  its one camera fragment, picked like the set
 ```
 
 ## Notes

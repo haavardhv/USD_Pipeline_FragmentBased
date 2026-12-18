@@ -31,6 +31,7 @@ opens from   Explorer right-click        Open in workbench, Where used, New enti
 ## Notes
 
 - It writes only what an [[Entity file]] or a front door may hold, and refuses to save over anything it doesn't manage.
+- A shot's camera is a slot, picked like its set: exactly one camera fragment, always landing on `/World/Cameras/Main`. Which types are slots is `slots` in `fragment_types.json`.
 - Its checks follow [[Fragments]]: names, types allowed per tier, arcs, landing prims, slots, that an edit's base is the set the shot uses, and that the result composes.
 - A fragment with one file is its own data. The workbench opens it read-only and never sends it to the assembler.
 - A geo or scatter folder with data files and no front door is listed in the composer's library as not assembled, and can be assembled from there. An entity can only reference a front door.
@@ -42,7 +43,7 @@ opens from   Explorer right-click        Open in workbench, Where used, New enti
 - The Scene tree sits right of the viewport, with compact rows so deep names fit. Its Type, Children and Kind columns can be hidden from the header.
 - Each prim in the Scene tree has Houdini's power button (turn off) and star (isolate; several at once). Both hide prims in the viewport only, through visibility in the session layer, so the tree keeps every prim. Lights stay on while isolating. They last for the session, per file, and are never saved. The power and star headers clear their column.
 - The viewport's timeline plays a stage's frame range in real time, skipping frames when drawing is slow, or every frame. Its playback range is for looking only and never saved. It shows the time samples of the picked prim, or of the camera looked through, as keys.
-- The viewport draws scene cameras as guides, as Houdini does. Storm draws none.
+- The viewport draws scene cameras as guides, as Houdini does. Storm draws none. Looking through a camera fits its film gate in the view and dims the rest, so framing follows the camera's aspect ratio.
 - The viewport previews Karma-only materials in memory, by pointing Storm at each material's MaterialX surface. Nothing is written.
 - `setup.bat` installs it without the viewport, and `setup_viewport.bat` with it. Either one adds the right-click entries.
 - `workbench/tests/run_tests.py <project>` checks it against a copy of a real project tree.

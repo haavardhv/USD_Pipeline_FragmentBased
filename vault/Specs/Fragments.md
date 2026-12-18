@@ -22,7 +22,7 @@ placement   reference   set /World/Environment/<Name>                   /Root un
 scatter     reference   as placement                                    /Root untyped, empty, payloads onto /Root, or Render and Proxy
                                                                         one PointInstancer    (Scopes of kind group)
 lightrig    reference   set or shot /World/Lighting/<Name>              /Root untyped, empty  lightVariant, each rig referenced onto /Root
-camera      reference   shot /World/Cameras/<Name>                      /Root Camera
+camera      reference   shot /World/Cameras/Main, exactly one           /Root Camera
 render      sublayer    set or shot, under /Render                      no root: /Render/<Name>
                                                                         RenderSettings
 edit        sublayer    set or shot, at absolute paths, over its base   overs only
@@ -43,7 +43,7 @@ edit        sublayer    set or shot, at absolute paths, over its base   overs on
 - A binding fills each of its slots with a reference to an mtl fragment. It binds only slots it fills and fills only slots it binds. The asset lists its geo and its binding, never its materials.
 - A placement writes the full transform of every prim it places: the ops and `xformOpOrder`. An asset root carries no transform.
 - An edit is written against a base, the entity it edits. Every over must land on a prim the base has, and not inside an instance unless the edit also sets `instanceable = false` on that instance. A prune is an edit that only deactivates or hides.
-- A render fragment is one way to render, such as `render-animatic` or `render-final`. It is sublayered rather than referenced, so its settings can name a camera under `/World/Cameras`. Its prims are in [[World scene graph]], its values in [[Render settings]].
+- A render fragment is one way to render, such as `render-animatic` or `render-final`. It is sublayered rather than referenced, so its settings can name the shot's camera, `/World/Cameras/Main`. Its prims are in [[World scene graph]], its values in [[Render settings]].
 - A light rig's lights can't link to prims outside the rig, because a reference can't reach outside the prim it lands on. The pipeline doesn't use light linking.
 - [[mz_fragment_rop]] writes one data file per publish and checks it against its type. It never reshapes the data. [[mz_fragment_export]] writes geo from Blender and does reshape, because Blender can't author this shape itself.
 - Every fragment file records `fragment_type`, `fragment_arc` and where it came from in `customLayerData`. Variant files also record `variant_set`, `variant` and `purpose`, and an edit records `fragment_base`.
@@ -52,5 +52,4 @@ edit        sublayer    set or shot, at absolute paths, over its base   overs on
 
 - Where does `/World/Characters` content come from: a `cache` fragment, a placement, or both?
 - Who publishes `/World/FX`, and as which type?
-- Is a render fragment shared by every shot, with the camera picked at render time (husk `--camera`), or one per shot that names its camera?
 - Does `fragment_types.json` live once per project tree, or once for the pipeline, copied into each?

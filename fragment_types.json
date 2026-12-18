@@ -28,9 +28,13 @@
       "name_rule": "<sequence>-<shot>",
       "root": "/World",
       "includes_set": true,
+      "slots": [
+        "camera"
+      ],
       "frame_range": true
     }
   },
+  "slots": "slots: fragment types a tier holds exactly one of, picked like a shot's set rather than listed. A slot's type lands on a fixed prim, not one named after the fragment: a shot's camera is always /World/Cameras/Main.",
   "world": {
     "/World": {
       "type": "Xform",
@@ -246,10 +250,10 @@
         "reference"
       ],
       "lands": {
-        "shot": "/World/Cameras/{Name}"
+        "shot": "/World/Cameras/Main"
       },
       "producer": "layout camera export",
-      "schema": "/Root, the Camera itself, animated or not",
+      "schema": "/Root, the Camera itself, animated or not. A shot holds exactly one, and it always lands on /World/Cameras/Main, so render settings and husk can name it",
       "origin": "ALab cameracache",
       "file": {
         "root": "Root",

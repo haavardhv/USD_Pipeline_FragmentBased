@@ -22,7 +22,7 @@ prim                 type             kind        from
       /<Instance>    Xform            component   placed by the placement
   /FX                Scope
   /Cameras           Scope
-    /<Camera>        Camera                       a camera fragment
+    /Main            Camera                       the shot's camera fragment
   /Lighting          Scope            group
     /<Rig>           Xform            group       the entity; a light rig lands here
       /<Light>       UsdLux light
@@ -35,7 +35,7 @@ prim                 type             kind        from
 ## Notes
 
 - Sets and shots author into the same structure. The entity file holds the scopes and the landing prims, with their types and kinds. Fragments bring everything below. A camera is the exception: its fragment's root is the Camera, so it brings the landing prim's type.
-- A layer, a camera, a rig or a render settings prim is named after its fragment, as in [[Fragment names]].
+- A layer, a rig or a render settings prim is named after its fragment, as in [[Fragment names]]. A shot has exactly one camera, always `Main`, so render settings and husk can name it without knowing the shot.
 - An instance's type and kind come from the asset's root through the reference. Whoever places the asset authors neither.
 - A scope is a `group` only if it holds models. `Lighting` holds rigs, which are groups. `FX` and `Cameras` hold no models, so they have no kind.
 - Inside a layer, a placement may group instances under an `Xform` or `Scope` of kind `group`, such as `Fences`, and may hold small PointInstancers. Large ones are scatter fragments, as in [[Instancing]].
