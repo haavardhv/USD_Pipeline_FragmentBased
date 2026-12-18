@@ -114,12 +114,18 @@ class Settings:
 
 
 class RenderInfo:
-    """What a shot can render with: its render settings under /Render and whether its camera is there."""
+    """What a shot can render with: its render settings under /Render and whether its camera is there.
+    problems stop every render (no camera); settings_problems only stop a Karma render, since a Storm
+    greybox doesn't use render settings."""
 
-    def __init__(self, settings, camera_ok, problems):
+    def __init__(self, settings, camera_ok, problems, settings_problems=()):
         self.settings = settings
         self.camera_ok = camera_ok
-        self.problems = problems
+        self.problems = list(problems)
+        self.settings_problems = list(settings_problems)
+
+    def problems_for(self, renderer):
+        return self.problems + (self.settings_problems if renderer == KARMA else [])
 
     def get(self, name):
         return next((s for s in self.settings if s.name == name), None)
@@ -131,7 +137,7 @@ def read_render_info(shot_path):
     stage = Usd.Stage.OpenMasked(shot_path, mask, Usd.Stage.LoadNone)
     stage.Reload()                                     # pick up files changed since an earlier read
     t = Usd.TimeCode.EarliestTime()                    # Houdini writes values as a sample, not a default
-    settings, problems = [], []
+    settings, problems, sproblems = [], [], []
     scope = stage.GetPrimAtPath(RENDER_SCOPE)
     for prim in scope.GetChildren() if scope else []:
         if not prim.IsA(UsdRender.Settings):
@@ -146,16 +152,16 @@ def read_render_info(shot_path):
         for tp in targets:
             pp = stage.GetPrimAtPath(tp)
             if not pp or not pp.IsA(UsdRender.Product):
-                problems.append(f"{prim.GetPath()}: product {tp} is not a RenderProduct.")
+                sproblems.append(f"{prim.GetPath()}: product {tp} is not a RenderProduct.")
                 continue
             rp = UsdRender.Product(pp)
             pname = rp.GetProductNameAttr().Get(t)
             var_names = [str(v).rsplit("/", 1)[-1] for v in rp.GetOrderedVarsRel().GetForwardedTargets()]
             products.append(Product(str(tp), str(pname) if pname else "", var_names))
         if not products:
-            problems.append(f"{prim.GetPath()} has no render products.")
+            sproblems.append(f"{prim.GetPath()} has no render products.")
         if cams and cams[0] != SHOT_CAMERA:
-            problems.append(f"{prim.GetPath()} renders {cams[0]}, not the shot camera {SHOT_CAMERA}.")
+            sproblems.append(f"{prim.GetPath()} renders {cams[0]}, not the shot camera {SHOT_CAMERA}.")
         settings.append(Settings(str(prim.GetPath()), tuple(res) if res else None, cams[0] if cams else None,
                                  products))
     cam = stage.GetPrimAtPath(SHOT_CAMERA)
@@ -163,9 +169,10 @@ def read_render_info(shot_path):
     if not camera_ok:
         problems.append(f"No camera at {SHOT_CAMERA}: pick the shot's camera in the workbench.")
     if not settings:
-        problems.append("No render settings under /Render: sublayer a render fragment into the shot or its set.")
+        sproblems.append("No render settings under /Render: sublayer a render fragment into the shot or its set, "
+                         "or render a Storm greybox, which needs none.")
     del stage
-    return RenderInfo(settings, camera_ok, problems)
+    return RenderInfo(settings, camera_ok, problems, sproblems)
 
 
 def pascal_to_token(name):

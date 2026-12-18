@@ -617,6 +617,8 @@ class Window(QMainWindow):
             self.form.setRowVisible(w, not storm)
         for w in self.storm_rows:
             self.form.setRowVisible(w, storm)
+        if hasattr(self, "tree"):
+            self._shot_selected()                      # the shot's problems depend on the renderer
         self.extra_edit.setPlaceholderText("Extra usdrecord arguments, e.g. --enableDomeLightVisibility" if storm
                                            else "Extra husk arguments, e.g. --res 960 540 -p 16")
         self._tools_note()
@@ -699,7 +701,8 @@ class Window(QMainWindow):
             rng = f"{shot.start:g}–{shot.end:g}" if shot.start is not None else "no frame range in the shot"
             self.shot_label.setText(f"<b>{shot.name}</b>{more}<br><span style='color:{DIM}'>{shot.rel}"
                                     f" · {rng}</span>")
-            lines = [f"<span style='color:{ERR}'>✕ {p}</span>" for p in info.problems]
+            renderer = hj.STORM if self._storm() else hj.KARMA
+            lines = [f"<span style='color:{ERR}'>✕ {p}</span>" for p in info.problems_for(renderer)]
             if info.camera_ok:
                 lines.insert(0, f"<span style='color:{OK}'>✓ Camera at {hj.SHOT_CAMERA}</span>")
             self.problems.setText("<br>".join(lines))

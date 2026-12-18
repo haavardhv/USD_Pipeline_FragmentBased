@@ -189,6 +189,9 @@ def test_model(root):
           "products and their ordered vars")
     info2 = hj.read_render_info(shots[1].path)
     check(not info2.camera_ok and any("Main" in p for p in info2.problems), "a shot without a camera is reported")
+    bare = hj.RenderInfo([], True, [], ["No render settings under /Render"])
+    check(bare.problems_for(hj.KARMA) and not bare.problems_for(hj.STORM),
+          "missing render settings stop Karma, not a Storm greybox")
 
     check(hj.pascal_to_token("Final") == "final", "Final → final")
     check(hj.pascal_to_token("AnimaticLow") == "animatic-low", "AnimaticLow → animatic-low")
