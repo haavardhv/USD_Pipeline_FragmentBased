@@ -311,7 +311,7 @@ def find_usdrecord():
     found = []
     for root in _env_roots():
         for sub in ("Scripts", os.path.join("Library", "bin"), "bin"):
-            for name in ("usdrecord.exe", "usdrecord.cmd", "usdrecord.bat", "usdrecord", "usdrecord.py"):
+            for name in ("usdrecord", "usdrecord.py", "usdrecord.exe", "usdrecord.cmd", "usdrecord.bat"):
                 found.append(os.path.join(root, sub, name))
     if shutil.which("usdrecord"):
         found.append(shutil.which("usdrecord"))
@@ -343,6 +343,34 @@ def find_ffmpeg():
             seen.add(k)
             out.append(p)
     return out
+
+
+def usdrecord_script(path):
+    """The Python script behind a usdrecord launcher. conda's usdrecord.cmd runs whatever python is first on
+    PATH, which may be another Python without OpenUSD's imaging, so the script next to it is run instead."""
+    base, ext = os.path.splitext(path)
+    if ext.lower() in (".cmd", ".bat", ".exe"):
+        for cand in (base, base + ".py", os.path.join(os.path.dirname(path), "usdrecord-script.py")):
+            if os.path.isfile(cand):
+                return cand
+    return path
+
+
+def python_env(base_env, python):
+    """The environment a Python of a conda or venv environment needs, as its activation would set it: its
+    own folders first on PATH, so OpenUSD finds its DLLs, and nothing that could load another Python's
+    packages (PYTHONPATH, PYTHONHOME, the user site-packages that every Python 3.12 shares)."""
+    env = {k: v for k, v in base_env.items() if k.upper() not in ("PYTHONPATH", "PYTHONHOME")}
+    root = os.path.dirname(os.path.abspath(python))
+    if os.path.basename(root).lower() in ("bin", "scripts"):
+        root = os.path.dirname(root)
+    dirs = [root, os.path.join(root, "Library", "mingw-w64", "bin"), os.path.join(root, "Library", "usr", "bin"),
+            os.path.join(root, "Library", "bin"), os.path.join(root, "Scripts"), os.path.join(root, "bin")]
+    dirs = [d for d in dirs if os.path.isdir(d)]
+    key = next((k for k in env if k.upper() == "PATH"), "PATH")
+    env[key] = os.pathsep.join(dirs + ([env[key]] if env.get(key) else []))
+    env["PYTHONNOUSERSITE"] = "1"
+    return env
 
 
 def python_for(script):
@@ -525,12 +553,23 @@ class Job:
         return a
 
     def program(self, version=None):
-        """(program, arguments): usdrecord without an .exe runs as a script in its environment's Python."""
+        """(program, arguments): usdrecord runs as a script in its own environment's Python, never through
+        conda's usdrecord.cmd, which would pick up the first python on PATH."""
         args = self.args(version)
-        ext = os.path.splitext(self.exe)[1].lower()
-        if self.renderer == STORM and ext not in (".exe", ".cmd", ".bat"):
-            return python_for(self.exe), [self.exe] + args
+        if self.renderer == STORM:
+            script = usdrecord_script(self.exe)
+            if os.path.splitext(script)[1].lower() not in (".exe", ".cmd", ".bat"):
+                return python_for(script), [script] + args
+            return script, args
         return self.exe, args
+
+    def environment(self, base_env, version=None):
+        """The environment the renderer runs in."""
+        env = husk_env(base_env, self.exe, self.shot.project_root, self.output_root, self.ocio)
+        prog = self.program(version)[0]
+        if self.renderer == STORM and os.path.basename(prog).lower().startswith("python"):
+            env = python_env(env, prog)
+        return env
 
     def command_line(self, version=None):
         prog, args = self.program(version)

@@ -138,7 +138,7 @@ class Runner(QObject):
         self.changed.emit(job)
 
         env = QProcessEnvironment()
-        for k, val in hj.husk_env(os.environ, job.exe, job.shot.project_root, job.output_root, job.ocio).items():
+        for k, val in job.environment(os.environ, v).items():
             env.insert(k, val)
         p = QProcess(self)
         p.setProgram(prog)

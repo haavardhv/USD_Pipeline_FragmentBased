@@ -147,11 +147,20 @@ sys.exit(int(os.environ.get("FAKE_USDRECORD_EXIT", "0")))
 '''
 
 
-def make_fake_usdrecord(folder):
-    os.makedirs(folder, exist_ok=True)
-    py = os.path.join(folder, "usdrecord.py")
-    open(py, "w").write(FAKE_USDRECORD.replace("JPEG_DATA", JPEG))
-    return py
+def make_fake_usdrecord(env_root):
+    """A conda-like environment: Library/bin/usdrecord (the script) beside usdrecord.cmd (the launcher that
+    runs whatever python is on PATH), and the environment's own Python. Returns the .cmd, as found on disk."""
+    bindir = os.path.join(env_root, "Library", "bin")
+    os.makedirs(bindir, exist_ok=True)
+    open(os.path.join(bindir, "usdrecord"), "w").write(FAKE_USDRECORD.replace("JPEG_DATA", JPEG))
+    cmd = os.path.join(bindir, "usdrecord.cmd")
+    open(cmd, "w").write("@python %~dp0usdrecord %*\n")
+    if os.name == "nt":
+        shutil.copy(sys.executable, os.path.join(env_root, "python.exe"))
+    else:
+        os.makedirs(os.path.join(env_root, "bin"), exist_ok=True)
+        os.symlink(sys.executable, os.path.join(env_root, "bin", "python3"))
+    return cmd
 
 
 def make_fake_husk(folder):
@@ -292,7 +301,15 @@ def test_storm(root, tool_dir):
     opts = hj.StormOptions("proxy", False, 1280, "low", True, ff, s1.fps)
     job = hj.Job(s1, None, out, rec, 1001, 1010, renderer=hj.STORM, storm=opts)
     prog, args = job.program()
-    check(prog == hj.python_for(rec) and args[0] == rec, "a usdrecord script runs in its environment's Python")
+    script = os.path.join(os.path.dirname(rec), "usdrecord")
+    own = os.path.join(tool_dir, "python.exe") if os.name == "nt" else os.path.join(tool_dir, "bin", "python3")
+    check(args[0] == script and prog == own,
+          f"usdrecord.cmd is bypassed: its script runs in the environment's own Python ({prog})")
+    env = job.environment({"PATH": "/usr/bin", "PYTHONPATH": "/elsewhere", "PYTHONHOME": "/x"})
+    check("PYTHONPATH" not in env and "PYTHONHOME" not in env and env["PYTHONNOUSERSITE"] == "1",
+          "no other Python's packages can leak in")
+    check(env["PATH"].split(os.pathsep)[0] == tool_dir and os.path.join(tool_dir, "Library", "bin") in env["PATH"],
+          "the environment's own folders come first on PATH, as activation would set them")
     check(args[args.index("--frames") + 1] == "1001:1010" and args[args.index("--purposes") + 1] == "proxy",
           "frames and purposes")
     check("--disableCameraLight" in args and args[args.index("--colorCorrectionMode") + 1] == "sRGB",
@@ -431,7 +448,7 @@ def main():
         root = build_project(os.path.join(tmp, "project"))
         test_model(root)
         husk = test_runner(root, os.path.join(tmp, "steamapps", "common", "Houdini Indie", "bin"))
-        rec = test_storm(root, os.path.join(tmp, "viewenv", "Scripts"))
+        rec = test_storm(root, os.path.join(tmp, "viewenv"))
         test_window(root, husk, os.path.join(tmp, "settings.ini"), os.environ.get("RENDER_QUEUE_SCREENSHOT"), rec)
         if len(sys.argv) > 1:
             test_real(sys.argv[1])
