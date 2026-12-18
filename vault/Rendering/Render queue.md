@@ -35,7 +35,7 @@ opens from   render_queue.bat, or a shot file or the project folder dropped on i
 - For a husk under a Steam library it sets `SteamAppId` to Houdini Indie's, as Steam does for programs it starts, so the Steam licence applies. Steam has to be running.
 - It sets `PROJECT`, `OUTPUT` and, when the project keeps one in `houdini/ocio/`, `OCIO` for husk.
 - usdrecord can turn off its own camera light but not the scene's, so a greybox lit by the dome work light or the camera light only deactivates `/World/Lighting` in its session layer. Lights outside `/World/Lighting` stay on.
-- The dome work light, the default, is Houdini's Dome Light work light: a plain white dome, added by the session layer. Storm lights with a dome but casts no shadows from it.
+- The dome work light, the default, stands in for Houdini's Dome Light work light, added by the session layer. Storm casts no shadows from a dome, and a uniform white dome lights every surface alike, so the image goes flat. The work light's sky is brighter above, dark below and has one soft bright patch, so surfaces shade by the way they face. Its values are constants in `husk_job.py`.
 - An Embree greybox has smooth edges and ambient occlusion, where Storm's anti-aliasing is fixed at 4× MSAA. It runs on the CPU and ignores materials, so the clay doesn't reach it: surfaces take their display colour. The queue asks usdrecord which renderers it has (its `--help`) and greys Embree out when it's missing.
 - A greybox ignores render settings, so it works on any shot with a camera. Its resolution follows the camera's aspect from the width given.
 - It runs in the [[Workbench]]'s Python environment and takes its look. The greybox needs the viewport environment (`setup_viewport.bat`), which brings usdrecord and ffmpeg.

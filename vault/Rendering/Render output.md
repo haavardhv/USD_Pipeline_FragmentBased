@@ -16,11 +16,11 @@ $OUTPUT/
     └── <shot>/                                      kilo-0010/
         ├── 3d/
         │   └── v###/                                own counter
-        │       ├── <shot>_3d_<settings>[_<product>]_v###.####.exr     a Karma render
-        │       ├── <shot>_3d_greybox_v###.####.jpg                   or a Storm greybox
-        │       ├── <shot>_3d_greybox_v###.mp4                        its movie, if made
+        │       ├── <shot>_3d[_<product>]_v###.####.exr               a Karma render
+        │       ├── <shot>_3d_v###.####.jpg                           or a greybox
+        │       ├── <shot>_3d_v###.mp4                                its movie, if made
         │       ├── session.usda                                      the greybox's clay
-        │       ├── worklight.png                                     its dome work light, if used
+        │       ├── worklight.hdr                                     its dome work light, if used
         │       ├── manifest.json
         │       └── husk.log | usdrecord.log
         ├── comp/
@@ -33,8 +33,8 @@ $OUTPUT/
                 └── manifest.json
 
 <shot>       the shot's entity name, from Entity names                kilo-0010
-<settings>   the render settings prim's name, as a token              Final → final, AnimaticLow → animatic-low
 <product>    the render product's name, as a token, only when the settings have more than one
+             Beauty → beauty, DeepShadow → deep-shadow
 ####         the frame, four digits
 ```
 
@@ -42,17 +42,17 @@ $OUTPUT/
 
 - `$OUTPUT` is the project's own folder on the NAS, so no path below it names the project.
 - The output path is built by whatever starts husk, never stored in USD. A render fragment serves every shot, so it can't name one, and USD doesn't expand variables (see [[File paths]]). husk gets the path with `-o`, one per product, and expands `$F4` itself.
+- The render settings stay out of the filenames. Which settings made a version, and whether it is a Karma render or a greybox, is in its manifest; the extension tells the two apart at a glance.
 - One render is one version folder. A new render takes the next free version; resuming one renders into the same folder and skips the frames already there.
 - `manifest.json` says what made the frames: the shot file relative to `$PROJECT`, the SVN revision of the checkout, the render settings prim, the camera, resolution, products and their vars, the frame range, the husk command, the OCIO config, user, machine, start and end times, exit code, frames written and a status (`running`, `done`, `failed`, `stopped`).
 - `husk.log` or `usdrecord.log` is the renderer's own output for that render, and ffmpeg's when it made a movie.
 - A Karma render is scene-linear ACEScg EXR. A Storm greybox is a viewport capture: sRGB JPEG, never graded, and its movie is H.264 at the shot's frame rate, each frame held for the render's step.
-- A greybox draws every surface in one grey through `session.usda`, a session layer that binds a clay material on `/World`, stronger than every binding below it. Lit by the dome work light or a camera light only, the same layer deactivates `/World/Lighting`; the dome work light is a plain white DomeLight in that layer, its texture `worklight.png`. It is part of that render only: no published file changes.
+- A greybox draws every surface in one grey through `session.usda`, a session layer that binds a clay material on `/World`, stronger than every binding below it. Lit by the dome work light or a camera light only, the same layer deactivates `/World/Lighting`; the dome work light is a DomeLight in that layer, its sky `worklight.hdr`. It is part of that render only: no published file changes.
 - Comp and encode come from the earlier research and have no tool yet. Only `3d/` is written today, by the [[Render queue]]. A greybox movie stays beside its frames: it is a preview of a 3d version, not an encode of a comp.
 
 ## Open
 
 - Is the shot folder `kilo-0010` (the entity name, as in [[Work tree]]) or `0010`? `kilo-0010` is used until this is settled.
-- [[Filename grammar]] bans the word `final`, but `render-final` is the example render fragment, so its frames are called `..._3d_final_...`. Rename the fragment, or allow the word in a settings token?
 - One multipart EXR per product, or one file per AOV? Which compression?
 - The manifest records the SVN revision, but a single-machine render reads the working copy as it is. Pinning a farm render to a revision needs a checkout at that revision.
 - Does `$WORK/proxy/` mirror this tree below `$OUTPUT`, as in the earlier research?

@@ -213,11 +213,11 @@ def test_model(root):
     job = hj.Job(s1, fin, out, "/x/husk", 1001, 1010)
     check(hj.next_version(out, s1) == 1, "first version is v001")
     o = job.outputs()
-    check(o == [f"{out}/kilo/kilo-0010/3d/v001/kilo-0010_3d_final_v001.$F4.exr".replace("\\", "/")],
-          "single product: <shot>_3d_<settings>_v###.$F4.exr in <seq>/<shot>/3d/v###/")
+    check(o == [f"{out}/kilo/kilo-0010/3d/v001/kilo-0010_3d_v001.$F4.exr".replace("\\", "/")],
+          "single product: <shot>_3d_v###.$F4.exr in <seq>/<shot>/3d/v###/, no settings token")
     anim = hj.Job(s1, info.get("Animatic"), out, "/x/husk", 1001, 1010)
     names = [os.path.basename(p) for p in anim.outputs()]
-    check(names == ["kilo-0010_3d_animatic_beauty_v001.$F4.exr", "kilo-0010_3d_animatic_depth_v001.$F4.exr"],
+    check(names == ["kilo-0010_3d_beauty_v001.$F4.exr", "kilo-0010_3d_depth_v001.$F4.exr"],
           "several products: a product token each")
     a = job.args()
     check(a[:2] == ["--settings", "Final"] and a[-1].endswith("kilo-0010.usda"), "settings first, shot file last")
@@ -260,7 +260,7 @@ def test_runner(root, steam_dir):
     check((j1.run_version, j2.run_version) == (1, 2), "each job takes the next free version")
     v1 = j1.folder(1)
     frames = sorted(f for f in os.listdir(v1) if f.endswith(".exr"))
-    check(len(frames) == 10 and frames[0] == "kilo-0010_3d_final_v001.1001.exr", "ten frames, named by the spec")
+    check(len(frames) == 10 and frames[0] == "kilo-0010_3d_v001.1001.exr", "ten frames, named by the spec")
     m = json.load(open(os.path.join(v1, hj.MANIFEST)))
     check(m["status"] == "done" and m["frames_written"] == 10 and m["exit_code"] == 0, "manifest records the result")
     check(m["usd_file"] == "content/alhambra/shots/kilo/kilo-0010.usda" and m["render_settings"] == "/Render/Final",
@@ -317,14 +317,14 @@ def test_storm(root, tool_dir):
           "frames and purposes")
     check("--disableCameraLight" in args and args[args.index("--colorCorrectionMode") + 1] == "sRGB",
           "the shot's lights, sRGB")
-    check(args[-1].endswith("/kilo/kilo-0010/3d/v001/kilo-0010_3d_greybox_v001.####.jpg"),
-          "output: <shot>_3d_greybox_v###.####.jpg")
+    check(args[-1].endswith("/kilo/kilo-0010/3d/v001/kilo-0010_3d_v001.####.jpg"),
+          "output: <shot>_3d_v###.####.jpg")
     check(job.args()[:2] == ["--renderer", "Storm"] and job.label == "Greybox", "Storm is named on the command line")
     emb = hj.Job(s1, None, out, rec, 1001, 1010, renderer=hj.STORM,
                  storm=hj.StormOptions("proxy", "dome", fps=24, delegate="Embree"))
     check(emb.args()[:2] == ["--renderer", "Embree"] and emb.label == "Greybox (Embree)" and
           emb.manifest(1)["storm"]["delegate"] == "Embree", "an Embree greybox runs usdrecord with --renderer Embree")
-    check(emb.outputs()[0].endswith("_3d_greybox_v001.####.jpg"), "and writes the same greybox files")
+    check(emb.outputs()[0].endswith("kilo-0010_3d_v001.####.jpg"), "and writes the same greybox files")
     check(hj.usdrecord_renderers("[--renderer {Storm,GL}] [--imageWidth IMAGEWIDTH]") == ["Storm", "GL"] and
           hj.usdrecord_renderers("--renderer, -r {Storm,Embree,GL}") == ["Storm", "Embree", "GL"] and
           hj.usdrecord_renderers("no such option") is None, "usdrecord's renderers are read from its --help")
@@ -357,16 +357,21 @@ def Xform "World" {
     work = st.GetPrimAtPath("/RenderQueueClay/WorkDome")
     tex = work.GetAttribute("inputs:texture:file").Get() if work else None
     check(work and work.GetTypeName() == "DomeLight" and tex and os.path.isfile(tex.resolvedPath),
-          "the dome work light is in the session layer, its white texture beside it")
+          "the dome work light is in the session layer, its texture beside it")
     check(not st.GetPrimAtPath("/World/Lighting").IsActive(), "with the dome work light, the shot's lights are off")
-    png = open(os.path.join(dome.folder(9), hj.WORKLIGHT), "rb").read()
-    check(png[:8] == b"\x89PNG\r\n\x1a\n", "the work light texture is a PNG")
-    try:
-        from PySide6.QtGui import QImage
-        img = QImage(os.path.join(dome.folder(9), hj.WORKLIGHT))
-        check(img.width() == 64 and img.pixelColor(10, 10).lightness() == 255, "and it reads as plain white")
-    except ImportError:
-        pass
+    hdr = open(os.path.join(dome.folder(9), hj.WORKLIGHT), "rb").read()
+    check(hdr.startswith(b"#?RADIANCE") and b"-Y 128 +X 256" in hdr and len(hdr.split(b"\n\n", 1)[1]) > 128 * 256 * 4 - 64,
+          "the work light texture is a 256x128 Radiance HDR")
+    def decode(i):
+        body = hdr[hdr.index(b"+X 256\n") + 7:]
+        r, g, b, e = body[4 * i:4 * i + 4]
+        return 0.0 if e == 0 else (r + 0.5) * 2.0 ** (e - 136)
+    zen, key_px, ground = decode(128), None, decode(127 * 256 + 128)
+    ke, ka = hj.WORK_KEY[1], hj.WORK_KEY[2]
+    row, col = int((90 - ke) / 180 * 128), int((ka + 180) / 360 * 256)
+    key_px = decode(row * 256 + col)
+    check(key_px > 3 > zen > ground and abs(zen - hj.worklight_radiance(89.3, 0.7)) < 0.05,
+          f"bright patch, brighter sky above, dark ground ({key_px:.2f}, {zen:.2f}, {ground:.2f})")
     shutil.rmtree(dome.folder(9))
     for scene_lights, what in ((True, "the shot's lights stay on"), (False, "camera light only switches them off")):
         sess = Sdf.Layer.CreateAnonymous(".usda")
@@ -418,7 +423,7 @@ def Xform "World" {{
     check(m["renderer"] == "storm" and m["render_settings"] is None and m["storm"]["purpose"] == "proxy",
           "manifest records the Storm render")
     if ff:
-        mp4 = os.path.join(v, "kilo-0010_3d_greybox_v001.mp4")
+        mp4 = os.path.join(v, "kilo-0010_3d_v001.mp4")
         check(job.movie == os.path.basename(mp4) and os.path.getsize(mp4) > 0 and m["movie"] == job.movie,
               f"the MP4 is made with ffmpeg ({job.movie_error or 'ok'})")
         import subprocess
@@ -461,7 +466,7 @@ def test_window(root, husk, ini, shot_png=None, usdrecord=None):
     check(w.start_spin.value() == 1001 and w.end_spin.value() == 1010, "frames follow the shot's range")
     i = w.settings_combo.findText("Final")
     w.settings_combo.setCurrentIndex(i)
-    check("kilo-0010_3d_final_v004" in w.preview.toPlainText(), "the preview shows the next file name")
+    check("kilo-0010_3d_v004.$F4.exr" in w.preview.toPlainText(), "the preview shows the next file name")
     check(w.version_spin.text() == "v004", "the version box shows the next free version")
     w._add(start=False)
     check(len(w.runner.jobs) == 1 and w.table.rowCount() == 1, "Add to queue adds a row, and doesn't start it")
@@ -472,7 +477,7 @@ def test_window(root, husk, ini, shot_png=None, usdrecord=None):
         check(not w.settings_combo.isVisible() and w.purpose_combo.isVisible() or not w.isVisible(),
               "Storm shows its own options instead of the render settings")
         text = w.preview.toPlainText()
-        check("kilo-0010_3d_greybox_v" in text and "usdrecord" in text and "session.usda" in text,
+        check("kilo-0010_3d_v004.####.jpg" in text and "usdrecord" in text and "session.usda" in text,
               "the preview shows the greybox file, the session layer and the usdrecord command")
         w._add(start=False)
         check(w.runner.jobs[-1].renderer == hj.STORM and w.table.item(1, 1).text() == "Greybox",

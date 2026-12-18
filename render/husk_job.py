@@ -16,10 +16,9 @@ import os
 import re
 import shlex
 import shutil
+import math
 import socket
-import struct
 import subprocess
-import zlib
 
 from pxr import Sdf, Usd, UsdGeom, UsdRender
 
@@ -27,7 +26,6 @@ OUTPUT_KIND = "3d"                    # $OUTPUT/<sequence>/<shot>/<kind>/v###/
 KARMA, STORM = "karma", "storm"
 FRAME_TOKEN = {KARMA: "$F4", STORM: "####"}   # what husk and usdrecord each expand to a 4-digit frame
 IMAGE_EXT = {KARMA: "exr", STORM: "jpg"}
-GREYBOX = "greybox"                   # the settings token of a Storm render
 MOVIE_EXT = "mp4"
 SESSION = "session.usda"              # the clay session layer a Storm render used, kept beside its frames
 LOG = {KARMA: "husk.log", STORM: "usdrecord.log"}
@@ -37,7 +35,13 @@ LIGHTS = ("dome", "scene", "camera", "both")  # a greybox's light: a white dome 
                                               # viewport offers), the shot's, a camera light only, or both
 DELEGATES = ("Storm", "Embree")      # usdrecord's Hydra renderers: Storm, the GL viewport, or Embree, a small
                                       # CPU ray tracer with ambient occlusion and smooth edges
-WORKLIGHT = "worklight.png"           # the dome work light's texture: plain white, kept beside session.usda
+WORKLIGHT = "worklight.hdr"           # the dome work light's texture, kept beside session.usda
+# The work light's sky, linear: a plain white dome lights every surface the same whichever way it faces, and
+# Storm casts no shadows from a dome, so the image goes flat. A brighter sky above, a dark ground below and
+# one soft bright patch up to one side shade surfaces by the way they face instead.
+WORK_SKY = (0.35, 0.2, 0.06)          # zenith, horizon, ground
+WORK_KEY = (6.0, 45.0, 35.0, 12.0)    # the bright patch: strength, elevation, azimuth, softness (degrees)
+WORK_INTENSITY = 1.25
 SHOT_CAMERA = "/World/Cameras/Main"   # every shot's one camera (World scene graph)
 RENDER_SCOPE = "/Render"
 STEAM_APPID = "502570"                # Houdini Indie on Steam
@@ -115,10 +119,6 @@ class Settings:
         self.resolution = resolution
         self.camera = camera
         self.products = products
-
-    @property
-    def descriptor(self):
-        return pascal_to_token(self.name)
 
 
 class RenderInfo:
@@ -214,16 +214,16 @@ def next_version(output_root, shot):
 
 
 def image_names(shot, settings, version, renderer=KARMA):
-    """One filename per product: <shot>_3d_<settings>[_<product>]_v###.<frame>.<ext>. The product token
-    only appears when the settings have more than one product, so the usual single-product render reads as
-    the spec's simplest form. A Storm greybox has no settings: one file, with greybox as its token."""
+    """One filename per product: <shot>_3d[_<product>]_v###.<frame>.<ext>. The render settings stay out of
+    the name (the manifest says which were used), and the product token only appears when the settings have
+    more than one product. A greybox is one file, told from a Karma render by its extension."""
     frame, ext = FRAME_TOKEN[renderer], IMAGE_EXT[renderer]
     if renderer == STORM:
-        return [f"{shot.name}_{OUTPUT_KIND}_{GREYBOX}_v{version:03d}.{frame}.{ext}"]
+        return [f"{shot.name}_{OUTPUT_KIND}_v{version:03d}.{frame}.{ext}"]
     many = len(settings.products) > 1
     names = []
     for p in settings.products:
-        tokens = [shot.name, OUTPUT_KIND, settings.descriptor]
+        tokens = [shot.name, OUTPUT_KIND]
         if many:
             tokens.append(pascal_to_token(p.name))
         tokens.append(f"v{version:03d}")
@@ -547,7 +547,7 @@ class Job:
 
     def movie_path(self, version=None):
         v = version or self.resolved_version()
-        return os.path.join(self.folder(v), f"{self.shot.name}_{OUTPUT_KIND}_{GREYBOX}_v{v:03d}.{MOVIE_EXT}")
+        return os.path.join(self.folder(v), f"{self.shot.name}_{OUTPUT_KIND}_v{v:03d}.{MOVIE_EXT}")
 
     def args(self, version=None):
         if self.renderer == STORM:
@@ -608,7 +608,7 @@ class Job:
         os.makedirs(folder, exist_ok=True)
         light = self.storm.light
         if light == "dome":
-            write_white_png(os.path.join(folder, WORKLIGHT))
+            write_worklight_hdr(os.path.join(folder, WORKLIGHT))
         with open(self.session_path(version), "w", encoding="utf-8") as f:
             f.write(clay_session_layer(scene_lights=light in ("scene", "both"), dome=light == "dome"))
 
@@ -691,17 +691,34 @@ class Job:
         return sum(1 for f in self.frames if f in done)
 
 
-def write_white_png(path, width=64, height=32):
-    """A plain white 8-bit PNG, written without any imaging library: the dome work light's texture."""
-    row = b"\x00" + b"\xff" * (width * 3)
-    raw = zlib.compress(row * height, 9)
+def worklight_radiance(elevation, azimuth):
+    """The work light's sky in one direction (degrees), linear."""
+    zen, hor, ground = WORK_SKY
+    strength, ke, ka, soft = WORK_KEY
+    e, a = math.radians(elevation), math.radians(azimuth)
+    sky = hor + (zen - hor) * math.sin(e) if e > 0 else ground
+    d = (math.cos(e) * math.sin(a), math.sin(e), math.cos(e) * math.cos(a))
+    ke, ka = math.radians(ke), math.radians(ka)
+    k = (math.cos(ke) * math.sin(ka), math.sin(ke), math.cos(ke) * math.cos(ka))
+    ang = math.acos(max(-1.0, min(1.0, sum(x * y for x, y in zip(d, k)))))
+    return sky + strength * math.exp(-(ang / math.radians(soft)) ** 2)
 
-    def chunk(kind, data):
-        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xffffffff)
-    png = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)) +
-           chunk(b"IDAT", raw) + chunk(b"IEND", b""))
+
+def write_worklight_hdr(path, width=256, height=128):
+    """The work light's sky as a latitude-longitude Radiance .hdr (linear, uncompressed), top row the zenith."""
+    out = bytearray(f"#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y {height} +X {width}\n".encode("ascii"))
+    for y in range(height):
+        elevation = 90.0 - (y + 0.5) * 180.0 / height
+        for x in range(width):
+            v = worklight_radiance(elevation, (x + 0.5) * 360.0 / width - 180.0)
+            if v < 1e-32:
+                out += b"\0\0\0\0"
+                continue
+            m, ex = math.frexp(v)
+            c = int(m * 256.0)
+            out += bytes((c, c, c, ex + 128))
     with open(path, "wb") as f:
-        f.write(png)
+        f.write(bytes(out))
 
 
 def clay_session_layer(scene_lights=True, dome=False):
@@ -710,7 +727,7 @@ def clay_session_layer(scene_lights=True, dome=False):
     def DomeLight "WorkDome"
     {{
         asset inputs:texture:file = @./{WORKLIGHT}@
-        float inputs:intensity = 1
+        float inputs:intensity = {WORK_INTENSITY}
         color3f inputs:color = (1, 1, 1)
     }}
 ''' if dome else ""

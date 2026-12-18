@@ -53,8 +53,8 @@ and surfaces take their display colour. The queue asks usdrecord which renderers
 out when the viewport environment's OpenUSD was built without it, as the conda-forge build is.
 
 - **Geometry**: proxies (fast; an asset without a proxy shows its default geometry only) or render geometry.
-- **Light**: a **dome work light** (the default, like Houdini's Dome Light work light: an even white dome,
-  with the shot's lights off), the shot's own lights, a camera light only (the session layer switches
+- **Light**: a **dome work light** (the default, like Houdini's Dome Light work light: a soft sky with one
+  bright patch, so surfaces shade by the way they face, with the shot's lights off), the shot's own lights, a camera light only (the session layer switches
   `/World/Lighting` off, dome light included), or both.
 - **Size** is the width; the height follows the camera. **Complexity** is subdivision, as in usdview.
 - **Make an MP4** runs ffmpeg once the frames are done: H.264 at the shot's frame rate, beside the frames.

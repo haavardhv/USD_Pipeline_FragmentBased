@@ -871,7 +871,7 @@ class Window(QMainWindow):
             lines += [f"File     {os.path.basename(o)}" for o in job.outputs(v)]
             if storm:
                 off = {"camera": ", the shot's lights off",
-                       "dome": f", a white dome work light ({hj.WORKLIGHT}) instead of the shot's lights"}.get(
+                       "dome": f", a dome work light ({hj.WORKLIGHT}) instead of the shot's lights"}.get(
                     job.storm.light, "")
                 if job.storm.delegate == "Embree":
                     lines.append(f"Session  {hj.SESSION}  (this render only{off}; Embree ignores materials, so "
