@@ -18,7 +18,7 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QFrame, QHBoxLayout, 
                                QToolButton,
                                QPushButton, QSplitter, QStackedWidget, QVBoxLayout, QWidget)
 
-from pxr import Usd
+from pxr import Sdf, Usd, UsdGeom, UsdLux
 
 import editors
 import inspector as insp
@@ -57,6 +57,10 @@ class Stage(QWidget):
         self.graph = None
         self.stage = None
         self.stage_stale = True
+        # Turned off and isolated prims, per file, for this session only: written into view_layer, a
+        # sublayer of the stage's session layer, so no file and no setting ever holds them.
+        self.view_layer = Sdf.Layer.CreateAnonymous("viewer-state.usda")
+        self.view_states = {}
         self.stale = set()
         self.frame_next = True
         self.viewport = None
@@ -158,6 +162,9 @@ class Stage(QWidget):
         self.scene = SceneView()
         self.scene.primSelected.connect(self.prim_picked)
         self.scene.payloadsChanged.connect(lambda _on: self.restage())
+        self.scene.activeToggled.connect(lambda p: QTimer.singleShot(0, lambda: self.toggle_view(self.scene.off, p)))
+        self.scene.starToggled.connect(lambda p: QTimer.singleShot(0, lambda: self.toggle_view(self.scene.stars, p)))
+        self.scene.viewCleared.connect(lambda: QTimer.singleShot(0, self.clear_view))
         left.addWidget(self.scene)
         self.variants = VariantsPanel()
         self.variants.setContentsMargins(12, 0, 12, 8)
@@ -207,6 +214,7 @@ class Stage(QWidget):
             self.graph = self.graph_for(doc.path)
             self.stage = None
             self.stage_stale = True
+            self.scene.off, self.scene.stars = self.view_states.setdefault(doc.path, (set(), set()))
             # In Scene, the next file opens where the camera is: you're comparing, or looking at one spot.
             # F frames it. From another view, the first look at a file frames it.
             self.frame_next = not (self.view_index == SCENE and self.viewport is not None and self.viewport.shown)
@@ -415,7 +423,85 @@ class Stage(QWidget):
         if old is not None and self.stage is not None:
             self.stage.GetSessionLayer().TransferContent(old.GetSessionLayer())
         self.stage_stale = False
+        self.write_view()
         return self.stage
+
+    # ------------------------------------------------------------------ turned off and isolated
+    def toggle_view(self, paths, path):
+        paths.symmetric_difference_update({path})
+        self.view_changed()
+
+    def clear_view(self):
+        self.scene.off.clear()
+        self.scene.stars.clear()
+        self.view_changed()
+
+    def view_changed(self):
+        if self.stage is None:
+            return
+        self.write_view()
+        self.session_changed()
+
+    def write_view(self):
+        """Write the turned-off and isolated prims into view_layer. Off is active = false. Isolating hides,
+        along the way down to each starred prim, every branch that leads to none: visibility, which hides a
+        whole branch and changes nothing else. Lights stay, so the stage's lighting holds. Paths that aren't
+        in the stage now (another variant, an edit) wait: they apply again when the prim is back."""
+        st, L = self.stage, self.view_layer
+        if st is None:
+            return
+        session = st.GetSessionLayer()
+        if L.identifier not in session.subLayerPaths:
+            session.subLayerPaths.insert(0, L.identifier)
+        L.Clear()
+        with Sdf.ChangeBlock():
+            for p in sorted(self.scene.off):
+                prim = st.GetPrimAtPath(p)
+                if prim and prim.IsDefined() and prim.IsActive() and not prim.IsInstanceProxy():
+                    Sdf.CreatePrimInLayer(L, p).active = False
+        targets = []
+        for p in self.scene.stars:
+            prim = st.GetPrimAtPath(p)
+            if prim and prim.IsDefined() and prim.IsActive() and not prim.IsInstanceProxy():
+                targets.append(prim.GetPath())
+        targets = [t for t in targets if not any(t != o and t.HasPrefix(o) for o in targets)]
+        if not targets:
+            return
+        root = Sdf.Path.absoluteRootPath
+        along = set()                                 # the prims above a starred one
+        for t in targets:
+            a = t.GetParentPath()
+            while a != root:
+                along.add(a)
+                a = a.GetParentPath()
+        keep = set(targets) | along
+        lights = set()                                # lights, and the prims above them
+        for prim in st.Traverse():
+            if prim.HasAPI(UsdLux.LightAPI):
+                a = prim.GetPath()
+                while a != root and a not in lights:
+                    lights.add(a)
+                    a = a.GetParentPath()
+
+        def hide(prim):
+            if not prim.IsDefined() or prim.IsInstanceProxy():
+                return
+            if prim.GetPath() in lights:
+                if not prim.HasAPI(UsdLux.LightAPI):
+                    for c in prim.GetAllChildren():
+                        hide(c)
+            elif prim.IsA(UsdGeom.Imageable):
+                spec = Sdf.CreatePrimInLayer(L, prim.GetPath())
+                Sdf.AttributeSpec(spec, "visibility", Sdf.ValueTypeNames.Token).default = UsdGeom.Tokens.invisible
+            else:                                     # a typeless prim has no visibility: hide what's in it
+                for c in prim.GetAllChildren():
+                    hide(c)
+
+        with Sdf.ChangeBlock():
+            for a in along | {root}:
+                for c in st.GetPrimAtPath(a).GetAllChildren():
+                    if c.GetPath() not in keep:
+                        hide(c)
 
     # ------------------------------------------------------------------ views
     def fill_graph(self):
@@ -502,6 +588,7 @@ class Stage(QWidget):
     def reset_variants(self):
         if self.stage:
             self.stage.GetSessionLayer().Clear()
+            self.write_view()                        # turned off and isolated aren't variants: they stay
             self.session_changed()
 
     def session_changed(self, keep=None):

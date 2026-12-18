@@ -150,6 +150,42 @@ def dot_icon(colour, hollow=False, size=12, square=False):
     return _icon_cache[k]
 
 
+TOGGLE_ON = "#e8c22e"            # the power button of an active prim, as in Houdini
+TOGGLE_DIM = "#55555b"           # a toggle that is off
+STAR_ON = "#f4f4f6"              # an isolated prim's star
+_TOGGLES = {
+    "power": '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><path d="M5.1 4.7a4.9 4.9 0 1 0 5.8 0" '
+             'fill="none" stroke="C" stroke-width="1.7" stroke-linecap="round"/><path d="M8 2.4v5.2" stroke="C" '
+             'stroke-width="1.7" stroke-linecap="round"/></svg>',
+    "star": '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><polygon points="8.00,2.00 9.65,6.33 14.28,6.56 10.66,9.47 11.88,13.94 8.00,11.40 4.12,13.94 5.34,9.47 1.72,6.56 6.35,6.33" '
+            'fill="F" stroke="C" stroke-width="1.1" stroke-linejoin="round"/></svg>',
+}
+
+
+def toggle_icon(name, on):
+    """The Scene tree's power button (turn a prim off) and star (isolate it): bright when on, dim when off."""
+    k = ("toggle", name, on)
+    if k not in _icon_cache:
+        from PySide6.QtCore import QByteArray
+        from PySide6.QtSvg import QSvgRenderer
+        colour = (TOGGLE_ON if name == "power" else STAR_ON) if on else TOGGLE_DIM
+        fill = colour if (on and name == "star") else "none"
+        svg = _TOGGLES[name].replace('"C"', f'"{colour}"').replace('"F"', f'"{fill}"')
+        r = QSvgRenderer(QByteArray(svg.encode()))
+        icon = QIcon()
+        for px in (16, 32):
+            pm = QPixmap(px, px)
+            pm.fill(Qt.transparent)
+            pa = QPainter(pm)
+            pa.setRenderHint(QPainter.Antialiasing)
+            r.render(pa)
+            pa.end()
+            for mode in (QIcon.Normal, QIcon.Selected, QIcon.Active):
+                icon.addPixmap(pm, mode)
+        _icon_cache[k] = icon
+    return _icon_cache[k]
+
+
 UI_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "icons", "ui")
 
 
