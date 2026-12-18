@@ -179,6 +179,14 @@ Point instancers are kept either way, with their instance data (animated too), a
 
 Only the shape is kept: no UVs, normals, primvars or material slots, since a proxy is drawn in the viewport, not rendered. Meshes are triangulated, then decimated with quadric edge collapse (`fast-simplification`). The file is published like the ROP's and the Blender exporter's, through `fragment_publish.py`: the same checks, and the same tags, with purpose `proxy`, the render file's variant, and where it came from. The proxy is built in memory and written only when it is whole, so a failure leaves nothing behind. It replaces an existing proxy. Assemble the fragment afterwards to use it; the workbench offers to.
 
+## Tests
+
+```
+"%LOCALAPPDATA%\EntityComposer\viewenv\python.exe" tests\run_tests.py S:\2026\Alhambra
+```
+
+Give it the project folder, the one holding `fragment_types.json`. It copies the project's USD files to a temporary folder and runs about 130 checks against the copy, offscreen, in about 30 seconds: every file in every view, navigation and variants, the scene tree with turn off and isolate, and Create proxy on every render file in both modes. It exits 1 when a check fails, and lists the failures at the end. The project itself is only read.
+
 ## Files
 
 - `entity_model.py`: reading, checking and writing entity files. No GUI, so it can be tested and used by scripts.
@@ -198,6 +206,7 @@ Only the shape is kept: no UVs, normals, primvars or material slots, since a pro
 - `inspector.py`: the inspector.
 - `icons/houdini/`: SideFX's Scene Graph Tree and LOP icons, copied from usd-refgraph. They're SideFX's artwork, for use in the studio under the Houdini licence.
 - `viewport.py`: the viewport: usdview's StageView, with plain-drag navigation and one purpose at a time.
+- `tests/run_tests.py`: the tests above.
 - `conda_env.py`: lets the tools run from the conda environment without activating it.
 - `entity_composer.py`: the entry point the right-click entries run. It starts the workbench.
 - `setup.bat`, `setup_viewport.bat`, `register.bat`, `uninstall.bat`: the install.

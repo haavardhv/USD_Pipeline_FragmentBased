@@ -7,6 +7,8 @@ summary: How this vault is organised and how its notes are written.
 
 This vault is the source of truth for the pipeline, for people and for LLMs building tools against it.
 
+It changes with the research: when a convention is agreed, or a tool's behaviour changes, its note is updated in the same change as the tool. The repository, `USD_Pipeline_FragmentBased`, is the only source of truth; older guides to a block and assembly model are retired.
+
 ## One home per fact
 
 Every tree, pattern and rule is written in exactly one note. Other notes link to it (`[[Project tree]]`) or embed it (`![[Project tree#Structure]]`). They never restate it.

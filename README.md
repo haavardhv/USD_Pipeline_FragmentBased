@@ -5,6 +5,8 @@ shot) is one file holding composition only, and all published data lives in type
 modelled on Netflix Animation Studios' ALab. Everything here is exploration until it is good enough to
 become the pipeline.
 
+This repository is the research's only source of truth. To work on it with Claude, start at `CLAUDE.md`.
+
 The tools, their sources and the documentation live here. Test projects, such as Alhambra, stay local:
 point the tools at a project tree (a folder with `fragment_types.json` at or above its content root).
 

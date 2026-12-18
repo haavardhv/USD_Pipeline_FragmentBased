@@ -39,8 +39,11 @@ opens from   Explorer right-click        Open in workbench, Where used, New enti
 - The Scene tree is styled like Houdini's Scene Graph Tree, and opens like usd-refgraph's: an asset whole, a set or shot as its list of assets. Variants are explored for assets and fragments only: a set or shot has already chosen them.
 - The project tree opens only the branch of the open file, and the graph unfolds one entity at a time.
 - Variant choices made in Scene go into the session layer. They change what you see, never a file.
+- The Scene tree sits right of the viewport, with compact rows so deep names fit. Its Type, Children and Kind columns can be hidden from the header.
+- Each prim in the Scene tree has Houdini's power button (turn off) and star (isolate; several at once). Both hide prims in the viewport only, through visibility in the session layer, so the tree keeps every prim. Lights stay on while isolating. They last for the session, per file, and are never saved. The power and star headers clear their column.
 - The viewport previews Karma-only materials in memory, by pointing Storm at each material's MaterialX surface. Nothing is written.
 - `setup.bat` installs it without the viewport, and `setup_viewport.bat` with it. Either one adds the right-click entries.
+- `workbench/tests/run_tests.py <project>` checks it against a copy of a real project tree.
 
 ## Open
 

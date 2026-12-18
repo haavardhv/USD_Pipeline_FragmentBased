@@ -371,6 +371,9 @@ def create(project, render_path, keep=0.1, merge=True, borders=False):
         _remove(temp)                                # never hide the real error behind a failed clean-up
         raise
     path, notes = fp.publish_file(req, temp)
+    open_layer = Sdf.Layer.Find(path)                # a view holding the old proxy shows the new one
+    if open_layer:
+        open_layer.Reload(force=True)
     line = (f"{s['meshes']} mesh{'es' if s['meshes'] != 1 else ''}, {s['before']:,} triangles → {s['after']:,} "
             f"({100 * s['after'] / max(s['before'], 1):.0f}%)" + (", merged" if merge else ""))
     if s["instancers"]:
