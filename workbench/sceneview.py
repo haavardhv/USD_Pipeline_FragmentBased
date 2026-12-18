@@ -13,7 +13,7 @@ selection.
 A file opens the way usd-refgraph opens it: everything expanded, except materials (over their shaders) and
 any component below the top of the stage. An asset opens whole; a set or shot opens as its list of assets.
 """
-from PySide6.QtCore import QEvent, QObject, QRect, QSize, Qt, Signal
+from PySide6.QtCore import QEvent, QObject, QRect, QSettings, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetrics
 from PySide6.QtWidgets import (QComboBox, QHBoxLayout, QHeaderView, QLabel, QPushButton, QSizePolicy, QStyle,
                                QStyledItemDelegate,
@@ -27,6 +27,10 @@ import theme
 FLAGS = Qt.UserRole + 1        # [(icon name, text, tooltip, greyed)]: the variant pills after the name
 PATH = Qt.UserRole
 COLUMNS = ["Scene Graph Path", "Primitive Type", "Children", "Kind"]
+SCENE_FONT_PX = 12          # compact, like Houdini's: deep names fit
+SCENE_ROW_H = 20
+SCENE_ICON = 14
+SCENE_INDENT = 12
 TYPE_COL, COUNT_COL, KIND_COL = 1, 2, 3
 KIND = Qt.UserRole + 3
 MODEL_KINDS = ("component", "group", "assembly")
@@ -51,7 +55,7 @@ class FlagDelegate(QStyledItemDelegate):
     gives way."""
 
     def _flag_widths(self, flags, fm, compact):
-        return [18 if (compact or not t) else 14 + 4 + fm.horizontalAdvance(t) + 14 for _, t, _, _ in flags]
+        return [18 if (compact or not t) else 12 + 9 + fm.horizontalAdvance(t) + 12 for _, t, _, _ in flags]
 
     def paint(self, p, option, index):
         flags = index.data(FLAGS) or []
@@ -61,7 +65,7 @@ class FlagDelegate(QStyledItemDelegate):
         f.setPixelSize(11)
         fm = QFontMetrics(f)
         r = option.rect
-        name_w = 24 + QFontMetrics(opt.font).horizontalAdvance(opt.text) + 10
+        name_w = super().sizeHint(option, index).width() + 4     # what the icon and name take, as Qt lays them
         compact = False
         widths = self._flag_widths(flags, fm, False)
         if flags and name_w + sum(widths) > r.width():
@@ -89,10 +93,10 @@ class FlagDelegate(QStyledItemDelegate):
             if text and not compact:
                 p.setPen(Qt.NoPen)
                 p.setBrush(QColor(theme.BG4))
-                p.drawRoundedRect(QRect(x, cy - 9, w - 4, 18), 9, 9)
-                theme.houdini_icon(name).paint(p, x + 5, cy - 7, 14, 14)
+                p.drawRoundedRect(QRect(x, cy - 8, w - 4, 16), 8, 8)
+                theme.houdini_icon(name).paint(p, x + 5, cy - 6, 12, 12)
                 p.setPen(QColor(theme.FG1))
-                p.drawText(QRect(x + 23, cy - 9, w - 27, 18), Qt.AlignVCenter | Qt.AlignLeft, text)
+                p.drawText(QRect(x + 21, cy - 8, w - 25, 16), Qt.AlignVCenter | Qt.AlignLeft, text)
             else:
                 theme.houdini_icon(name).paint(p, x, cy - 7, 14, 14)
             x += w
@@ -100,7 +104,7 @@ class FlagDelegate(QStyledItemDelegate):
 
     def sizeHint(self, option, index):
         size = super().sizeHint(option, index)
-        return QSize(size.width(), max(size.height(), 24))
+        return QSize(size.width(), SCENE_ROW_H)
 
     def helpEvent(self, event, view, option, index):
         flags = index.data(FLAGS) or []
@@ -160,14 +164,23 @@ class SceneView(QWidget):
         self.tree = QTreeWidget(objectName="scene")
         self.tree.setColumnCount(len(COLUMNS))
         self.tree.setHeaderLabels(COLUMNS)
+        f = QFont(self.tree.font())
+        f.setPixelSize(SCENE_FONT_PX)
+        self.tree.setFont(f)
+        self.tree.setIconSize(QSize(SCENE_ICON, SCENE_ICON))
         head = self.tree.header()
         head.setStretchLastSection(False)
         head.setSectionResizeMode(0, QHeaderView.Stretch)
-        for c, w in ((TYPE_COL, 118), (COUNT_COL, 62), (KIND_COL, 108)):
+        for c, w in ((TYPE_COL, 90), (COUNT_COL, 62), (KIND_COL, 76)):
             head.setSectionResizeMode(c, QHeaderView.Interactive)
             self.tree.setColumnWidth(c, w)
+        head.setContextMenuPolicy(Qt.CustomContextMenu)          # right-click: show or hide the columns
+        head.customContextMenuRequested.connect(self._column_menu)
+        hidden = QSettings("Myreze", "Workbench").value("scene/hidden_columns", []) or []
+        for c in range(1, len(COLUMNS)):
+            self.tree.setColumnHidden(c, COLUMNS[c] in hidden)
         self.tree.setAlternatingRowColors(True)
-        self.tree.setIndentation(16)
+        self.tree.setIndentation(SCENE_INDENT)
         self.tree.setUniformRowHeights(True)
         self.tree.setItemDelegateForColumn(0, FlagDelegate(self.tree))
         self.tree.setMouseTracking(True)
@@ -176,6 +189,21 @@ class SceneView(QWidget):
         v.addWidget(self.tree, 1)
         self.note = QLabel("", objectName="hint", wordWrap=True)
         v.addWidget(self.note)
+
+    def _column_menu(self, pos):
+        from PySide6.QtWidgets import QMenu
+        menu = QMenu(self)
+        for c in range(1, len(COLUMNS)):
+            a = menu.addAction(COLUMNS[c])
+            a.setCheckable(True)
+            a.setChecked(not self.tree.isColumnHidden(c))
+            a.toggled.connect(lambda on, c=c: self._show_column(c, on))
+        menu.exec(self.tree.header().mapToGlobal(pos))
+
+    def _show_column(self, c, on):
+        self.tree.setColumnHidden(c, not on)
+        QSettings("Myreze", "Workbench").setValue(
+            "scene/hidden_columns", [COLUMNS[i] for i in range(1, len(COLUMNS)) if self.tree.isColumnHidden(i)])
 
     # ------------------------------------------------------------------ fill
     def set_stage(self, stage, keep=None, check_kinds=True):
@@ -246,7 +274,7 @@ class SceneView(QWidget):
         it.setData(0, Qt.UserRole + 2, type_name)
         it.setData(0, KIND, kind)
         it.setIcon(0, theme.houdini_icon(theme.prim_icon_name(type_name, kind)))
-        f = it.font(0)
+        f = QFont(self.tree.font())                 # the item's own font is the app's, not the tree's
         spec = prim.GetSpecifier()
         arrives, colour = [], None
         payload = prim.HasAuthoredPayloads()
