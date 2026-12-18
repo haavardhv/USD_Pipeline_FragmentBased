@@ -364,6 +364,22 @@ def usdrecord_script(path):
     return path
 
 
+def usdrecord_command(path, args):
+    """(program, arguments) that run usdrecord: its script in its own environment's Python, never through
+    conda's usdrecord.cmd, which would pick up the first python on PATH."""
+    script = usdrecord_script(path)
+    if os.path.splitext(script)[1].lower() not in (".exe", ".cmd", ".bat"):
+        return python_for(script), [script] + list(args)
+    return script, list(args)
+
+
+def usdrecord_renderers(help_text):
+    """The renderers a usdrecord offers, from its --help (--renderer {Storm,GL}), or None if it doesn't say.
+    An OpenUSD built without Embree offers Storm and GL only, and GL is Storm under another name."""
+    m = re.search(r"--renderer[^{\n]*\{([^}]*)\}", help_text)
+    return [r.strip() for r in m.group(1).split(",") if r.strip()] if m else None
+
+
 def python_env(base_env, python):
     """The environment a Python of a conda or venv environment needs, as its activation would set it: its
     own folders first on PATH, so OpenUSD finds its DLLs, and nothing that could load another Python's
@@ -568,10 +584,7 @@ class Job:
         conda's usdrecord.cmd, which would pick up the first python on PATH."""
         args = self.args(version)
         if self.renderer == STORM:
-            script = usdrecord_script(self.exe)
-            if os.path.splitext(script)[1].lower() not in (".exe", ".cmd", ".bat"):
-                return python_for(script), [script] + args
-            return script, args
+            return usdrecord_command(self.exe, args)
         return self.exe, args
 
     def environment(self, base_env, version=None):

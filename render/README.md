@@ -49,8 +49,8 @@ every surface the same grey: seconds per frame instead of minutes. It needs no r
 
 The Embree greybox runs the same usdrecord with `--renderer Embree`, OpenUSD's small CPU ray tracer:
 smooth edges and ambient occlusion, slower than Storm. Embree ignores materials, so the clay doesn't apply
-and surfaces take their display colour. If usdrecord says Embree isn't a valid renderer, the viewport
-environment's OpenUSD was built without it.
+and surfaces take their display colour. The queue asks usdrecord which renderers it has and greys Embree
+out when the viewport environment's OpenUSD was built without it, as the conda-forge build is.
 
 - **Geometry**: proxies (fast; an asset without a proxy shows its default geometry only) or render geometry.
 - **Light**: a **dome work light** (the default, like Houdini's Dome Light work light: an even white dome,

@@ -283,6 +283,8 @@ class Window(QMainWindow):
         self.project_root = None
         self.shots = []
         self.info_cache = {}
+        self.renderers = None                          # what usdrecord offers, once asked; None: not known
+        self.probe = None
         self.runner = Runner(self)
         self.runner.changed.connect(self._job_changed)
         self.runner.log.connect(self._log)
@@ -516,6 +518,7 @@ class Window(QMainWindow):
             combo.setCurrentText(saved or (found[0] if found else ""))
             combo.currentTextChanged.connect(lambda text, k=key: self._tool_changed(k, text))
         self._restore_options()
+        self._probe_usdrecord()
         self._tools_note()
         pick = None
         path = start_path or self.settings.value("project", "") or os.environ.get("PROJECT", "")
@@ -586,8 +589,58 @@ class Window(QMainWindow):
 
     def _tool_changed(self, key, text):
         self.settings.setValue(key, text.strip())
+        if key == "usdrecord":
+            self._probe_usdrecord()
         self._tools_note()
         self._update_preview()
+
+    def _probe_usdrecord(self):
+        """Ask usdrecord which renderers it has (its --help lists them), in the background, so a renderer this
+        OpenUSD build lacks, such as Embree, can't be picked."""
+        if self.probe and self.probe.state() != QProcess.NotRunning:
+            self.probe.kill()
+        self.renderers = None
+        self._apply_renderers()
+        path = self.usdrecord_combo.currentText().strip()
+        if not path or not os.path.isfile(path):
+            return
+        prog, args = hj.usdrecord_command(path, ["--help"])
+        env = QProcessEnvironment()
+        base = hj.python_env(os.environ, prog) if os.path.basename(prog).lower().startswith("python") else os.environ
+        for k, v in base.items():
+            env.insert(k, v)
+        p = QProcess(self)
+        p.setProgram(prog)
+        p.setArguments(args)
+        p.setProcessEnvironment(env)
+        p.setProcessChannelMode(QProcess.MergedChannels)
+        p.finished.connect(lambda *_: self._probed(p))
+        self.probe = p
+        p.start()
+
+    def _probed(self, p):
+        if p is not self.probe:
+            return
+        text = bytes(p.readAllStandardOutput()).decode("utf-8", errors="replace")
+        self.renderers = hj.usdrecord_renderers(text)
+        self._apply_renderers()
+
+    def embree_available(self):
+        return self.renderers is None or "Embree" in self.renderers
+
+    def _apply_renderers(self):
+        i = self.renderer_combo.findData(EMBREE)
+        item = self.renderer_combo.model().item(i) if i >= 0 else None
+        if item is None:
+            return
+        ok = self.embree_available()
+        item.setEnabled(ok)
+        item.setToolTip("" if ok else "This usdrecord has no Embree: its OpenUSD was built without it "
+                                      f"(it offers {', '.join(self.renderers or [])}).")
+        if not ok and self.renderer_combo.currentData() == EMBREE:
+            self.renderer_combo.setCurrentIndex(self.renderer_combo.findData(hj.STORM))
+            self._log("This usdrecord has no Embree, so the renderer is back on Storm greybox.")
+        self._tools_note()
 
     def _tools_note(self):
         """One line per tool that needs attention, for the renderer in use."""

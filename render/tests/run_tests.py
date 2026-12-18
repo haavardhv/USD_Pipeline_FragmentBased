@@ -129,6 +129,9 @@ import base64, os, sys
 a = sys.argv[1:]
 def opt(k, d=None):
     return a[a.index(k) + 1] if k in a else d
+if "--help" in a:
+    print("usage: usdrecord [-h] [--renderer {Storm,GL}] [--imageWidth IMAGEWIDTH] usdFilePath outputImagePath")
+    sys.exit(0)
 usd, out = a[-2], a[-1]
 assert os.path.isfile(usd), usd
 assert os.path.isfile(opt("--sessionLayer")), "session layer missing"
@@ -322,6 +325,9 @@ def test_storm(root, tool_dir):
     check(emb.args()[:2] == ["--renderer", "Embree"] and emb.label == "Greybox (Embree)" and
           emb.manifest(1)["storm"]["delegate"] == "Embree", "an Embree greybox runs usdrecord with --renderer Embree")
     check(emb.outputs()[0].endswith("_3d_greybox_v001.####.jpg"), "and writes the same greybox files")
+    check(hj.usdrecord_renderers("[--renderer {Storm,GL}] [--imageWidth IMAGEWIDTH]") == ["Storm", "GL"] and
+          hj.usdrecord_renderers("--renderer, -r {Storm,Embree,GL}") == ["Storm", "Embree", "GL"] and
+          hj.usdrecord_renderers("no such option") is None, "usdrecord's renderers are read from its --help")
     stepped = hj.Job(s1, None, out, rec, 1001, 1010, step=3, renderer=hj.STORM, storm=opts)
     check(stepped.args()[stepped.args().index("--frames") + 1] == "1001:1010x3", "a step becomes usdrecord's x")
 
@@ -471,11 +477,22 @@ def test_window(root, husk, ini, shot_png=None, usdrecord=None):
         w._add(start=False)
         check(w.runner.jobs[-1].renderer == hj.STORM and w.table.item(1, 1).text() == "Greybox",
               "a greybox job is queued")
+        w.renderers = None                     # as before usdrecord has answered: Embree may be picked
+        w._apply_renderers()
         w.renderer_combo.setCurrentIndex(w.renderer_combo.findData(rq.EMBREE))
         check("--renderer Embree" in w.preview.toPlainText() and "Embree ignores materials" in w.preview.toPlainText(),
               "Embree greybox: the preview shows --renderer Embree and what Embree ignores")
         w._add(start=False)
         check(w.table.item(2, 1).text() == "Greybox (Embree)", "an Embree greybox job is queued")
+        from PySide6.QtCore import QEventLoop, QTimer
+        w._probe_usdrecord()                   # the fake usdrecord offers Storm and GL only
+        loop = QEventLoop()
+        w.probe.finished.connect(lambda *_: QTimer.singleShot(0, loop.quit))
+        QTimer.singleShot(20000, loop.quit)
+        loop.exec()
+        item = w.renderer_combo.model().item(w.renderer_combo.findData(rq.EMBREE))
+        check(w.renderers == ["Storm", "GL"] and not item.isEnabled() and w.renderer_combo.currentData() == hj.STORM,
+              "a usdrecord without Embree: Embree is greyed out and the renderer falls back to Storm")
     w.resize(1200, 900)
     w.show()
     if shot_png:

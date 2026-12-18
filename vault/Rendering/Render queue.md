@@ -36,7 +36,7 @@ opens from   render_queue.bat, or a shot file or the project folder dropped on i
 - It sets `PROJECT`, `OUTPUT` and, when the project keeps one in `houdini/ocio/`, `OCIO` for husk.
 - usdrecord can turn off its own camera light but not the scene's, so a greybox lit by the dome work light or the camera light only deactivates `/World/Lighting` in its session layer. Lights outside `/World/Lighting` stay on.
 - The dome work light, the default, is Houdini's Dome Light work light: a plain white dome, added by the session layer. Storm lights with a dome but casts no shadows from it.
-- An Embree greybox has smooth edges and ambient occlusion, where Storm's anti-aliasing is fixed at 4× MSAA. It runs on the CPU and ignores materials, so the clay doesn't reach it: surfaces take their display colour.
+- An Embree greybox has smooth edges and ambient occlusion, where Storm's anti-aliasing is fixed at 4× MSAA. It runs on the CPU and ignores materials, so the clay doesn't reach it: surfaces take their display colour. The queue asks usdrecord which renderers it has (its `--help`) and greys Embree out when it's missing.
 - A greybox ignores render settings, so it works on any shot with a camera. Its resolution follows the camera's aspect from the width given.
 - It runs in the [[Workbench]]'s Python environment and takes its look. The greybox needs the viewport environment (`setup_viewport.bat`), which brings usdrecord and ffmpeg.
 
@@ -45,4 +45,4 @@ opens from   render_queue.bat, or a shot file or the project folder dropped on i
 - Does a Steam husk licence this way while Houdini itself is open? Steam allows one Houdini session at a time.
 - Should it render comp and encode too, or hand off to the farm once there is one?
 - Does Storm honour the clay over bindings inside native instances? UsdShade resolves it that way; Storm is untested.
-- Does the viewport environment's conda-forge OpenUSD include the Embree plugin, and does Embree use the shot's lights and the dome work light?
+- The viewport environment's conda-forge OpenUSD 26.08 has no Embree: its usdrecord offers Storm and GL only. Which OpenUSD build should bring Embree, if any?
