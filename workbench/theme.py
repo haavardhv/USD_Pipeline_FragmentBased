@@ -459,6 +459,12 @@ QToolButton#gizmo {{ background: rgba(28, 28, 30, 190); border: none; border-rad
 QToolButton#gizmo:hover {{ background: rgba(72, 72, 76, 220); }}
 QToolButton#gizmo:checked {{ background: {ACCENT_SOFT}; }}
 QSpinBox#vpFrame {{ min-width: 56px; padding: 2px 4px; }}
+
+/* the timeline under the viewport */
+QFrame#timeline {{ background: {BG1}; border: none; border-top: 1px solid {LINE}; }}
+QFrame#timeline QSpinBox {{ min-width: 50px; max-width: 50px; padding: 2px 2px; }}
+QSpinBox#tlRange {{ color: {FG2}; }}
+QSpinBox#tlRange[changed="true"] {{ color: {WARN}; }}
 """
 
 

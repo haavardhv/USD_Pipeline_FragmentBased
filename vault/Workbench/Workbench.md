@@ -17,7 +17,7 @@ writes       entity files                the entity composer: fragments, their o
 
 views        Compose | Assemble          the editor for the open entity or fragment, with its checks
              Graph                       what a file uses, or what uses it; entities fold their fragments
-             Scene                       prim tree, variant sets and a Storm viewport
+             Scene                       prim tree, variant sets and a Storm viewport with a timeline
              Source                      the file as text
 
 reads        fragment_types.json         at or above the content root
@@ -41,6 +41,8 @@ opens from   Explorer right-click        Open in workbench, Where used, New enti
 - Variant choices made in Scene go into the session layer. They change what you see, never a file.
 - The Scene tree sits right of the viewport, with compact rows so deep names fit. Its Type, Children and Kind columns can be hidden from the header.
 - Each prim in the Scene tree has Houdini's power button (turn off) and star (isolate; several at once). Both hide prims in the viewport only, through visibility in the session layer, so the tree keeps every prim. Lights stay on while isolating. They last for the session, per file, and are never saved. The power and star headers clear their column.
+- The viewport's timeline plays a stage's frame range in real time, skipping frames when drawing is slow, or every frame. Its playback range is for looking only and never saved. It shows the time samples of the picked prim, or of the camera looked through, as keys.
+- The viewport draws scene cameras as guides, as Houdini does. Storm draws none.
 - The viewport previews Karma-only materials in memory, by pointing Storm at each material's MaterialX surface. Nothing is written.
 - `setup.bat` installs it without the viewport, and `setup_viewport.bat` with it. Either one adds the right-click entries.
 - `workbench/tests/run_tests.py <project>` checks it against a copy of a real project tree.

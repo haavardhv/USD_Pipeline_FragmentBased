@@ -7,7 +7,8 @@ at a time: proxy, render or guide.
 The layout follows Blender's 3D viewport: a header with menus on the left (View, the camera, the purpose)
 and icon groups on the right (Overlays, and Shading: wireframe, solid, material, each with a dropdown),
 and round navigation buttons over the view's top right corner (drag to zoom, drag to pan, perspective or
-orthographic, frame all).
+orthographic, frame all). Under the view, the timeline plays, scrubs and steps through a stage with a frame
+range (timeline.py); it shows the keys of the picked prim, or of the camera looked through.
 
 Navigation works like Blender's Auto Depth and Zoom to Mouse Position: orbiting turns around the surface
 under the pointer, zooming moves towards it, and panning keeps it under the pointer. Over empty space
@@ -21,11 +22,11 @@ import math
 
 from PySide6.QtCore import QEvent, QPoint, Qt, QTimer, Signal
 from PySide6.QtGui import QAction, QActionGroup, QKeySequence, QShortcut
-from PySide6.QtWidgets import (QButtonGroup, QFrame, QHBoxLayout, QLabel, QMenu, QSpinBox, QToolButton,
-                               QVBoxLayout, QWidget)
+from PySide6.QtWidgets import QButtonGroup, QFrame, QHBoxLayout, QMenu, QToolButton, QVBoxLayout, QWidget
 
 import theme
 from bounds import tight_bound
+from timeline import Timeline
 
 PURPOSES = ("proxy", "render", "guide")
 _nav_class = None
@@ -48,6 +49,11 @@ def nav_stage_view():
 
         class NavStageView(StageView):
             around_pointer = True         # Auto Depth and Zoom to Mouse Position; off: usdview's own
+            drawn = Signal()              # after every frame drawn: the timeline's playback readout counts them
+
+            def paintGL(self):
+                super().paintGL()
+                self.drawn.emit()
 
             # ---------------------------------------------------------- bounds
             def _tight(self, prims, fallback):
@@ -228,6 +234,85 @@ def nav_stage_view():
                 super().initializeGL()
                 if getattr(self, "_closest_pending", False):
                     QTimer.singleShot(0, self.computeAndSetClosestDistance)
+
+            # ---------------------------------------------------------- camera guides
+            camera_guide_size = 1.0       # the long side of a guide's film rectangle, in scene units
+
+            def DrawCameraGuides(self, mvpMatrix):
+                """Each scene camera as Houdini draws it: lines from the camera to a film rectangle and a
+                triangle on its top edge for up, at the current frame. usdview's own draws the whole clipping
+                range, which for a USD camera reaches a million units. The camera looked through, inactive and
+                invisible cameras aren't drawn; picked ones are blue."""
+                import ctypes
+                from OpenGL import GL
+                from pxr import UsdGeom
+                m = self._dataModel
+                picked = {str(p) for p in m.selection.getPrimPaths()}
+                plain, lit = [], []
+                d = self.camera_guide_size
+                for cam in self.camerasWithGuides or []:
+                    try:
+                        if not cam or not cam.IsActive() or cam == m.viewSettings.cameraPrim:
+                            continue
+                        if UsdGeom.Imageable(cam).ComputeVisibility(m.currentFrame) == UsdGeom.Tokens.invisible:
+                            continue
+                        f = UsdGeom.Camera(cam).GetCamera(m.currentFrame).frustum
+                    except Exception:
+                        continue
+                    persp = f.GetProjectionType() == Gf.Frustum.Perspective
+                    if persp:                          # the film's long side is d, whatever the lens
+                        w = f.GetWindow().GetSize()
+                        depth = min(d / max(w[0], w[1], 1e-6), d * 3)
+                        f.SetNearFar(Gf.Range1d(depth, depth * 2))
+                    else:
+                        f.SetNearFar(Gf.Range1d(0.0, d * 0.5))
+                    c = list(f.ComputeCorners())       # 0 left bottom near, 1 right bottom, 2 left top, 3 right top
+                    rect = (0, 1, 1, 3, 3, 2, 2, 0)
+                    pts = [c[i] for i in rect]
+                    if persp:
+                        apex = f.position
+                        for i in (0, 1, 2, 3):
+                            pts += [apex, c[i]]
+                    else:                              # orthographic: a box from the camera to the film
+                        pts += [c[i + 4] for i in rect] + [p for i in (0, 1, 2, 3) for p in (c[i], c[i + 4])]
+                    film = (0, 1, 2, 3) if persp else (4, 5, 6, 7)
+                    lb, rb, lt, rt = (c[i] for i in film)
+                    up = lt - lb
+                    a, b = lt + (rt - lt) * 0.25, lt + (rt - lt) * 0.75
+                    tip = lt + (rt - lt) * 0.5 + up * 0.3
+                    pts += [a, b, b, tip, tip, a]
+                    (lit if str(cam.GetPath()) in picked else plain).extend(pts)
+                if not plain and not lit:
+                    return
+                prog = self.GetSimpleGLSLProgram()
+                if prog.program == 0:
+                    return
+                if prog.useVAO:
+                    if self._vao == 0:
+                        self._vao = GL.glGenVertexArrays(1)
+                    GL.glBindVertexArray(self._vao)
+                if self._cameraGuidesVBO is None:
+                    self._cameraGuidesVBO = GL.glGenBuffers(1)
+                data = [x for p in plain + lit for x in (p[0], p[1], p[2])]
+                GL.glBindBuffer(GL.GL_ARRAY_BUFFER, self._cameraGuidesVBO)
+                GL.glBufferData(GL.GL_ARRAY_BUFFER, len(data) * 4, (ctypes.c_float * len(data))(*data),
+                                GL.GL_DYNAMIC_DRAW)
+                GL.glEnableVertexAttribArray(0)
+                GL.glVertexAttribPointer(0, 3, GL.GL_FLOAT, False, 0, ctypes.c_void_p(0))
+                GL.glUseProgram(prog.program)
+                GL.glUniformMatrix4fv(prog.uniformLocations["mvpMatrix"], 1, GL.GL_TRUE,
+                                      (ctypes.c_float * 16).from_buffer_copy(mvpMatrix))
+                if plain:
+                    GL.glUniform4f(prog.uniformLocations["color"], 0.85, 0.85, 0.87, 1)
+                    GL.glDrawArrays(GL.GL_LINES, 0, len(plain))
+                if lit:
+                    GL.glUniform4f(prog.uniformLocations["color"], 0.04, 0.52, 1.0, 1)
+                    GL.glDrawArrays(GL.GL_LINES, len(plain), len(lit))
+                GL.glDisableVertexAttribArray(0)
+                GL.glUseProgram(0)
+                GL.glBindBuffer(GL.GL_ARRAY_BUFFER, 0)
+                if prog.useVAO:
+                    GL.glBindVertexArray(0)
 
             show_axes = True
 
@@ -483,12 +568,6 @@ class Viewport(QWidget):
                                  "shows)", menu=purpose_menu)
         bar.addWidget(self.purpose_btn)
 
-        self.frame_label = QLabel("Frame", objectName="hint")
-        bar.addSpacing(6)
-        bar.addWidget(self.frame_label)
-        self.frame = QSpinBox(minimum=-100000, maximum=100000, objectName="vpFrame")
-        self.frame.valueChanged.connect(self._frame_changed)
-        bar.addWidget(self.frame)
         bar.addStretch()
 
         # right: overlays, then shading
@@ -497,10 +576,14 @@ class Viewport(QWidget):
         self.a_wire.setShortcut("W")
         self.a_bbox = ov.addAction("Bounding Box", self._apply)
         self.a_axes = ov.addAction("Axes", self._apply)
-        for a, on in ((self.a_wire, False), (self.a_bbox, True), (self.a_axes, True)):
+        self.a_cams = ov.addAction("Cameras", self._apply)
+        self.a_cams.setToolTip("Scene cameras drawn as guides, as in Houdini (not the one looked through)")
+        ov.setToolTipsVisible(True)
+        for a, on in ((self.a_wire, False), (self.a_bbox, True), (self.a_axes, True), (self.a_cams, True)):
             a.setCheckable(True)
             a.setChecked(on)
-        self.overlays = _tool("overlays", tip="Overlays: wireframe, bounding box and axes. Off hides them all",
+        self.overlays = _tool("overlays", tip="Overlays: wireframe, bounding box, axes and cameras. Off hides them "
+                                              "all",
                               checkable=True)
         self.overlays.setChecked(True)
         self.overlays.toggled.connect(self._apply)
@@ -533,10 +616,19 @@ class Viewport(QWidget):
         self.lay.setContentsMargins(0, 0, 0, 0)
         self.lay.setSpacing(0)
         self.lay.addWidget(head)
+        self.timeline = Timeline(self)
+        self.timeline.frameChanged.connect(self._frame_changed)
+        self.lay.addWidget(self.timeline)           # the view goes between the header and the timeline
         self.setToolTip("")
         for a in (self.a_frame, self.a_frame_sel, self.a_ortho, self.a_wire, *axes.actions()):
             if not a.shortcut().isEmpty():
                 QShortcut(a.shortcut(), self, activated=a.trigger, context=Qt.WidgetWithChildrenShortcut)
+        tl = self.timeline
+        for keys, slot in (("Space", lambda: tl.toggle(1)), ("Shift+Space", lambda: tl.toggle(-1)),
+                           ("Left", lambda: tl.step(-1)), ("Right", lambda: tl.step(1)),
+                           ("Shift+Left", tl.to_start), ("Shift+Right", tl.to_end),
+                           ("Up", lambda: tl.jump_key(1)), ("Down", lambda: tl.jump_key(-1))):
+            QShortcut(QKeySequence(keys), self, activated=slot, context=Qt.WidgetWithChildrenShortcut)
         self.new_view()
 
     def new_view(self):
@@ -544,6 +636,7 @@ class Viewport(QWidget):
         lights when a scene camera is picked after the stage of another document was shown."""
         from pxr.Usdviewq.stageView import StageView
         NavStageView = nav_stage_view()
+        self.timeline.stop()
         if self.view is not None:
             self.close_renderer()
             self.lay.removeWidget(self.view)
@@ -556,13 +649,14 @@ class Viewport(QWidget):
         self.view.around_pointer = self.a_pointer.isChecked()
         self.view.signalSwitchedToFreeCam.connect(self._to_free_camera)
         self.view.signalPrimSelected.connect(self._picked)
+        self.view.drawn.connect(self.timeline.note_drawn)
         self.view.setToolTip("A Storm preview (OpenGL), not a Karma render. Drag: orbit · Shift or middle-drag: "
                              "pan · right-drag or wheel: zoom · Ctrl+click: pick")
         self.view.installEventFilter(self)
         self._make_gizmo()
         self.set_purpose(self.purpose)
         self._apply()
-        self.lay.addWidget(self.view, 1)
+        self.lay.insertWidget(1, self.view, 1)
         self.shown = False
 
     # ------------------------------------------------------------------ navigation buttons
@@ -663,7 +757,6 @@ class Viewport(QWidget):
         vs = self.model.viewSettings
         keep_cam = vs.freeCamera.clone() if (not frame and vs.freeCamera is not None) else None
         keep_path = self.camera_path() if not frame else ""
-        keep_frame = self.frame.value()
         vs.cameraPrim = None                        # replacing the stage under a scene camera breaks Storm's lights
         if stage is not self.model.stage:
             # Storm's engine fills itself from the first stage it draws and never looks at another.
@@ -673,20 +766,17 @@ class Viewport(QWidget):
         self.model.stage = stage
         self._materials()
         if stage is None:
+            self.timeline.setVisible(False)
+            self.view.camerasWithGuides = []
             return
-        if stage.HasAuthoredTimeCodeRange():
-            start, end = int(stage.GetStartTimeCode()), int(stage.GetEndTimeCode())
-        else:
-            start = end = 0
-        self.frame.blockSignals(True)
-        self.frame.setRange(start, max(start, end))
-        self.frame.setValue(keep_frame if (not frame and start <= keep_frame <= end) else start)
-        self.frame.blockSignals(False)
-        for w in (self.frame, self.frame_label):
-            w.setVisible(end > start)
-        self.model.currentFrame = Usd.TimeCode(self.frame.value()) if stage.HasAuthoredTimeCodeRange() \
-            else Usd.TimeCode.EarliestTime()
+        timed = stage.HasAuthoredTimeCodeRange()
+        start, end = (int(round(stage.GetStartTimeCode())), int(round(stage.GetEndTimeCode()))) if timed else (0, 0)
+        self.timeline.set_range(start, end, stage.GetFramesPerSecond() or stage.GetTimeCodesPerSecond(),
+                                keep=not frame)
+        self.timeline.setVisible(end > start)
+        self.model.currentFrame = Usd.TimeCode(self.timeline.frame) if timed else Usd.TimeCode.EarliestTime()
         cameras = [str(p.GetPath()) for p in stage.Traverse() if p.IsA(UsdGeom.Camera)]
+        self.view.camerasWithGuides = [stage.GetPrimAtPath(c) for c in cameras]
         self._fill_cameras(cameras, keep_path if keep_path in cameras else "")
         if keep_cam is not None:
             vs.freeCamera = keep_cam
@@ -694,6 +784,7 @@ class Viewport(QWidget):
         self._sync_ortho()
         if keep_path and keep_path in cameras:      # back to the scene camera once the new stage has drawn
             QTimer.singleShot(0, lambda: self.use_camera(keep_path))
+        self._update_keys()
 
     def _fill_cameras(self, cameras, current):
         self.camera_menu.clear()
@@ -724,6 +815,7 @@ class Viewport(QWidget):
         self._camera_label(path)
         self.model.viewSettings.cameraPrim = stage.GetPrimAtPath(path) if (stage and path) else None
         self.view.updateView()
+        self._update_keys()
 
     def frame_all(self):
         self.model.selection.clearPrims()
@@ -765,7 +857,9 @@ class Viewport(QWidget):
             self.model._clearCaches()
             v.recomputeBBox()
             r = v._bbox.ComputeAlignedRange()
-            v.fit_clipping_to(0.0 if r.IsEmpty() else max(r.GetSize()))
+            size = 0.0 if r.IsEmpty() else max(r.GetSize())
+            v.fit_clipping_to(size)
+            v.camera_guide_size = min(max(size * 0.15, 0.05), 1.0) if size > 0 else 1.0   # Blender's is 1 m
         except Exception:
             pass
         v.updateView(resetCam=reset)
@@ -780,6 +874,32 @@ class Viewport(QWidget):
                 self.model.selection.clearPrims()
         except Exception:
             pass                                  # a prim the view doesn't draw: nothing to highlight
+        self._update_keys()
+
+    def _update_keys(self):
+        """Show on the timeline the frames where the picked prim, or else the camera looked through, has
+        time samples."""
+        stage = self.model.stage if self.model else None
+        if stage is None or not self.timeline.isVisibleTo(self):
+            return self.timeline.set_keys([])
+        prim = None
+        try:
+            # Nothing picked is usdview's pseudo-root picked: that falls through to the camera.
+            paths = [p for p in self.model.selection.getPrimPaths() if str(p) != "/"]
+            prim = stage.GetPrimAtPath(paths[0]) if paths else None
+        except Exception:
+            prim = None
+        if not prim:
+            prim = self.model.viewSettings.cameraPrim
+        if not prim or not prim.IsValid():
+            return self.timeline.set_keys([])
+        keys = set()
+        for attr in prim.GetAttributes():
+            try:
+                keys.update(attr.GetTimeSamples())
+            except Exception:
+                pass
+        self.timeline.set_keys(keys, prim.GetName())
 
     def close_renderer(self):
         undo_karma_materials(self.material_edits)
@@ -811,7 +931,7 @@ class Viewport(QWidget):
         from pxr.Usdviewq.common import RenderModes
         vs = self.model.viewSettings
         ov = self.overlays.isChecked()
-        for a in (self.a_wire, self.a_bbox, self.a_axes):
+        for a in (self.a_wire, self.a_bbox, self.a_axes, self.a_cams):
             a.setEnabled(ov)
         if self.shading == "wire":
             vs.renderMode = RenderModes.WIREFRAME
@@ -824,20 +944,28 @@ class Viewport(QWidget):
         vs.enableSceneLights = self.a_lights.isChecked()  # off by default: Karma-scaled lights often render black in Storm
         vs.cullBackfaces = self.a_cull.isChecked()
         self.view.show_axes = ov and self.a_axes.isChecked()
+        vs.displayCameraOracles = ov and self.a_cams.isChecked()
         self.view.update()
 
     # ------------------------------------------------------------------ slots
     def _picked(self, path, *_):
         if path and not path.isEmpty:
             self.primPicked.emit(str(path))
+        QTimer.singleShot(0, self._update_keys)
 
     def _to_free_camera(self):
         """A drag through a scene camera leaves it for a free camera at the same view."""
         for a in self.camera_group.actions():
             a.setChecked(not a.data())
         self._camera_label("")
+        self._update_keys()
 
-    def _frame_changed(self, value):
+    def _frame_changed(self, value, draw_now=False):
+        """Show frame value. draw_now (playing Every Frame) draws it before returning, so no frame is skipped."""
         from pxr import Usd
+        if self.model.stage is None:
+            return
         self.model.currentFrame = Usd.TimeCode(value)
         self.view.updateView()
+        if draw_now:
+            self.view.repaint()
