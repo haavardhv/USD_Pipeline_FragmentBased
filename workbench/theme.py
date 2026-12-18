@@ -411,7 +411,7 @@ QListWidget#rows {{ background: {BG2}; border: none; border-radius: 3px; padding
 QTreeWidget#scene {{ background: {BG1}; alternate-background-color: {SCENE_ROW_ALT}; border: none; padding: 0px; }}
 QTreeWidget#scene QHeaderView::section {{ background: {BG}; color: {FG2}; padding: 1px 6px; border: none;
                                           border-right: 1px solid {BG1}; }}
-QTreeWidget#scene::item {{ padding: 0px 2px; border-radius: 0; }}
+QTreeWidget#scene::item {{ padding: 0px 2px 0px 0px; border-radius: 0; }}
 QTreeWidget#scene::branch:has-siblings:!adjoins-item {{ border-image: url({i['vline']}) 0; }}
 QTreeWidget#scene::branch:has-siblings:adjoins-item {{ border-image: url({i['branch-more']}) 0; }}
 QTreeWidget#scene::branch:!has-children:!has-siblings:adjoins-item {{ border-image: url({i['branch-end']}) 0; }}
