@@ -20,7 +20,7 @@ usd-core from pip there is no imaging; available() says so and the Scene view sh
 """
 import math
 
-from PySide6.QtCore import QEvent, QPoint, Qt, QTimer, Signal
+from PySide6.QtCore import QEvent, QPoint, QSettings, Qt, QTimer, Signal
 from PySide6.QtGui import QAction, QActionGroup, QKeySequence, QShortcut
 from PySide6.QtWidgets import QButtonGroup, QFrame, QHBoxLayout, QMenu, QToolButton, QVBoxLayout, QWidget
 
@@ -29,6 +29,33 @@ from bounds import tight_bound
 from timeline import Timeline
 
 PURPOSES = ("proxy", "render", "guide")
+# What a Ctrl+click in the view picks: the prim hit, or the nearest prim above it of a kind (Kind.Registry.IsA,
+# so Group also takes an assembly).
+PICK_LEVELS = (("prim", "Prim", ""), ("subcomponent", "Subcomponent", "subcomponent"),
+               ("component", "Component", "component"), ("group", "Group", "group"),
+               ("assembly", "Assembly", "assembly"))
+
+
+def pick_target(stage, path, top_path=None, kind=""):
+    """The prim a click on path selects: path itself, or with kind, its nearest ancestor (or itself) of that kind.
+    A hit inside a native instance's prototype selects the instance (top_path), the nearest prim the stage has.
+    Nothing of that kind above it: the prim hit."""
+    from pxr import Kind, Usd
+    if stage is None or not path or path.isEmpty:
+        return ""
+    prim = stage.GetPrimAtPath(path)
+    if (not prim or prim.IsInPrototype()) and top_path is not None and not top_path.isEmpty:
+        prim = stage.GetPrimAtPath(top_path)
+    if not prim:
+        return str(path)
+    if kind:
+        p = prim
+        while p and not p.IsPseudoRoot():
+            k = Usd.ModelAPI(p).GetKind()
+            if k and Kind.Registry.IsA(k, kind):
+                return str(p.GetPath())
+            p = p.GetParent()
+    return str(prim.GetPath())
 _nav_class = None
 
 
@@ -44,7 +71,7 @@ def nav_stage_view():
     the point under the pointer (see the module's docstring)."""
     global _nav_class
     if _nav_class is None:
-        from pxr import Gf
+        from pxr import Gf, Sdf, UsdGeom
         from pxr.Usdviewq.stageView import StageView
 
         class NavStageView(StageView):
@@ -75,6 +102,49 @@ def nav_stage_view():
                 if bbox.GetRange().IsEmpty() or self._isInfiniteBBox(bbox):
                     bbox = self._getEmptyBBox()
                 return bbox
+
+            def _primSelectionChanged(self):
+                """usdview recomputes the selection's box only in updateView, so a new selection kept the old
+                box until the camera moved. Recompute it here, without the whole stage's."""
+                super()._primSelectionChanged()
+                try:
+                    sel = self._dataModel.selection.getLCDPrims()
+                    if len(sel) == 1 and sel[0].GetPath() == Sdf.Path.absoluteRootPath:
+                        self._selectionBBox = self._bbox if not self._bbox.GetRange().IsEmpty() else \
+                            self._getDefaultBBox()
+                    else:
+                        self._selectionBBox = self.getSelectionBBox()
+                    self._selectionBrange = self._selectionBBox.ComputeAlignedRange()
+                except Exception:
+                    pass
+                self.update()
+
+            def resolveCamera(self):
+                """usdview's, with the clipping planes worked out from the scene's box grown to take in the
+                camera guides: from the geometry alone, the far plane cut the guides off before any geometry."""
+                keep = self._bbox
+                try:
+                    self._bbox = self._clip_bbox(keep)
+                    return StageView.resolveCamera(self)
+                finally:
+                    self._bbox = keep
+
+            def _clip_bbox(self, bbox):
+                m = self._dataModel
+                if not m.viewSettings.displayCameraOracles or not self.camerasWithGuides:
+                    return bbox
+                r = Gf.Range3d(bbox.ComputeAlignedRange())
+                pad = Gf.Vec3d(self.camera_guide_size * 3)
+                for cam in self.camerasWithGuides:
+                    try:
+                        if not cam or not cam.IsActive() or cam == m.viewSettings.cameraPrim:
+                            continue
+                        p = UsdGeom.Xformable(cam).ComputeLocalToWorldTransform(m.currentFrame).ExtractTranslation()
+                    except Exception:
+                        continue
+                    r.UnionWith(p - pad)
+                    r.UnionWith(p + pad)
+                return Gf.BBox3d(r)
 
             def getSelectionBBox(self):
                 prims = [n for n in self._dataModel.selection.getLCDPrims()
@@ -582,6 +652,23 @@ class Viewport(QWidget):
                                  "shows)", menu=purpose_menu)
         bar.addWidget(self.purpose_btn)
 
+        pick_menu = QMenu(self)
+        pick_group = QActionGroup(self)
+        self.pick_actions = {}
+        self.pick_level = QSettings("Myreze", "Workbench").value("viewport/pick", "prim")
+        if self.pick_level not in dict((n, k) for n, _l, k in PICK_LEVELS):
+            self.pick_level = "prim"
+        for name, label, _kind in PICK_LEVELS:
+            a = pick_menu.addAction(label, lambda n=name: self.set_pick_level(n))
+            a.setCheckable(True)
+            a.setChecked(name == self.pick_level)
+            pick_group.addAction(a)
+            self.pick_actions[name] = a
+        self.pick_btn = _tool("select", "Prim", "What Ctrl+click picks in the view: the prim hit, or the nearest "
+                              "subcomponent, component, group or assembly above it", menu=pick_menu)
+        bar.addWidget(self.pick_btn)
+        self._show_pick_level()
+
         bar.addStretch()
 
         # right: overlays, then shading
@@ -989,9 +1076,21 @@ class Viewport(QWidget):
         self.view.update()
 
     # ------------------------------------------------------------------ slots
-    def _picked(self, path, *_):
-        if path and not path.isEmpty:
-            self.primPicked.emit(str(path))
+    def set_pick_level(self, name):
+        self.pick_level = name
+        QSettings("Myreze", "Workbench").setValue("viewport/pick", name)
+        self._show_pick_level()
+
+    def _show_pick_level(self):
+        for n, a in self.pick_actions.items():
+            a.setChecked(n == self.pick_level)
+        self.pick_btn.setText(dict((n, label) for n, label, _k in PICK_LEVELS)[self.pick_level])
+
+    def _picked(self, path, _instance=-1, top_path=None, *_):
+        kind = dict((n, k) for n, _l, k in PICK_LEVELS).get(self.pick_level, "")
+        target = pick_target(self.model.stage, path, top_path, kind)
+        if target:
+            self.primPicked.emit(target)
         QTimer.singleShot(0, self._update_keys)
 
     def _to_free_camera(self):

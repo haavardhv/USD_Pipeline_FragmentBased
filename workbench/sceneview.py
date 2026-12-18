@@ -210,7 +210,7 @@ class SceneView(QWidget):
         head = self.tree.header()
         head.setStretchLastSection(False)
         head.setSectionResizeMode(0, QHeaderView.Stretch)
-        for c, w in ((TYPE_COL, 90), (COUNT_COL, 62), (KIND_COL, 76)):
+        for c, w in ((TYPE_COL, 66), (COUNT_COL, 38), (KIND_COL, 82)):        # narrow: the names get the room
             head.setSectionResizeMode(c, QHeaderView.Interactive)
             self.tree.setColumnWidth(c, w)
         for c in TOGGLE_COLS:
