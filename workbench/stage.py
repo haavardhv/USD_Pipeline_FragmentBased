@@ -153,7 +153,7 @@ class Stage(QWidget):
         self.graph_view.selected.connect(self.file_picked)
         self.graph_view.activated.connect(self.openRequested.emit)
         self.views.addWidget(self.graph_view)
-        # the Scene view: prim tree and variants on the left, the viewport on the right
+        # the Scene view: the viewport on the left, the prim tree and variants on the right
         self.scene_page = QSplitter(Qt.Horizontal)
         self.scene_page.setHandleWidth(1)
         self.scene_page.setChildrenCollapsible(False)
@@ -164,7 +164,7 @@ class Stage(QWidget):
         self.scene.payloadsChanged.connect(lambda _on: self.restage())
         self.scene.activeToggled.connect(lambda p: QTimer.singleShot(0, lambda: self.toggle_view(self.scene.off, p)))
         self.scene.starToggled.connect(lambda p: QTimer.singleShot(0, lambda: self.toggle_view(self.scene.stars, p)))
-        self.scene.viewCleared.connect(lambda: QTimer.singleShot(0, self.clear_view))
+        self.scene.viewCleared.connect(lambda c: QTimer.singleShot(0, lambda: self.clear_view(c)))
         left.addWidget(self.scene)
         self.variants = VariantsPanel()
         self.variants.setContentsMargins(12, 0, 12, 8)
@@ -172,16 +172,16 @@ class Stage(QWidget):
         self.variants.reset.connect(lambda: QTimer.singleShot(0, self.reset_variants))
         left.addWidget(self.variants)
         left.setSizes([560, 300])
-        self.scene_page.addWidget(left)
         self.view_holder = QWidget()
         self.view_lay = QVBoxLayout(self.view_holder)
         self.view_lay.setContentsMargins(0, 0, 0, 0)
         self.view_placeholder = QLabel("", objectName="placeholder", alignment=Qt.AlignCenter, wordWrap=True)
         self.view_lay.addWidget(self.view_placeholder)
         self.scene_page.addWidget(self.view_holder)
-        self.scene_page.setStretchFactor(0, 0)
-        self.scene_page.setStretchFactor(1, 1)
-        self.scene_page.setSizes([480, 820])
+        self.scene_page.addWidget(left)
+        self.scene_page.setStretchFactor(0, 1)
+        self.scene_page.setStretchFactor(1, 0)
+        self.scene_page.setSizes([820, 480])
         self.views.addWidget(self.scene_page)
         self.source = SourceView()
         self.source.openRequested.connect(self.openRequested.emit)
@@ -431,21 +431,26 @@ class Stage(QWidget):
         paths.symmetric_difference_update({path})
         self.view_changed()
 
-    def clear_view(self):
-        self.scene.off.clear()
-        self.scene.stars.clear()
+    def clear_view(self, column):
+        from sceneview import ACTIVE_COL
+        (self.scene.off if column == ACTIVE_COL else self.scene.stars).clear()
         self.view_changed()
 
     def view_changed(self):
+        """Only visibility changed: the tree keeps its rows, scroll and selection; its buttons and the
+        viewport follow."""
         if self.stage is None:
             return
         self.write_view()
-        self.session_changed()
+        self.scene.refresh_toggles()
+        if self.viewport:
+            self.viewport.refresh()
 
     def write_view(self):
-        """Write the turned-off and isolated prims into view_layer. Off is active = false. Isolating hides,
-        along the way down to each starred prim, every branch that leads to none: visibility, which hides a
-        whole branch and changes nothing else. Lights stay, so the stage's lighting holds. Paths that aren't
+        """Write the turned-off and isolated prims into view_layer, as visibility only: it hides a whole
+        branch and changes nothing else, so the tree keeps every prim (deactivating would drop the
+        children). Off hides the prim, lights in it too. Isolating hides, along the way down to each starred
+        prim, every branch that leads to none; lights stay, so the stage's lighting holds. Paths that aren't
         in the stage now (another variant, an edit) wait: they apply again when the prim is back."""
         st, L = self.stage, self.view_layer
         if st is None:
@@ -454,16 +459,30 @@ class Stage(QWidget):
         if L.identifier not in session.subLayerPaths:
             session.subLayerPaths.insert(0, L.identifier)
         L.Clear()
+
+        def invisible(prim):
+            spec = Sdf.CreatePrimInLayer(L, prim.GetPath())
+            if "visibility" not in spec.attributes:
+                Sdf.AttributeSpec(spec, "visibility", Sdf.ValueTypeNames.Token).default = UsdGeom.Tokens.invisible
+
+        def off(prim):
+            if not prim.IsDefined() or prim.IsInstanceProxy():
+                return
+            if prim.IsA(UsdGeom.Imageable):
+                invisible(prim)
+            else:                                     # a typeless prim has no visibility: hide what's in it
+                for c in prim.GetAllChildren():
+                    off(c)
+
+        def usable(p):
+            prim = st.GetPrimAtPath(p)
+            return prim if prim and prim.IsDefined() and prim.IsActive() and not prim.IsInstanceProxy() else None
+
         with Sdf.ChangeBlock():
             for p in sorted(self.scene.off):
-                prim = st.GetPrimAtPath(p)
-                if prim and prim.IsDefined() and prim.IsActive() and not prim.IsInstanceProxy():
-                    Sdf.CreatePrimInLayer(L, p).active = False
-        targets = []
-        for p in self.scene.stars:
-            prim = st.GetPrimAtPath(p)
-            if prim and prim.IsDefined() and prim.IsActive() and not prim.IsInstanceProxy():
-                targets.append(prim.GetPath())
+                if usable(p):
+                    off(usable(p))
+        targets = [usable(p).GetPath() for p in self.scene.stars if usable(p)]
         targets = [t for t in targets if not any(t != o and t.HasPrefix(o) for o in targets)]
         if not targets:
             return
@@ -491,8 +510,7 @@ class Stage(QWidget):
                     for c in prim.GetAllChildren():
                         hide(c)
             elif prim.IsA(UsdGeom.Imageable):
-                spec = Sdf.CreatePrimInLayer(L, prim.GetPath())
-                Sdf.AttributeSpec(spec, "visibility", Sdf.ValueTypeNames.Token).default = UsdGeom.Tokens.invisible
+                invisible(prim)
             else:                                     # a typeless prim has no visibility: hide what's in it
                 for c in prim.GetAllChildren():
                     hide(c)

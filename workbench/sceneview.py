@@ -11,8 +11,8 @@ Type, Children and Kind columns take the name's colour, as in Houdini. Variant s
 selection.
 
 Each row has Houdini's power button and isolate star. Both are viewer state, owned by the stage and kept in
-its session layer for this session only: off deactivates the prim, the stars hide everything that leads to
-no starred prim. Clicking them doesn't pick the row.
+its session layer for this session only, as visibility, so the tree keeps every prim: off hides the prim,
+the stars hide everything that leads to no starred prim. Clicking them doesn't pick the row.
 
 A file opens the way usd-refgraph opens it: everything expanded, except materials (over their shaders) and
 any component below the top of the stage. An asset opens whole; a set or shot opens as its list of assets.
@@ -160,14 +160,15 @@ class ToggleClick(QObject):
 
 class SceneView(QWidget):
     """primSelected(path or "") when a prim is picked; payloadsChanged(bool) when the toggle flips;
-    activeToggled(path) and starToggled(path) from the power buttons and stars; viewCleared() from Show all.
+    activeToggled(path) and starToggled(path) from the power buttons and stars; viewCleared(column) when
+    the power or star header is clicked, to clear that column.
     off and stars are the paths turned off and isolated: the stage owns them, the tree draws them."""
 
     primSelected = Signal(str)
     payloadsChanged = Signal(bool)
     activeToggled = Signal(str)
     starToggled = Signal(str)
-    viewCleared = Signal()
+    viewCleared = Signal(int)          # the column whose header was clicked: every power button, or every star
 
     def __init__(self):
         super().__init__()
@@ -194,28 +195,16 @@ class SceneView(QWidget):
             b.clicked.connect(fn)
             bar.addWidget(b)
         v.addLayout(bar)
-        viewbar = QHBoxLayout()
-        viewbar.setSpacing(6)
-        self.viewnote = QLabel("", objectName="hint")
-        viewbar.addWidget(self.viewnote)
-        viewbar.addStretch()
-        self.show_all = QPushButton("Show all", objectName="ghost")
-        self.show_all.setToolTip("Turn every prim back on and stop isolating")
-        self.show_all.clicked.connect(self.viewCleared.emit)
-        viewbar.addWidget(self.show_all)
-        self.viewbar = QWidget()
-        self.viewbar.setLayout(viewbar)
-        viewbar.setContentsMargins(0, 0, 0, 0)
-        self.viewbar.hide()
-        v.addWidget(self.viewbar)
         self.tree = QTreeWidget(objectName="scene")
         self.tree.setColumnCount(len(COLUMNS) + len(TOGGLE_COLS))
         self.tree.setHeaderLabels(COLUMNS + [""] * len(TOGGLE_COLS))
         hi = self.tree.headerItem()
         hi.setIcon(ACTIVE_COL, theme.toggle_icon("power", True))
-        hi.setToolTip(ACTIVE_COL, "Turn prims off: deactivated in the viewer only, never in a file")
+        hi.setToolTip(ACTIVE_COL, "Turn prims off: hidden in the viewport only, never in a file.\n"
+                                  "Click here to turn every prim back on.")
         hi.setIcon(STAR_COL, theme.toggle_icon("star", True))
-        hi.setToolTip(STAR_COL, "Isolate: the viewport shows only starred prims. Star as many as you like.")
+        hi.setToolTip(STAR_COL, "Isolate: the viewport shows only starred prims. Star as many as you like.\n"
+                                "Click here to clear every star.")
         f = QFont(self.tree.font())
         f.setPixelSize(SCENE_FONT_PX)
         self.tree.setFont(f)
@@ -229,6 +218,8 @@ class SceneView(QWidget):
         for c in TOGGLE_COLS:
             head.setSectionResizeMode(c, QHeaderView.Fixed)
             self.tree.setColumnWidth(c, 22)
+        head.setSectionsClickable(True)                          # the power and star headers clear their column
+        head.sectionClicked.connect(lambda c: c in TOGGLE_COLS and self.viewCleared.emit(c))
         head.setContextMenuPolicy(Qt.CustomContextMenu)          # right-click: show or hide the columns
         head.customContextMenuRequested.connect(self._column_menu)
         hidden = QSettings("Myreze", "Workbench").value("scene/hidden_columns", []) or []
@@ -301,18 +292,26 @@ class SceneView(QWidget):
             self.tree.scrollToItem(self.items[target])
         elif default in self.items:
             self.tree.scrollToItem(self.items[default])
-        self.update_viewnote()
         unloaded = sum(1 for p in stage.Traverse(Usd.PrimAllPrimsPredicate) if p.HasAuthoredPayloads() and not p.IsLoaded())
         self.note.setText(f"{unloaded} payload{'' if unloaded == 1 else 's'} not loaded." if unloaded else "")
 
-    def update_viewnote(self):
-        bits = []
-        if self.stars:
-            bits.append(f"isolating {len(self.stars)}")
-        if self.off:
-            bits.append(f"{len(self.off)} turned off")
-        self.viewnote.setText("Viewer only: " + ", ".join(bits) if bits else "")
-        self.viewbar.setVisible(bool(bits))
+    def _toggles(self, it):
+        path = it.data(ACTIVE_COL, PATH)
+        if not path:
+            return
+        off = path in self.off
+        it.setIcon(ACTIVE_COL, theme.toggle_icon("power", not off))
+        it.setToolTip(ACTIVE_COL, "Turned off in the viewport. Click to turn it back on." if off else
+                      "Click to hide it in the viewport. The tree and the files don't change.")
+        starred = path in self.stars
+        it.setIcon(STAR_COL, theme.toggle_icon("star", starred))
+        it.setToolTip(STAR_COL, "Isolated. Click to stop isolating it." if starred else
+                      "Click to isolate it: the viewport shows only starred prims.")
+
+    def refresh_toggles(self):
+        """The power buttons and stars, redrawn in place: the rows, scroll and selection stay."""
+        for it in self.items.values():
+            self._toggles(it)
 
     def _is_material(self, it):
         return it.data(0, Qt.UserRole + 2) == "Material"
@@ -399,18 +398,10 @@ class SceneView(QWidget):
         if not prim.IsActive():
             tip.append("deactivated")
         it.setToolTip(0, "\n".join(tip))
-        path = str(prim.GetPath())
         if not prim.IsInstanceProxy():           # inside an instance nothing can be changed: no buttons
-            off = path in self.off
-            it.setIcon(ACTIVE_COL, theme.toggle_icon("power", not off))
-            it.setData(ACTIVE_COL, PATH, path)
-            it.setToolTip(ACTIVE_COL, "Turned off in the viewer. Click to turn it back on." if off else
-                          "Click to turn it off in the viewer (deactivate). Files aren't changed.")
-            starred = path in self.stars
-            it.setIcon(STAR_COL, theme.toggle_icon("star", starred))
-            it.setData(STAR_COL, PATH, path)
-            it.setToolTip(STAR_COL, "Isolated. Click to stop isolating it." if starred else
-                          "Click to isolate it: the viewport shows only starred prims.")
+            it.setData(ACTIVE_COL, PATH, str(prim.GetPath()))
+            it.setData(STAR_COL, PATH, str(prim.GetPath()))
+            self._toggles(it)
         (parent.addChild(it) if parent is not None else self.tree.addTopLevelItem(it))
         self.items[str(prim.GetPath())] = it
         n = 1
