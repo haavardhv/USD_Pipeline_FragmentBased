@@ -16,7 +16,7 @@ from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QAbstractItemView, QApplication, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout, QFrame,
-    QCheckBox, QGroupBox, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QListWidget, QMessageBox, QPushButton,
+    QCheckBox, QGroupBox, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QListWidget, QMenu, QMessageBox, QPushButton,
     QSplitter, QTableWidget, QTableWidgetItem, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from entity_model import Entity, Project
@@ -71,7 +71,7 @@ def ask_new_entity(folder):
         result.clear()
         ok = False
         if not n:
-            msg.setText(f"For example {example}.")
+            msg.setText("")
         else:
             e = Entity.new(target(n), n)
             probs = e.name_problems()
@@ -80,8 +80,8 @@ def ask_new_entity(folder):
             elif any(l == "error" for l, _ in probs):
                 msg.setText(" ".join(m for _, m in probs))
             else:
-                note = ("Note: " + " ".join(m for _, m in probs) + " ") if probs else ""
-                msg.setText(note + f"Will be written to {project.rel(e.path)} when you save.")
+                note = (" ".join(m for _, m in probs) + "<br>") if probs else ""
+                msg.setText(note + f"→ {project.rel(e.path)}")
                 result["e"], ok = e, True
         box.button(QDialogButtonBox.Ok).setEnabled(ok)
 
@@ -211,14 +211,10 @@ class EntityEditor(Document):
         self.lib.header().setSectionResizeMode(1, QHeaderView.ResizeToContents)
         self.lib.header().setStretchLastSection(False)
         self.lib.itemDoubleClicked.connect(lambda *_: self.add_selected())
-        self.lib.currentItemChanged.connect(self.show_fragment)
+        self.lib.itemActivated.connect(lambda *_: self.add_selected())
+        self.lib.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.lib.customContextMenuRequested.connect(self.library_menu)
         lv.addWidget(self.lib, 1)
-        self.detail = QLabel(wordWrap=True, objectName="hint")
-        self.detail.setTextInteractionFlags(Qt.TextSelectableByMouse)
-        lv.addWidget(self.detail)
-        add = QPushButton("Add to composition  →")
-        add.clicked.connect(self.add_selected)
-        lv.addWidget(add)
         split.addWidget(lib)
 
         # composition
@@ -226,9 +222,6 @@ class EntityEditor(Document):
         mv = QVBoxLayout(mid)
         mv.setContentsMargins(6, 0, 6, 0)
         mv.addWidget(theme.section("Composition"))
-        hint = QLabel("Strongest first. Order matters between sublayers, and between fragments landing on the same prim.",
-                      wordWrap=True, objectName="hint")
-        mv.addWidget(hint)
         self.table = QTableWidget(0, 6)
         self.table.setHorizontalHeaderLabels(["#", "Type", "Fragment", "Arc", "Lands on", "Instanced"])
         self.table.verticalHeader().hide()
@@ -238,10 +231,16 @@ class EntityEditor(Document):
         for c, mode in enumerate([QHeaderView.ResizeToContents] * 2 + [QHeaderView.Stretch] + [QHeaderView.ResizeToContents] * 3):
             hh.setSectionResizeMode(c, mode)
         self.table.itemChanged.connect(self.landing_edited)
+        self.table.horizontalHeaderItem(0).setToolTip("Strongest first. Order matters between sublayers, and "
+                                                      "between fragments landing on the same prim")
         mv.addWidget(self.table, 2)
         row = QHBoxLayout()
-        for text, fn in [("↑ Stronger", lambda: self.move(-1)), ("↓ Weaker", lambda: self.move(1)), ("Remove", self.remove)]:
-            b = QPushButton(text)
+        row.setSpacing(2)
+        for text, tip, fn in [("↑", "Stronger", lambda: self.move(-1)), ("↓", "Weaker", lambda: self.move(1)),
+                              ("✕", "Remove (Del)", self.remove)]:
+            b = QPushButton(text, objectName="ghost")
+            b.setToolTip(tip)
+            b.setFixedWidth(30)
             b.clicked.connect(fn)
             row.addWidget(b)
         row.addStretch()
@@ -249,6 +248,8 @@ class EntityEditor(Document):
 
         self.timing = QGroupBox("Shot" if self.e.tier == "shot" else "Timing")
         form = QFormLayout(self.timing)
+        form.setLabelAlignment(Qt.AlignRight | Qt.AlignVCenter)     # C4D's attribute rows: labels right-aligned
+        form.setVerticalSpacing(4)
         self.set_combo = QComboBox()
         self.set_combo.currentIndexChanged.connect(self.set_changed)
         self.start = QDoubleSpinBox(decimals=0, maximum=1e6, minimum=-1e6)
@@ -264,15 +265,17 @@ class EntityEditor(Document):
             c.setToolTip(f"The {self.e.tier}'s one {t} fragment. It lands on {where}.")
             self.slot_combos[t] = c
         if self.e.tier == "shot":
-            form.addRow("Set (weakest)", self.set_combo)
+            self.set_combo.setToolTip("Always the weakest layer of the shot")
+            form.addRow("Set", self.set_combo)
             for t, c in self.slot_combos.items():
                 form.addRow(t.capitalize(), c)
             form.addRow("First frame", self.start)
             form.addRow("Last frame", self.end)
-        form.addRow("Frames per second", self.fps)
+        form.addRow("FPS", self.fps)
         mv.addWidget(self.timing)
 
         self.vgroup = QGroupBox("Variant selections")
+        self.vgroup.setToolTip("Saved in the entity")
         vg = QVBoxLayout(self.vgroup)
         self.vtable = QTableWidget(0, 3)
         self.vtable.setHorizontalHeaderLabels(["Prim", "Variant set", "Selection"])
@@ -358,6 +361,7 @@ class EntityEditor(Document):
                 g.setFont(0, font)
             it = QTreeWidgetItem(g, [f.name, f.arc])
             it.setData(0, Qt.UserRole, f.path)
+            it.setToolTip(0, self.fragment_tip(f))
         for ftype, name, folder, data in self.e.project.unassembled():
             if ftype not in allowed or (text and text not in f"{ftype}/{name}"):
                 continue
@@ -374,26 +378,9 @@ class EntityEditor(Document):
             for c in (0, 1):
                 it.setForeground(c, QColor(theme.FG3))
             it.setToolTip(0, f"{len(data)} data file(s) and no front door yet. Double-click to assemble.")
-        for t in allowed:
-            if t not in groups and not text:
-                g = QTreeWidgetItem(self.lib, [f"{t}  (none yet)", ""])
-                g.setFlags(Qt.NoItemFlags)
 
-    def show_fragment(self, item, *_):
-        folder = item.data(0, Qt.UserRole + 1) if item else None
-        if folder:
-            name, ftype = os.path.basename(folder), os.path.basename(os.path.dirname(folder))
-            files = next((d for t, n, fo, d in self.e.project.unassembled() if fo == folder), [])
-            self.detail.setText(f"<b>{ftype}/{name}</b> isn't assembled yet: {', '.join(files) or 'no data files'}, "
-                                f"and no front door. An entity brings a {ftype} in through its front door, "
-                                f"{name}_{ftype}.usda, which Assemble writes. Double-click to assemble it now.")
-            return
-        path = item.data(0, Qt.UserRole) if item else None
-        f = self.e.project.fragment_at(path) if path else None
-        if not f:
-            self.detail.setText("")
-            return
-        bits = [f"<b>{f.key}</b>", f"arc: {f.arc}"]
+    def fragment_tip(self, f):
+        bits = [f.key, f"arc: {f.arc}"]
         if f.base:
             bits.append(f"written against: {f.base}")
         if f.variants:
@@ -402,7 +389,16 @@ class EntityEditor(Document):
             bits.append(f"from: {f.source}")
         if f.status:
             bits.append(f"status: {f.status}")
-        self.detail.setText("<br>".join(bits))
+        return "\n".join(bits)
+
+    def library_menu(self, pos):
+        item = self.lib.itemAt(pos)
+        if not item or not (item.data(0, Qt.UserRole) or item.data(0, Qt.UserRole + 1)):
+            return
+        self.lib.setCurrentItem(item)
+        menu = QMenu(self)
+        menu.addAction("Assemble" if item.data(0, Qt.UserRole + 1) else "Add", self.add_selected)
+        menu.exec(self.lib.viewport().mapToGlobal(pos))
 
     def fill_table(self, select=None):
         e = self.e
@@ -453,7 +449,7 @@ class EntityEditor(Document):
             combo.currentIndexChanged.connect(lambda _i, p=prim, s=vset, c=combo: self.variant_changed(p, s, c.currentData()))
             self.vtable.setCellWidget(r, 2, combo)
             self.vtable.setColumnWidth(2, max(self.vtable.columnWidth(2), combo.sizeHint().width() + 8))
-        self.vgroup.setTitle(f"Variant selections ({len(found)})" if found else "Variant selections (none offered)")
+        self.vgroup.setVisible(bool(found))
 
     # ------------------------------------------------------------------ edits
     def selected_row(self):
@@ -661,12 +657,6 @@ class FrontDoorEditor(Document):
         lv = QVBoxLayout(left)
         lv.setContentsMargins(0, 0, 6, 0)
         lv.addWidget(theme.section("Data files"))
-        if self.fd.on_root:
-            how = (f"Each used file is one whole {self.fd.type}, {'referenced' if self.fd.arc == 'reference' else 'payloaded'} "
-                   f"onto /Root inside its variant of {self.fd.rule.get('set') or 'the variant set'}.")
-        else:
-            how = "Each used file becomes a payload on the prim it lands on, inside its variant."
-        lv.addWidget(QLabel(how + " Double-click a cell to change it.", wordWrap=True, objectName="hint"))
         self.table = QTableWidget(0, len(self.COLS))
         self.table.setHorizontalHeaderLabels(self.COLS)
         self.table.verticalHeader().hide()
@@ -688,7 +678,8 @@ class FrontDoorEditor(Document):
         self.extents_label = QLabel(wordWrap=True, objectName="hint")
         self.extents_label.setTextInteractionFlags(Qt.TextSelectableByMouse)
         ev.addWidget(self.extents_label)
-        b = QPushButton("Recompute from the geometry")
+        b = QPushButton("Recompute")
+        b.setToolTip("From the geometry, at the earliest time sample")
         b.clicked.connect(self.recompute)
         ev.addWidget(b)
         lv.addWidget(ext)

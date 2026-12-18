@@ -29,10 +29,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import conda_env  # noqa: F401,E402  (before PySide6 and pxr)
 
 from PySide6.QtCore import QEvent, QSettings, Qt, QTimer, Signal  # noqa: E402
-from PySide6.QtGui import QColor, QFont, QKeySequence, QShortcut  # noqa: E402
+from PySide6.QtCore import QUrl  # noqa: E402
+from PySide6.QtGui import QColor, QDesktopServices, QFont, QKeySequence, QShortcut  # noqa: E402
 from PySide6.QtNetwork import QLocalServer, QLocalSocket  # noqa: E402
 from PySide6.QtWidgets import (  # noqa: E402
-    QApplication, QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QFrame, QHBoxLayout,
+    QApplication, QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QHBoxLayout,
     QHeaderView, QLabel, QLineEdit, QListWidget, QSpinBox,
     QListWidgetItem, QMainWindow, QMenu, QMessageBox, QPushButton, QSplitter, QStackedWidget, QTabBar,
     QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
@@ -117,11 +118,6 @@ class ProjectBrowser(QWidget):
         self.tree.setContextMenuPolicy(Qt.CustomContextMenu)
         self.tree.customContextMenuRequested.connect(self.context_menu)
         v.addWidget(self.tree, 1)
-        self.legend = QLabel("", objectName="hint", wordWrap=True)
-        self.legend.setText("Click to open. Right-click a folder for <i>New entity here</i>.<br>"
-                            + "  ".join(f"<span style='color:{theme.status_colour(s)}'>●</span> {s.replace('_', ' ')}"
-                                        for s in theme.STATUS_COLOUR))
-        v.addWidget(self.legend)
 
     def choose(self):
         path, _ = QFileDialog.getOpenFileName(self, "Open a USD file", self.project.root if self.project else "",
@@ -399,32 +395,12 @@ class Welcome(QWidget):
         col.setSpacing(14)
         title = QLabel(APP, objectName="welcomeTitle")
         col.addWidget(title)
-        col.addWidget(QLabel("Compose entities, assemble fragments and inspect any USD file. Nothing is written "
-                             "until you press Save.", objectName="lead", wordWrap=True))
-        cards = QHBoxLayout()
-        cards.setSpacing(12)
-        for heading, body in (
-                ("1  Pick", "Find a file in the project on the left, or with Go to file (Ctrl+P)."),
-                ("2  Look or edit", "Compose an asset, set or shot, assemble a fragment, or look at it as a "
-                                    "Graph, Scene, Viewport or Source."),
-                ("3  Check", "The details panel (N) explains what you picked: checks, a file's arcs, "
-                             "a prim's opinions. Click the checks in the header to see them there.")):
-            card = QFrame(objectName="card")
-            cv = QVBoxLayout(card)
-            cv.setContentsMargins(16, 14, 16, 16)
-            cv.addWidget(QLabel(heading, objectName="cardTitle"))
-            cv.addWidget(QLabel(body, objectName="hint", wordWrap=True))
-            cv.addStretch()
-            cards.addWidget(card, 1)
-        col.addLayout(cards)
         col.addSpacing(10)
-        col.addWidget(theme.section("Recent"))
+        self.recent_title = theme.section("Recent")
+        col.addWidget(self.recent_title)
         self.recent_box = QVBoxLayout()
         self.recent_box.setSpacing(0)
         col.addLayout(self.recent_box)
-        col.addSpacing(10)
-        col.addWidget(QLabel("Ctrl+P  go to file     Ctrl+1–4  switch view     Alt+←  back     Ctrl+S  save",
-                             objectName="hint"))
         wrap = QHBoxLayout()
         wrap.addStretch(1)
         holder = QWidget()
@@ -442,8 +418,7 @@ class Welcome(QWidget):
             if w:
                 w.deleteLater()
         shown = [p for p in recent if os.path.exists(p)][:8]
-        if not shown:
-            self.recent_box.addWidget(QLabel("Nothing yet.", objectName="hint"))
+        self.recent_title.setVisible(bool(shown))
         for p in shown:
             b = QPushButton(objectName="recent")
             project = project_of(p)
@@ -453,6 +428,68 @@ class Welcome(QWidget):
             b.setCursor(Qt.PointingHandCursor)
             b.clicked.connect(lambda _=False, path=p: self.window.open(path))
             self.recent_box.addWidget(b)
+
+
+# ---------------------------------------------------------------------------------------- help
+HELP_KEYS = [
+    ("Ctrl+P", "Go to file"), ("Ctrl+1 – 4", "Compose, Graph, Scene, Source"), ("Alt+← / →", "Back, forward"),
+    ("Ctrl+S", "Save"), ("N", "Details panel"), ("F1", "This help"),
+    ("F / .", "Frame all / selected"), ("1  3  7  5", "Front, right, top, orthographic"), ("W", "Wireframe"),
+    ("Ctrl+click", "Pick a prim in the viewport"),
+    ("Space / Shift+Space", "Play / play backwards"), ("← / →", "Step a frame"),
+    ("Shift+← / →", "First / last frame"), ("↑ / ↓", "Next / previous key"),
+]
+
+
+class HelpDialog(QDialog):
+    """F1: the shortcuts and what the colours mean, in one place instead of hints around the window."""
+
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.setWindowTitle("Help")
+        v = QVBoxLayout(self)
+        v.setContentsMargins(20, 16, 20, 16)
+        cols = QHBoxLayout()
+        cols.setSpacing(28)
+        keys = QFormLayout()
+        keys.setVerticalSpacing(3)
+        keys.setHorizontalSpacing(14)
+        for k, what in HELP_KEYS:
+            keys.addRow(QLabel(f"<b>{k}</b>"), QLabel(what))
+        left = QVBoxLayout()
+        left.addWidget(theme.section("Keys"))
+        left.addLayout(keys)
+        left.addStretch()
+        cols.addLayout(left)
+
+        def swatches(title, rows):
+            box = QVBoxLayout()
+            box.setSpacing(2)
+            box.addWidget(theme.section(title))
+            box.addWidget(QLabel("<br>".join(f"<span style='color:{colour}'>●</span>&nbsp; {text}" for colour, text in rows)))
+            box.addSpacing(8)
+            return box
+        right = QVBoxLayout()
+        right.addLayout(swatches("Status", [(theme.status_colour(s), s.replace("_", " ")) for s in theme.STATUS_COLOUR]))
+        right.addLayout(swatches("Tier", [(c, t) for t, c in theme.TIER_COLOUR.items()]))
+        right.addLayout(swatches("Scene tree", [
+            (theme.SCENE_INSTANCE, "instanceable"), (theme.SCENE_PROXY, "inside an instance"),
+            (theme.SCENE_PAYLOAD, "payload, loaded (bold)"), (theme.SCENE_PAYLOAD_UNLOADED, "payload, not loaded"),
+            (theme.SCENE_ARC, "reference, inherit or specialize"), (theme.SCENE_INVALID, "kind breaks the hierarchy")]))
+        right.addStretch()
+        cols.addLayout(right)
+        v.addLayout(cols)
+        row = QHBoxLayout()
+        manual = QPushButton("Manual", objectName="ghost")
+        manual.setToolTip("workbench/README.md")
+        manual.clicked.connect(lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(
+            os.path.join(os.path.dirname(os.path.abspath(__file__)), "README.md"))))
+        row.addWidget(manual)
+        row.addStretch()
+        close = QPushButton("Close", objectName="primary")
+        close.clicked.connect(self.accept)
+        row.addWidget(close)
+        v.addLayout(row)
 
 
 # ---------------------------------------------------------------------------------------- go to file
@@ -465,10 +502,10 @@ class ProxyDialog(QDialog):
         self.renders = renders
         self.tris = [proxy.triangle_count(r) for r in renders]
         v = QVBoxLayout(self)
-        lead = QLabel("Decimates the render geometry into the proxy file beside it: <b>"
-                      + "</b>, <b>".join(os.path.basename(proxy.proxy_path(r)) for r in renders) + "</b>. "
-                      "Only the shape is kept: no UVs, normals or material slots, since a proxy is drawn in the "
-                      "viewport, not rendered.", wordWrap=True)
+        lead = QLabel("→ <b>" + "</b>, <b>".join(os.path.basename(proxy.proxy_path(r)) for r in renders) + "</b>",
+                      wordWrap=True)
+        lead.setToolTip("The render geometry, decimated. Only the shape is kept: no UVs, normals or material "
+                        "slots, since a proxy is drawn in the viewport, not rendered.")
         v.addWidget(lead)
         existing = [os.path.basename(proxy.proxy_path(r)) for r in renders if os.path.exists(proxy.proxy_path(r))]
         if existing:
@@ -612,6 +649,8 @@ class Workbench(QMainWindow):
         self.tabs_action.setCheckable(True)
         self.tabs_action.setChecked(self.use_tabs)
         self.tabs_action.toggled.connect(self.set_tabs)
+        menu.addSeparator()
+        menu.addAction("Help", self.show_help).setShortcut("F1")
         self.browser.menu_btn.setMenu(menu)
         self.middle.addWidget(self.stage)
         cv.addWidget(self.middle, 1)
@@ -627,11 +666,15 @@ class Workbench(QMainWindow):
         QShortcut(QKeySequence.Save, self, activated=self.stage.save)
         QShortcut(QKeySequence("Ctrl+W"), self, activated=lambda: self.close_tab(self.tabs.currentIndex()))
         QShortcut(QKeySequence("Ctrl+P"), self, activated=self.go_to_file)
+        QShortcut(QKeySequence("F1"), self, activated=self.show_help)
         v = Usd.GetVersion()
         self.statusBar().addPermanentWidget(QLabel(f"OpenUSD {v[1]}.{v[2]:02d}"))
         self.statusBar().setSizeGripEnabled(False)
         self.welcome.refresh(self.recent())
         self.resize(1900, 1000)
+
+    def show_help(self):
+        HelpDialog(self).exec()
 
     def set_details(self, on=None):
         """Show or hide the details panel on the right (the inspector); None toggles it. Remembered."""
@@ -932,7 +975,7 @@ class Workbench(QMainWindow):
         doc = self.current_doc()
         if doc is None:
             self.middle.setCurrentIndex(0)
-            self.inspector.empty("Open a file from the project.")
+            self.inspector.empty("")
             self.welcome.refresh(self.recent())
             self.update_title()
             return

@@ -181,8 +181,6 @@ class SceneView(QWidget):
         v.setSpacing(6)
         bar = QHBoxLayout()
         bar.setSpacing(6)
-        self.count = QLabel(objectName="cardTitle")
-        bar.addWidget(self.count)
         bar.addStretch()
         self.payloads = QPushButton("Payloads", objectName="toggle")
         self.payloads.setCheckable(True)
@@ -235,8 +233,6 @@ class SceneView(QWidget):
         self._toggle_click = ToggleClick(self.tree, lambda col, path: (self.activeToggled if col == ACTIVE_COL
                                                                        else self.starToggled).emit(path))
         v.addWidget(self.tree, 1)
-        self.note = QLabel("", objectName="hint", wordWrap=True)
-        v.addWidget(self.note)
 
     def _column_menu(self, pos):
         from PySide6.QtWidgets import QMenu
@@ -271,13 +267,11 @@ class SceneView(QWidget):
         self.tree.clear()
         self.items = {}
         if stage is None:
-            self.count.setText("")
             self.tree.blockSignals(False)
             return
         n = 0
         for top in stage.GetPseudoRoot().GetAllChildren():
             n += self._add(top, None)
-        self.count.setText(f"{n} prim{'' if n == 1 else 's'}")
         opened = self.expanded.get(root_key)
         if opened is not None:
             for path, it in self.items.items():
@@ -293,7 +287,8 @@ class SceneView(QWidget):
         elif default in self.items:
             self.tree.scrollToItem(self.items[default])
         unloaded = sum(1 for p in stage.Traverse(Usd.PrimAllPrimsPredicate) if p.HasAuthoredPayloads() and not p.IsLoaded())
-        self.note.setText(f"{unloaded} payload{'' if unloaded == 1 else 's'} not loaded." if unloaded else "")
+        self.payloads.setToolTip(f"Load payloads. Off is faster on a heavy shot. {n} prims"
+                                 + (f", {unloaded} payload{'' if unloaded == 1 else 's'} not loaded" if unloaded else ""))
 
     def _toggles(self, it):
         path = it.data(ACTIVE_COL, PATH)
@@ -468,9 +463,7 @@ class VariantsPanel(QWidget):
         self.reset_btn.clicked.connect(self.reset.emit)
         head.addWidget(self.reset_btn)
         v.addLayout(head)
-        self.hint = QLabel("For looking only: nothing is saved. To keep a choice, set it in Compose.",
-                           objectName="hint", wordWrap=True)
-        v.addWidget(self.hint)
+        self.title.setToolTip("For looking only: nothing is saved. To keep a choice, set it in Compose")
         self.filter = QLineEdit(placeholderText="Filter prims or sets")
         self.filter.setClearButtonEnabled(True)
         self.filter.textChanged.connect(lambda _t: self._fill())
@@ -500,9 +493,7 @@ class VariantsPanel(QWidget):
                                       vs.GetVariantSelection(), mine, prim.IsInstanceProxy()))
         n = len(self.rows)
         changed = sum(1 for r in self.rows if r[5])
-        self.title.setText(f"Variants  {n}" if n else "Variants")
         self.reset_btn.setEnabled(changed > 0)
-        self.reset_btn.setText(f"Reset {changed}" if changed else "Reset")
         self.filter.setVisible(n > 8)
         self._fill()
 
@@ -518,7 +509,8 @@ class VariantsPanel(QWidget):
             if words and not all(w in f"{path} {vset}".lower() for w in words):
                 continue
             if shown >= self.LIMIT:
-                more = QLabel("More than this; filter to narrow it down.", objectName="hint")
+                more = QLabel("…", objectName="hint")
+                more.setToolTip(f"Only the first {self.LIMIT} are listed: filter to narrow it down")
                 grid.addWidget(more, shown, 0, 1, 5)
                 break
             label = QLabel(f"{name} <span style='color:{theme.FG3}'>{vset}</span>")
@@ -550,8 +542,6 @@ class VariantsPanel(QWidget):
             grid.addWidget(prev, shown, 3)
             grid.addWidget(nxt, shown, 4)
             shown += 1
-        if not self.rows:
-            grid.addWidget(QLabel("This stage has no variant sets.", objectName="hint"), 0, 0, 1, 5)
         grid.setColumnStretch(1, 1)
         grid.setRowStretch(max(shown, 1) + 1, 1)
         self.scroll.setWidget(body)

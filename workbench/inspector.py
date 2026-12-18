@@ -23,7 +23,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QApplication, QComboBox, QForm
 from pxr import Usd
 
 import theme
-from dependency_model import LAYER_EXT, bound_material, prim_arcs, prim_stack
+from dependency_model import LAYER_EXT, bound_material, prim_arcs
 
 PREVIEW_MARKS = (".entity-composer-preview-", ".fragment-assembler-preview-")
 TIER_COLOUR, TYPE_COLOUR = theme.TIER_COLOUR, theme.TYPE_COLOUR
@@ -162,6 +162,7 @@ class Inspector(QWidget):
 
     openRequested = Signal(str)
     variantChosen = Signal(str, str, str)
+    usersRequested = Signal(str)        # "Search the project" under Used by: build the index, then show again
 
     def __init__(self):
         super().__init__(objectName="inspector")
@@ -174,7 +175,7 @@ class Inspector(QWidget):
         self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         outer.addWidget(self.scroll)
         self.body = None
-        self.empty("Open a file from the project.")
+        self.empty("")
 
     # ------------------------------------------------------------------ building blocks
     def _start(self):
@@ -214,14 +215,11 @@ class Inspector(QWidget):
             a.addStretch()
             self.lay.addLayout(a)
 
-    def _section(self, text, note=""):
+    def _section(self, text, tip=""):
         self.lay.addSpacing(8)
-        h = QHBoxLayout()
-        h.addWidget(QLabel(text, objectName="inspectorSection"))
-        if note:
-            h.addStretch()
-            h.addWidget(QLabel(note, objectName="hint"))
-        self.lay.addLayout(h)
+        lab = QLabel(text, objectName="inspectorSection")
+        lab.setToolTip(tip)
+        self.lay.addWidget(lab)
 
     def _facts(self, rows):
         form = QFormLayout()
@@ -269,16 +267,12 @@ class Inspector(QWidget):
         w = sum(1 for lvl, _ in checks if lvl == "warning")
         state = ("Ready to save" if doc.dirty else "Saved") if not e else f"{plural(e, 'error')} to fix before saving"
         self._header("Checks", state + (f" · {plural(w, 'warning')}" if w else ""))
-        self._section("As Save would write it")
         for level, message in checks:
             self._check(level, message)
-        if not checks:
-            self._hint("Nothing to report.")
-        self._section("Files it brings in")
-        for level, message in below:
-            self._check(level, message)
-        if not below:
-            self._check("ok", "Every file it uses, all the way down, exists and can be read.")
+        if below:
+            self._section("Files it brings in")
+            for level, message in below:
+                self._check(level, message)
         if facts:
             self._section("Composed")
             self._facts(facts)
@@ -322,18 +316,23 @@ class Inspector(QWidget):
             self._section("Publish record" if n.info.get("artist") else "About")
             self._facts(rec)
         if graph.is_layer(path):
-            self._section("Uses", plural(len({e.dst for e in uses}), "file"))
+            self._section("Uses")
             self._edges(graph, uses, "dst")
-        self._section("Used by", plural(len({e.src for e in users}), "file") if users is not None else "")
+        self._section("Used by")
         if users is None:
-            self._hint("Switch the graph to <i>What uses it</i> to search the project.")
+            b = QPushButton("Search the project", objectName="ghost")
+            b.clicked.connect(lambda: self.usersRequested.emit(path))
+            row = QHBoxLayout()
+            row.addWidget(b)
+            row.addStretch()
+            self.lay.addLayout(row)
         else:
             self._edges(graph, users, "src")
         self._end()
 
     def _edges(self, graph, edges, end):
         if not edges:
-            self._hint("Nothing.")
+            self._hint("—")
             return
         from graphview import arc_sample
         by = {}
@@ -356,7 +355,6 @@ class Inspector(QWidget):
         prim = stage.GetPrimAtPath(path) if stage and path else None
         self._start()
         if not prim:
-            self._hint("Pick a prim in the tree or in the viewport.")
             self._end()
             return
         kind = Usd.ModelAPI(prim).GetKind()
@@ -385,7 +383,7 @@ class Inspector(QWidget):
             self._facts(facts)
         vsets = prim.GetVariantSets()
         if vsets.GetNames():
-            self._section("Variants", "for looking only")
+            self._section("Variants", "For looking only: nothing is saved")
             form = QFormLayout()
             form.setHorizontalSpacing(14)
             for name in vsets.GetNames():
@@ -403,7 +401,7 @@ class Inspector(QWidget):
             return os.path.basename(p or "")
         arcs = prim_arcs(prim)
         opinions = [a for a in arcs if a["has_specs"]]
-        self._section("Opinions", "strongest first")
+        self._section("Opinions", "Strongest first")
         lst = RowList(self.openRequested.emit)
         for a in opinions:
             layer = real_layer(a["layer"])
@@ -415,18 +413,16 @@ class Inspector(QWidget):
         if opinions:
             self.lay.addWidget(lst)
         else:
-            self._hint("No layer has an opinion here; the prim exists because a child does.")
+            self._hint("—")
         quiet = [a for a in arcs if not a["has_specs"]]
         if quiet:
-            self._section("Arcs with nothing to say here", str(len(quiet)))
+            self._section("Arcs with nothing to say here")
             lst2 = RowList(self.openRequested.emit)
             for a in quiet:
                 layer = real_layer(a["layer"])
                 lst2.add(theme.houdini_icon(theme.ARC_ICON.get(a["arc"], "COMMON__usd")), os.path.basename(layer),
                          a["target"], a["arc"], layer, short(layer), theme.FG3)
             self.lay.addWidget(lst2)
-        stack = prim_stack(prim)
-        self._hint(f"{plural(len(stack), 'spec')} in {plural(len({real_layer(l) for l, _ in stack}), 'file')}.")
         self._end()
 
 
@@ -465,4 +461,4 @@ def layer_text(path, size=0):
     if len(text) > limit:
         note = (note + " " if note else "") + f"Cut off: the text is {len(text) // 1_000_000} MB long."
         text = text[:limit]
-    return text, note or "Ctrl+click an @asset path@ to open that file."
+    return text, note

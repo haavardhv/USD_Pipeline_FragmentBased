@@ -1,7 +1,7 @@
 """The timeline under the viewport: play, scrub and step through a stage's frames.
 
-Laid out like Houdini's playbar: the transport on the left, the frame ruler in the middle, the frame and the
-playback range on the right, and the frame rate with the playback options last. It knows nothing about USD:
+Laid out like Cinema 4D's timeline: the frame ruler across the whole width, and under it the transport on the
+left and the frame, the playback range and the frame rate (with the playback options) on the right. It knows nothing about USD:
 the viewport hands it the stage's range and frame rate, and the frames that hold time samples for what is
 picked or looked through (drawn as keys on the ruler). It hands back each frame to draw (frameChanged).
 
@@ -16,7 +16,7 @@ import bisect
 
 from PySide6.QtCore import QElapsedTimer, QPointF, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QActionGroup, QColor, QFont, QPainter, QPen, QPolygonF
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QSpinBox, QToolButton, QWidget
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QMenu, QSpinBox, QToolButton, QVBoxLayout, QWidget
 
 import theme
 
@@ -37,7 +37,7 @@ class Ruler(QWidget):
         self.start = self.end = self.frame = 1
         self.keys = []
         self.setMinimumWidth(160)
-        self.setFixedHeight(30)
+        self.setFixedHeight(26)
         self.setFocusPolicy(Qt.ClickFocus)    # a click puts focus in the viewport, so its keys work
 
     def set_state(self, start, end, frame, keys):
@@ -180,9 +180,16 @@ class Timeline(QFrame):
         self.timer.setTimerType(Qt.PreciseTimer)
         self.timer.timeout.connect(self._tick)
 
-        h = QHBoxLayout(self)
-        h.setContentsMargins(6, 3, 6, 3)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(6, 3, 6, 3)
+        outer.setSpacing(2)
+        self.ruler = Ruler()
+        self.ruler.scrubStarted.connect(self.stop)
+        self.ruler.scrubbed.connect(self.set_frame)
+        outer.addWidget(self.ruler)
+        h = QHBoxLayout()
         h.setSpacing(4)
+        outer.addLayout(h)
 
         self.b_start = _button("to_start", "First frame (Shift+Left)", self.to_start)
         self.b_prev = _button("step_back", "Previous frame (Left)", lambda: self.step(-1))
@@ -197,17 +204,12 @@ class Timeline(QFrame):
         for b in (self.b_start, self.b_prev, self.b_back, self.b_play, self.b_next, self.b_end):
             t.addWidget(b)
         h.addWidget(transport)
-
-        self.ruler = Ruler()
-        self.ruler.scrubStarted.connect(self.stop)
-        self.ruler.scrubbed.connect(self.set_frame)
-        h.addWidget(self.ruler, 1)
+        h.addStretch(1)
 
         self.frame_box = _spin("vpFrame", "The frame shown")
         self.frame_box.valueChanged.connect(self.set_frame)
         h.addWidget(self.frame_box)
         h.addSpacing(8)
-        h.addWidget(QLabel("Range", objectName="hint"))
         self.start_box = _spin("tlRange", "First frame to play. For looking only: it starts as the stage's range "
                                           "and is never saved")
         self.end_box = _spin("tlRange", "Last frame to play. For looking only: it starts as the stage's range "

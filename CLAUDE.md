@@ -7,7 +7,7 @@ Don't build on it.
 
 Read first: `README.md` (what each folder is), `vault/Home.md` (every spec), `vault/Specs/Fragments.md`
 (the model) and `vault/Vault conventions.md` (how the vault is written). Each tool's manual is its own
-README: `workbench/README.md`, `blender/mz_fragment_export/README.md`, `houdini/src/*/README.md`.
+README: `workbench/README.md`, `render/README.md`, `blender/mz_fragment_export/README.md`, `houdini/src/*/README.md`.
 
 ## How we work
 
@@ -35,6 +35,10 @@ README: `workbench/README.md`, `blender/mz_fragment_export/README.md`, `houdini/
   Blender can't author the fragment layout itself. The workbench writes composition only, with one exception,
   a geo proxy. Kind and type belong to the entity, never to a fragment. Container roots are untyped from the
   start. Materials are assigned in Houdini. No `.rat` files.
+- **The workbench shows state, not instructions.** Don't add hint lines, summaries, counts or legends to the window: what a
+  control does goes in its tooltip, keys and colours in the F1 help (`HELP_KEYS` in `workbench.py`), the rest in its README.
+  State is shown as compactly as it can be: an icon, a colour, a count on the one control it concerns. The look follows
+  Cinema 4D 2026 (`theme.py`).
 
 ## Build, install, test
 
@@ -43,6 +47,7 @@ README: `workbench/README.md`, `blender/mz_fragment_export/README.md`, `houdini/
 | Workbench | `workbench\setup.bat` (no viewport, `%LOCALAPPDATA%\EntityComposer\venv`) or `workbench\setup_viewport.bat` (with the Storm viewport, `...\viewenv`, OpenUSD 26.08 from conda-forge, Python 3.12). Either one registers the Explorer right-click entries. |
 | Workbench tests | `"%LOCALAPPDATA%\EntityComposer\viewenv\python.exe" workbench\tests\run_tests.py S:\2026\Alhambra`, about 30 s, offscreen. They copy the project's USD files to a temp folder first. In a cloud session: `pip install usd-core PySide6 numpy fast-simplification`, stage the project's `fragment_types.json` and `content/**/*.usd*`, and run against the staged copy. |
 | Fragment ROP, texture ROP | Change `houdini/src/<hda>/`, then rebuild: `hython houdini/src/mz_fragment_rop/build_mz_fragment_rop.py`, or in Houdini's Python shell, one line: `exec(open(r"V:/.../houdini/src/mz_fragment_rop/build_mz_fragment_rop.py").read())`. The script saves the `.hdalc` into `houdini/`. |
+| Render queue | `render\render_queue.bat` runs it in the workbench's environment. Tests: `"%LOCALAPPDATA%\EntityComposer\viewenv\python.exe" render\tests\run_tests.py [S:\2026\Alhambra]`, a few seconds, offscreen, with a fake husk; given a project, it also reads its shots, read-only. |
 | Blender add-on | `python blender/build_mz_fragment_export.py` (Python 3.11+) writes `blender/dist/mz_fragment_export-<version>.zip`; install it in Blender from disk. |
 
 `houdini/src/mz_fragment_rop/fragment_publish.py` is shared: the ROP, the Blender exporter and the
@@ -50,7 +55,7 @@ workbench's Create proxy all publish through it. Change it once and all three fo
 
 ## Environment
 
-Windows. Houdini 22 Indie with Karma XPU. Blender 5.3. Project data in SVN. GitHub:
+Windows. Houdini 22 Indie (the Steam edition) with Karma XPU. Blender 5.3. Project data in SVN. GitHub:
 `haavardhv/USD_Pipeline_FragmentBased`, branch `main`.
 
 ## Gotchas

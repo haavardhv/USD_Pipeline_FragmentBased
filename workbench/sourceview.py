@@ -103,6 +103,7 @@ class SourceView(QWidget):
         self.text.setFont(theme.mono_font(12))
         self.text.setLineWrapMode(QPlainTextEdit.NoWrap)
         self.highlighter = UsdaHighlighter(self.text.document())
+        self.text.setToolTip("Ctrl+click an @asset path@ to open it")
         v.addWidget(self.text, 1)
 
     def set_text(self, path, text, note=""):
@@ -111,7 +112,8 @@ class SourceView(QWidget):
         self.path = path
         self.text.setPlainText(text)
         self.text.verticalScrollBar().setValue(bar)
-        self.note.setText(note or "Ctrl+click an @asset path@ to open that file.")
+        self.note.setText(note)
+        self.note.setVisible(bool(note))
         if not same:
             self.text.moveCursor(QTextCursor.Start)
 

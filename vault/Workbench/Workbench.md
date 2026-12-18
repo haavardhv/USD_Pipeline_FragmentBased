@@ -45,6 +45,7 @@ opens from   Explorer right-click        Open in workbench, Where used, New enti
 - The viewport's timeline plays a stage's frame range in real time, skipping frames when drawing is slow, or every frame. Its playback range is for looking only and never saved. It shows the time samples of the picked prim, or of the camera looked through, as keys.
 - The viewport draws scene cameras as guides, as Houdini does. Storm draws none. Looking through a camera fits its film gate in the view and dims the rest, so framing follows the camera's aspect ratio.
 - The viewport previews Karma-only materials in memory, by pointing Storm at each material's MaterialX surface. Nothing is written.
+- The window shows state, not instructions: tooltips, the F1 help and the README explain it. The look follows Cinema 4D 2026.
 - `setup.bat` installs it without the viewport, and `setup_viewport.bat` with it. Either one adds the right-click entries.
 - `workbench/tests/run_tests.py <project>` checks it against a copy of a real project tree.
 

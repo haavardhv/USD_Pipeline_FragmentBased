@@ -23,7 +23,7 @@ import time
 from PySide6.QtCore import QElapsedTimer, QPointF, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPainterPath, QPen, QPixmap, QTransform
 from PySide6.QtWidgets import (QGraphicsItem, QGraphicsPathItem, QGraphicsScene, QGraphicsView, QHBoxLayout,
-                               QLabel, QPushButton, QVBoxLayout, QWidget)
+                               QPushButton, QVBoxLayout, QWidget)
 
 import theme
 from dependency_model import key
@@ -671,7 +671,6 @@ class GraphView(QWidget):
         self.canvas.scene().selectionChanged.connect(self.selection_changed)
         v.addWidget(self.canvas, 1)
 
-        self.legend = QLabel(self.canvas, objectName="overlay")
         self.zoom = QWidget(self.canvas, objectName="overlayBox")
         z = QHBoxLayout(self.zoom)
         z.setContentsMargins(3, 3, 3, 3)
@@ -753,7 +752,8 @@ class GraphView(QWidget):
         for w in wires:
             counts[w.kind] = counts.get(w.kind, 0) + 1
         for k, b in self.chips.items():
-            b.setText(f"{theme.ARC_LABEL[k]}  {counts.get(k, 0)}")
+            b.setToolTip(f"{counts.get(k, 0)} {theme.ARC_LABEL[k]} arc{'' if counts.get(k, 0) == 1 else 's'}. "
+                         f"Click to show only what they bring in, with the path to each")
             b.setVisible(counts.get(k, 0) > 0 or self.isolate == k)
         ids = list(far)
         nodes = g.nodes
@@ -827,11 +827,6 @@ class GraphView(QWidget):
             self.cards[key(prev)].setSelected(True)
         scene.blockSignals(False)
 
-        depth = max((p[0] for p in pos.values()), default=0) / (NODE_W + GAP_X)
-        tiers = "   ".join(f"<span style='color:{c}'>■</span> {t}" for t, c in theme.TIER_COLOUR.items())
-        what = "files" if self.direction == "down" else "files that use it"
-        self.legend.setText(f"{tiers}     {len(ids)} {what} · {int(depth)} deep")
-        self.legend.adjustSize()
         self.place_overlays()
         self.frame()
         self.selected.emit(self.selected_path() or "")     # the inspector follows, e.g. after "what uses it"
@@ -913,7 +908,6 @@ class GraphView(QWidget):
 
     def place_overlays(self):
         m = 14
-        self.legend.move(m, self.canvas.height() - self.legend.height() - m)
         self.zoom.adjustSize()
         self.zoom.move(self.canvas.width() - self.zoom.width() - m, self.canvas.height() - self.zoom.height() - m)
 

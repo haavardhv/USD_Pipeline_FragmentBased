@@ -648,7 +648,12 @@ class Viewport(QWidget):
     def new_view(self):
         """A fresh StageView, with the header's settings. Used for every new document: Storm loses its
         lights when a scene camera is picked after the stage of another document was shown."""
+        from pxr.Usdviewq import stageView as usdview_stage_view
         from pxr.Usdviewq.stageView import StageView
+        # usdview keeps the camera mask's GL objects on its classes, shared by every StageView. A new view has a
+        # new GL context, where the old ones don't exist: drawing the mask with them fails on every frame.
+        for cls in (usdview_stage_view.OutlineRect, usdview_stage_view.FilledRect):
+            cls._glslProgram, cls._vbo, cls._vao = None, 0, 0
         NavStageView = nav_stage_view()
         self.timeline.stop()
         if self.view is not None:
@@ -777,6 +782,7 @@ class Viewport(QWidget):
         keep_cam = vs.freeCamera.clone() if (not frame and vs.freeCamera is not None) else None
         keep_path = self.camera_path() if not frame else ""
         vs.cameraPrim = None                        # replacing the stage under a scene camera breaks Storm's lights
+        self._apply()
         if stage is not self.model.stage:
             # Storm's engine fills itself from the first stage it draws and never looks at another.
             # A recomposed stage (Payloads toggled, an edit) needs a new engine, or the view keeps
@@ -833,6 +839,7 @@ class Viewport(QWidget):
             a.setChecked(a.data() == path)
         self._camera_label(path)
         self.model.viewSettings.cameraPrim = stage.GetPrimAtPath(path) if (stage and path) else None
+        self._apply()                               # the mask follows the camera
         self.view.updateView()
         self._update_keys()
 
@@ -974,10 +981,11 @@ class Viewport(QWidget):
         # has no gate. usdview draws its partial mask at 0.45 of the colour's alpha, so the alpha here is above 1
         # on purpose: 1.6 x 0.45 = 0.72.
         from pxr.Usdviewq.common import CameraMaskModes
+        through = vs.cameraPrim is not None             # only a scene camera has a gate to mask
         vs.cameraMaskMode = {"dim": CameraMaskModes.PARTIAL, "opaque": CameraMaskModes.FULL}.get(
-            self.mask, CameraMaskModes.NONE)
+            self.mask, CameraMaskModes.NONE) if through else CameraMaskModes.NONE
         vs.cameraMaskColor = (0.0, 0.0, 0.0, 1.6)
-        vs.showMask_Outline = self.mask != "off"
+        vs.showMask_Outline = through and self.mask != "off"
         self.view.update()
 
     # ------------------------------------------------------------------ slots
@@ -991,6 +999,7 @@ class Viewport(QWidget):
         for a in self.camera_group.actions():
             a.setChecked(not a.data())
         self._camera_label("")
+        self._apply()
         self._update_keys()
 
     def _frame_changed(self, value, draw_now=False):

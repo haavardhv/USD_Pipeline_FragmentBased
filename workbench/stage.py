@@ -13,7 +13,7 @@ you've opened, and holds Save and Revert. The inspector on the right follows wha
 import os
 
 from PySide6.QtCore import QTimer, Qt, Signal
-from PySide6.QtGui import QFontMetrics, QKeySequence, QShortcut
+from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QFrame, QHBoxLayout, QLabel, QMessageBox, QProgressDialog,
                                QToolButton,
                                QPushButton, QSplitter, QStackedWidget, QVBoxLayout, QWidget)
@@ -98,12 +98,9 @@ class Stage(QWidget):
         h.addWidget(self.kind)
         self.readonly = QLabel("read-only", objectName="chip")
         h.addWidget(self.readonly)
-        self.where = QLabel(objectName="subtitle")
-        self.where.setMinimumWidth(30)
-        h.addWidget(self.where, 1)
-        self.state = ClickLabel(objectName="saveState")
+        h.addStretch(1)
+        self.state = ClickLabel(objectName="saveState")     # ✕ 2 / ! 1: the checks, by count; click for them
         self.state.setCursor(Qt.PointingHandCursor)
-        self.state.setToolTip("Show the checks")
         self.state.clicked.connect(self.show_checks)
         h.addWidget(self.state)
         self.revert_btn = QPushButton("Revert", objectName="ghost")
@@ -140,8 +137,6 @@ class Stage(QWidget):
             s.addWidget(b)
             self.view_btns[i] = b
         s.addStretch()
-        self.view_hint = QLabel("", objectName="hint")
-        s.addWidget(self.view_hint)
         v.addWidget(sw)
 
         # the views
@@ -191,6 +186,7 @@ class Stage(QWidget):
         # deferred: both rebuild the inspector, whose widget sent the signal
         inspector.openRequested.connect(lambda p: QTimer.singleShot(0, lambda: self.openRequested.emit(p)))
         inspector.variantChosen.connect(lambda a, b, c: QTimer.singleShot(0, lambda: self.set_variant(a, b, c)))
+        inspector.usersRequested.connect(lambda _p: QTimer.singleShot(0, self.search_users))
         for i in range(4):
             QShortcut(QKeySequence(f"Ctrl+{i + 1}"), self, activated=lambda n=i: self.set_view(n),
                       context=Qt.WindowShortcut)
@@ -277,27 +273,22 @@ class Stage(QWidget):
         theme.set_status_chip(self.status, str(node.info.get("status", "") or ""))
         self.kind.setText(doc.label)
         self.readonly.setVisible(not doc.editable)
-        summary = doc.summary()
-        self.where.setText(QFontMetrics(self.where.font()).elidedText(summary, Qt.ElideMiddle, 520))
-        self.where.setToolTip(doc.path)
-        can_save, level, msg = doc.save_state()
+        self.title.setToolTip(doc.path)
+        can_save, _level, _msg = doc.save_state()
         for b in (self.save_btn, self.revert_btn):
             b.setVisible(doc.editable)
         self.save_btn.setEnabled(can_save and doc.dirty)
         self.revert_btn.setEnabled(doc.dirty)
-        self.save_btn.setText("Save front door" if isinstance(doc, editors.FrontDoorEditor) else "Save")
-        self.state.setVisible(bool(msg))
-        self.state.setText(msg)
-        self.state.setProperty("level", level)
-        self.state.style().unpolish(self.state)
-        self.state.style().polish(self.state)
         checks = doc.checks() if doc.editable else []
         e = sum(1 for lvl, _ in checks if lvl == "error")
-        b = self.view_btns[EDIT]
-        b.setProperty("level", "error" if e else "")
-        b.setText(("Assemble" if isinstance(doc, editors.FrontDoorEditor) else "Compose") + (f"  ✕{e}" if e else ""))
-        b.style().unpolish(b)
-        b.style().polish(b)
+        w = sum(1 for lvl, _ in checks if lvl == "warning")
+        self.state.setVisible(bool(e or w))
+        self.state.setText(f"✕ {e}" if e else f"! {w}")
+        self.state.setToolTip((f"{e} error{'s' if e > 1 else ''}: Save waits for them. " if e else
+                               f"{w} warning{'s' if w > 1 else ''}. ") + "Click for the checks")
+        self.state.setProperty("level", "error" if e else "warning")
+        self.state.style().unpolish(self.state)
+        self.state.style().polish(self.state)
 
     def save(self):
         if self.doc and self.doc.editable:
@@ -322,11 +313,6 @@ class Stage(QWidget):
         self.views.setCurrentIndex(i)
         for n, b in self.view_btns.items():
             b.setChecked(n == i)
-        self.view_hint.setText({EDIT: "Edits show in every view before you save.",
-                                GRAPH: "Click an entity to unfold what it pulls in · double-click to open · N: details",
-                                SCENE: ("Explore variants below the tree · " if self.explores_variants() else "")
-                                + "N: the opinions of the prim you pick",
-                                SOURCE: "Exactly what Save writes" if self.doc.editable else ""}[i])
         QApplication.setOverrideCursor(Qt.WaitCursor)
         try:
             if i in self.stale:
@@ -385,6 +371,10 @@ class Stage(QWidget):
         if missing:
             facts.append(("missing", missing))
         return facts
+
+    def search_users(self):
+        self.ensure_index()
+        self.fill_inspector()
 
     def ensure_index(self):
         if self.graph.indexed:
@@ -530,8 +520,8 @@ class Stage(QWidget):
         stage = self.get_stage()
         self.scene.set_stage(stage, check_kinds=not self.is_fragment())
         explore = self.explores_variants()
-        self.variants.setVisible(explore)
         self.variants.set_stage(stage if explore else None)
+        self.variants.setVisible(explore and bool(self.variants.rows))    # nothing to explore: no panel
         self.fill_viewport()
 
     def is_fragment(self):
@@ -562,17 +552,14 @@ class Stage(QWidget):
             else:
                 self.view_error = why
             if self.view_error:
-                self.view_placeholder.setText(f"No 3D viewport.\n\n{self.view_error}\n\n"
-                                              "Every other view works without it.")
+                self.view_placeholder.setText(f"No 3D viewport.\n\n{self.view_error}")
         if self.viewport:
             self.viewport.set_stage(self.get_stage(), frame=self.frame_next)
             self.frame_next = False
 
     def fill_source(self):
         if self.doc.editable:
-            self.source.set_text(self.doc.path, self.doc.text(),
-                                 "Exactly what Save will write" + ("" if self.doc.dirty else " (the same as the file)")
-                                 + ". Ctrl+click an @asset path@ to open it.")
+            self.source.set_text(self.doc.path, self.doc.text())
         else:
             node = self.graph.node(self.doc.path)
             text, note = insp.layer_text(self.doc.path, node.info.get("size", 0))
