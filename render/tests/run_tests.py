@@ -316,6 +316,12 @@ def test_storm(root, tool_dir):
           "the shot's lights, sRGB")
     check(args[-1].endswith("/kilo/kilo-0010/3d/v001/kilo-0010_3d_greybox_v001.####.jpg"),
           "output: <shot>_3d_greybox_v###.####.jpg")
+    check(job.args()[:2] == ["--renderer", "Storm"] and job.label == "Greybox", "Storm is named on the command line")
+    emb = hj.Job(s1, None, out, rec, 1001, 1010, renderer=hj.STORM,
+                 storm=hj.StormOptions("proxy", "dome", fps=24, delegate="Embree"))
+    check(emb.args()[:2] == ["--renderer", "Embree"] and emb.label == "Greybox (Embree)" and
+          emb.manifest(1)["storm"]["delegate"] == "Embree", "an Embree greybox runs usdrecord with --renderer Embree")
+    check(emb.outputs()[0].endswith("_3d_greybox_v001.####.jpg"), "and writes the same greybox files")
     stepped = hj.Job(s1, None, out, rec, 1001, 1010, step=3, renderer=hj.STORM, storm=opts)
     check(stepped.args()[stepped.args().index("--frames") + 1] == "1001:1010x3", "a step becomes usdrecord's x")
 
@@ -465,6 +471,11 @@ def test_window(root, husk, ini, shot_png=None, usdrecord=None):
         w._add(start=False)
         check(w.runner.jobs[-1].renderer == hj.STORM and w.table.item(1, 1).text() == "Greybox",
               "a greybox job is queued")
+        w.renderer_combo.setCurrentIndex(w.renderer_combo.findData(rq.EMBREE))
+        check("--renderer Embree" in w.preview.toPlainText() and "Embree ignores materials" in w.preview.toPlainText(),
+              "Embree greybox: the preview shows --renderer Embree and what Embree ignores")
+        w._add(start=False)
+        check(w.table.item(2, 1).text() == "Greybox (Embree)", "an Embree greybox job is queued")
     w.resize(1200, 900)
     w.show()
     if shot_png:

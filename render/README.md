@@ -26,7 +26,7 @@ On first start, check the fields at the top left. They are remembered.
 
 1. Pick one or more shots on the left. The right side shows the first one: its file, frame range, whether
    its camera is at `/World/Cameras/Main`, and anything that stops it rendering.
-2. Pick the **Renderer**: Karma, or Storm greybox (below).
+2. Pick the **Renderer**: Karma, Storm greybox or Embree greybox (below).
 3. For Karma, pick the **Settings**: the render settings prims the shot sublayers (`/Render/Final`,
    `/Render/Animatic`). Their resolution, camera, products and vars are shown below. **Engine** overrides
    the settings' engine. **Skip frames already on disk** resumes a version: untick Next free, pick the
@@ -46,6 +46,11 @@ the frames.
 
 The Storm greybox draws the shot the way the workbench viewport does, through the shot's camera, with
 every surface the same grey: seconds per frame instead of minutes. It needs no render settings.
+
+The Embree greybox runs the same usdrecord with `--renderer Embree`, OpenUSD's small CPU ray tracer:
+smooth edges and ambient occlusion, slower than Storm. Embree ignores materials, so the clay doesn't apply
+and surfaces take their display colour. If usdrecord says Embree isn't a valid renderer, the viewport
+environment's OpenUSD was built without it.
 
 - **Geometry**: proxies (fast; an asset without a proxy shows its default geometry only) or render geometry.
 - **Light**: a **dome work light** (the default, like Houdini's Dome Light work light: an even white dome,

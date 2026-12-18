@@ -35,6 +35,8 @@ CLAY_GREY = 0.5                       # the clay's diffuse colour, linear
 LIGHTING = "/World/Lighting"          # where every shot's lights live (World scene graph)
 LIGHTS = ("dome", "scene", "camera", "both")  # a greybox's light: a white dome work light (as Houdini's
                                               # viewport offers), the shot's, a camera light only, or both
+DELEGATES = ("Storm", "Embree")      # usdrecord's Hydra renderers: Storm, the GL viewport, or Embree, a small
+                                      # CPU ray tracer with ambient occlusion and smooth edges
 WORKLIGHT = "worklight.png"           # the dome work light's texture: plain white, kept beside session.usda
 SHOT_CAMERA = "/World/Cameras/Main"   # every shot's one camera (World scene graph)
 RENDER_SCOPE = "/Render"
@@ -438,7 +440,8 @@ class StormOptions:
     """How a Storm greybox renders: which geometry, which light, how big, and whether to make a movie."""
 
     def __init__(self, purpose="proxy", light="dome", width=1280, complexity="low", movie=True,
-                 ffmpeg="", fps=24.0):
+                 ffmpeg="", fps=24.0, delegate="Storm"):
+        self.delegate = delegate if delegate in DELEGATES else "Storm"
         self.purpose = purpose                         # proxy or render: the geometry drawn besides default
         self.light = light if light in LIGHTS else "dome"
         self.width = int(width)
@@ -448,7 +451,7 @@ class StormOptions:
         self.fps = float(fps or 24.0)
 
     def as_dict(self):
-        return {"purpose": self.purpose, "light": self.light, "width": self.width,
+        return {"delegate": self.delegate, "purpose": self.purpose, "light": self.light, "width": self.width,
                 "complexity": self.complexity, "movie": self.movie, "fps": self.fps}
 
 
@@ -487,7 +490,9 @@ class Job:
 
     @property
     def label(self):
-        return "Greybox" if self.renderer == STORM else self.settings.name
+        if self.renderer == STORM:
+            return "Greybox" if self.storm.delegate == "Storm" else f"Greybox ({self.storm.delegate})"
+        return self.settings.name
 
     @property
     def wants_movie(self):
@@ -547,7 +552,7 @@ class Job:
     def _storm_args(self, version):
         o = self.storm
         frames = f"{self.start}:{self.end}" + (f"x{self.step}" if self.step > 1 else "")
-        a = ["--camera", SHOT_CAMERA, "--frames", frames,
+        a = ["--renderer", o.delegate, "--camera", SHOT_CAMERA, "--frames", frames,
              "--purposes", o.purpose, "--complexity", o.complexity, "--imageWidth", str(o.width),
              "--colorCorrectionMode", "sRGB",
              "--sessionLayer", self.session_path(version).replace("\\", "/")]

@@ -30,6 +30,7 @@ except Exception:                                      # noqa: BLE001
     theme = None
 
 ERR, WARN, OK, DIM = "#ff453a", "#ffd60a", "#30d158", "#98989f"
+EMBREE = "embree"                     # the renderer menu's Embree entry: a greybox through usdrecord's Embree
 STATUS_COLOUR = {"queued": DIM, "running": "#0a84ff", "encoding": "#64d2ff", "done": OK, "failed": ERR,
                  "stopped": WARN}
 
@@ -346,6 +347,7 @@ class Window(QMainWindow):
         self.renderer_combo = QComboBox()
         self.renderer_combo.addItem("Karma (husk)", hj.KARMA)
         self.renderer_combo.addItem("Storm greybox (usdrecord)", hj.STORM)
+        self.renderer_combo.addItem("Embree greybox (usdrecord)", EMBREE)
         self.renderer_combo.currentIndexChanged.connect(self._renderer_changed)
         self.settings_combo = QComboBox()
         self.settings_combo.currentIndexChanged.connect(self._update_preview)
@@ -589,7 +591,7 @@ class Window(QMainWindow):
 
     def _tools_note(self):
         """One line per tool that needs attention, for the renderer in use."""
-        storm = self.renderer_combo.currentData() == hj.STORM
+        storm = self._storm()
         husk = self.husk_combo.currentText().strip()
         rec = self.usdrecord_combo.currentText().strip()
         ff = self.ffmpeg_combo.currentText().strip()
@@ -613,7 +615,7 @@ class Window(QMainWindow):
         self.husk_note.setVisible(bool(lines))
 
     def _renderer_changed(self, *_):
-        storm = self.renderer_combo.currentData() == hj.STORM
+        storm = self._storm()
         for w in self.karma_rows:
             self.form.setRowVisible(w, not storm)
         for w in self.storm_rows:
@@ -736,7 +738,8 @@ class Window(QMainWindow):
         self._update_preview()
 
     def _storm(self):
-        return self.renderer_combo.currentData() == hj.STORM
+        """True for either greybox: both run usdrecord, with Storm or with Embree."""
+        return self.renderer_combo.currentData() in (hj.STORM, EMBREE)
 
     def _make_job(self, shot, settings_name, test=False):
         storm = self._storm()
@@ -771,7 +774,8 @@ class Window(QMainWindow):
         if storm:
             opts = hj.StormOptions(self.purpose_combo.currentData(), self.light_combo.currentData(),
                                    self.width_spin.value(), self.complexity_combo.currentData(),
-                                   self.movie_check.isChecked(), self.ffmpeg_combo.currentText().strip(), shot.fps)
+                                   self.movie_check.isChecked(), self.ffmpeg_combo.currentText().strip(), shot.fps,
+                                   "Embree" if self.renderer_combo.currentData() == EMBREE else "Storm")
         job = hj.Job(shot, settings, output, exe, start, end, self.step_spin.value(), version,
                      "" if storm else self.engine_combo.currentData(), self.skip_check.isChecked(),
                      self.extra_edit.text(), hj.STORM if storm else hj.KARMA, opts)
@@ -816,7 +820,11 @@ class Window(QMainWindow):
                 off = {"camera": ", the shot's lights off",
                        "dome": f", a white dome work light ({hj.WORKLIGHT}) instead of the shot's lights"}.get(
                     job.storm.light, "")
-                lines.append(f"Session  {hj.SESSION}  (clay on every surface{off}; this render only)")
+                if job.storm.delegate == "Embree":
+                    lines.append(f"Session  {hj.SESSION}  (this render only{off}; Embree ignores materials, so "
+                                 "surfaces take their display colour, with ambient occlusion)")
+                else:
+                    lines.append(f"Session  {hj.SESSION}  (clay on every surface{off}; this render only)")
                 if job.wants_movie:
                     lines.append(f"Movie    {os.path.basename(job.movie_path(v))}  at {job.storm.fps:g} fps")
             lines += ["", "Command", job.command_line(v)]
