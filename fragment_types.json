@@ -4,7 +4,7 @@
   "fragments_folder": "_fragments",
   "fragments_folder_about": "The folder in the content root that holds every fragment, as <folder>/<type>/<name>/. The underscore sorts it apart from the entity folders (assets, sets, shots). Every tool reads the name from here.",
   "landing_name": "{Name} is the fragment name, minus the entity name and its own type prefix, in PascalCase: set-alhambra-natural in set-alhambra lands as Natural; mtl-stone lands as Stone. A material goes to the first slot a binding names that is still empty, if there is one.",
-  "sublayered": "Edit fragments are sublayered with absolute paths: authored where the prims they change live in the set or shot, and written against a base (needs_base), the entity they edit. Every other fragment has a /Root and is referenced onto a landing prim: placement, light rig and scatter in a set or shot, camera in a shot.",
+  "sublayered": "Edit and render fragments are sublayered with absolute paths. An edit is authored where the prims it changes live in the set or shot, and written against a base (needs_base), the entity it edits. A render authors only under /Render, so its settings can name a camera under /World/Cameras, which a reference couldn't reach. Every other fragment has a /Root and is referenced onto a landing prim: placement, light rig and scatter in a set or shot, camera in a shot.",
   "file_rules": "What a published data file must look like, per type: the ROP checks a file against this and publishes nothing when it doesn't fit; it never reshapes the data. 'root': the one root prim (and the default prim); '*' any name; null for absolute paths (no default prim). 'areas': for absolute files, the prims they may author: everything sits in one of these subtrees or is an ancestor of it, and ancestors carry no properties. 'needs_types': types the file must contain at least one of. 'root_types': allowed types of the root. 'root_typeless': the root has no type at all (def \"Root\"), because it is only a container: the prim it lands on gets its type from the front door or the entity. A root that is itself the data (a Material, a NodeGraph, a Camera) keeps its type. 'root_specifiers': def (the default) and/or over. 'root_empty': the root carries no properties and no metadata. 'below_only_properties': the only properties allowed under the root (a trailing * matches a prefix). 'no_types': prim types not allowed anywhere in the file. 'slot_arcs': the only composition allowed: references on the prims directly under 'under', each to a fragment of one of 'to_types'; nothing else references, payloads, inherits or specializes. 'slots_filled': every material:binding target under /Root/Mtl is a slot this file fills, and every slot it fills is bound. 'full_transforms': every prim that places something (has references or payloads) and sets xformOp values also sets xformOpOrder. Every file: no sublayers, no variant sets on the root, no kind on the root.",
   "variant_files": "Which types are written as one file per variant, assembled into a front door <name>_<type>.usda by the fragment assembler. 'arc': how the front door brings each file in (payload or reference). 'lands': where the arc goes, 'purpose' (on <purpose_root>, <purpose_root>/Render or <purpose_root>/Proxy, by the file's purpose; purpose_root is Geo unless the type names another; an empty purpose_root lands on /Root itself and /Root/Render, /Root/Proxy). 'purpose_kind': the kind the front door writes on those purpose prims, so the model hierarchy stays unbroken or 'root' (on /Root itself, inside its variant). 'set': the variant set's name, when the type has a fixed one. 'purposes': the file may be render or proxy. A type without 'variants' is always one file, <name>_<type>.<ext>, and that file is the fragment's data. A type with 'variants' and no variant files yet is also one file until its first variant is published.",
   "tiers": {
@@ -255,6 +255,27 @@
         "root": "Root",
         "root_types": [
           "Camera"
+        ]
+      }
+    },
+    "render": {
+      "arcs": [
+        "sublayer"
+      ],
+      "lands": {
+        "set": null,
+        "shot": null
+      },
+      "producer": "render settings publish (a Karma Render Settings LOP after a Layer Break)",
+      "schema": "/Render, a Scope carrying nothing, and below it /Render/<Name>, one RenderSettings named after the fragment, with its RenderProducts below it and each product's RenderVars below that. One fragment is one way to render, such as render-animatic or render-final; a set or shot sublayers every one it renders with, and husk picks one with --settings <Name>",
+      "origin": "ALab config (lightingrenderovers)",
+      "file": {
+        "root": null,
+        "areas": [
+          "/Render"
+        ],
+        "needs_types": [
+          "RenderSettings"
         ]
       }
     },

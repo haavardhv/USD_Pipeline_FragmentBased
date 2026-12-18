@@ -15,7 +15,7 @@ Writes its input stage as one data file of a fragment, after checking it against
 input 1          the stage to publish
 
 project_root     default $PROJECT
-type             geo | binding | mtl | nodegraph | placement | scatter | lightrig | camera | edit
+type             geo | binding | mtl | nodegraph | placement | scatter | lightrig | camera | render | edit
 name             the fragment
 variant_set      variant          geo, scatter, binding (lookVariant) and lightrig (lightVariant)
 purpose          none | render | proxy                                       geo and scatter

@@ -3,7 +3,7 @@
 # so the asset needs nothing outside itself. Callbacks call kwargs['node'].hdaModule().<function>.
 import hou
 
-FALLBACK_TYPES = ["geo", "binding", "mtl", "nodegraph", "placement", "scatter", "lightrig", "camera", "edit"]
+FALLBACK_TYPES = ["geo", "binding", "mtl", "nodegraph", "placement", "scatter", "lightrig", "camera", "render", "edit"]
 
 
 def _registry(node):

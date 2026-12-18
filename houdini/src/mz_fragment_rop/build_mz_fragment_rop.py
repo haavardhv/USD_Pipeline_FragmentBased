@@ -63,6 +63,9 @@ exactly one file. The rules per type are in `fragment_types.json` ("file"):
 - __lightrig__: `/Root`, untyped and carrying nothing, with the rig's lights below it, referenced onto
   `/World/Lighting/<Name>`. Alternatives (day, night): Variant Set `lightVariant`, one ROP per rig.
 - __camera__: `/Root`, the Camera itself, referenced onto `/World/Cameras/<Name>` in a shot.
+- __render__: `/Render/<Name>`, one RenderSettings named after the fragment, with its products and vars below
+  it, at absolute paths: nothing outside `/Render`. Sublayered into a set or shot, so it can name a camera
+  under `/World/Cameras`. One fragment per way of rendering: render-animatic, render-final.
 - __edit__: overrides of what a set or shot holds, with absolute paths and written against __Base__,
   the entity it edits: overs only, never defs. Every over must land on a prim the base has, and not
   inside an instance. A prune is an edit that only deactivates or hides.

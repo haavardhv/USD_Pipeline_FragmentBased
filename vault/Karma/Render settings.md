@@ -16,6 +16,7 @@ pixel oracle    uniform, on XPU
 
 ## Notes
 
+- They are published as render fragments, one per way of rendering, such as `render-animatic` and `render-final`. The type is in [[Fragments]].
 - The pixel oracle follows [[Pixel oracle on XPU]], which is not yet confirmed.
 
 ## Open
@@ -23,4 +24,5 @@ pixel oracle    uniform, on XPU
 - Is XPU the default engine, and when does a shot use Karma CPU instead?
 - Primary and path traced samples for previews and finals?
 - Which AOVs are standard?
+- Does an animatic render with Karma XPU at low samples, or with a viewport delegate (Storm or Houdini GL) if husk lists one?
 - Is `KARMA_XPU_NUM_PER_DEVICE_BLENDING_THREADS` set in the project package?
