@@ -25,7 +25,8 @@ import sys
 from pxr import Gf, Sdf, Usd, UsdGeom, Vt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_ATTRS = ("orientation", "doubleSided", "visibility", "purpose")   # what a decimated mesh keeps
+KEEP_ATTRS = ("orientation", "doubleSided", "visibility", "purpose")   # what a decimated mesh keeps, with
+                                                                     # its transform (xformOp:*, xformOpOrder)
 
 
 def fragment_publish():
@@ -300,7 +301,7 @@ def build(render_path, out_path, keep=0.1, merge=True, borders=False):
                 del spec.nameParent.nameChildren[spec.name]
                 continue
             for a in list(spec.attributes):
-                if a.name not in KEEP_ATTRS:
+                if a.name not in KEEP_ATTRS and not a.name.startswith("xformOp"):
                     spec.RemoveProperty(a)
             for r in list(spec.relationships):
                 spec.RemoveProperty(r)
