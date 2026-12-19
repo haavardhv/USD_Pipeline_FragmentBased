@@ -236,11 +236,12 @@ def _svg_files():
                 f'stroke="{FG2}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
         "up": f'<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><path d="M2 6.5l3-3 3 3" fill="none" '
               f'stroke="{FG2}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-        "branch-closed": f'<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12"><path d="M4.5 3l3 3-3 3" '
-                         f'fill="none" stroke="{FG2}" stroke-width="1.4" stroke-linecap="round" '
+        # The tree's arrows: thin and small, as Houdini's and C4D's (a 1.4 px stroke read as bold, more so scaled)
+        "branch-closed": f'<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12"><path d="M5 3.7l2.3 2.3L5 8.3" '
+                         f'fill="none" stroke="{FG2}" stroke-width="1" stroke-linecap="round" '
                          f'stroke-linejoin="round"/></svg>',
-        "branch-open": f'<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12"><path d="M3 4.5l3 3 3-3" '
-                       f'fill="none" stroke="{FG2}" stroke-width="1.4" stroke-linecap="round" '
+        "branch-open": f'<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12"><path d="M3.7 5l2.3 2.3L8.3 5" '
+                       f'fill="none" stroke="{FG2}" stroke-width="1" stroke-linecap="round" '
                        f'stroke-linejoin="round"/></svg>',
         "vline": f'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="24" viewBox="0 0 16 24" '
                  f'preserveAspectRatio="none"><path d="M8 0V24" stroke="{RAIL}" stroke-width="1"/></svg>',

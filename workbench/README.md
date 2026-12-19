@@ -4,7 +4,7 @@ One window for composing entities, assembling fragment front doors and looking a
 
 It reads left to right, in the order you work:
 
-1. **Project** (left): pick a file. Assets, sets, shots and fragments, as they are on disk. **Go to file** (Ctrl+P) finds any file by a few letters of its name or folder (`column geo`).
+1. **Project** (left): pick a file, on two tabs as C4D shares a panel between managers: **Entities** (assets, sets and shots, the things you open and compose) and **Fragments** (by type, the published data), as they are on disk. Opening a file from anywhere shows it on its own tab, and the tab is remembered. The filter works on both. **Go to file** (Ctrl+P) finds any file by a few letters of its name or folder (`column geo`).
 2. **Stage** (middle): the open file, seen one way at a time. The header names the file (hover it for the path), its status and kind, goes **‹ back** and **› forward** through the files you've opened (Alt+← and Alt+→), and holds **Save** and **Revert**.
 3. **Details** (right, hidden until you want it: `N`, the panel button at the header's right, or a click on the checks): whatever you picked on the stage, explained.
 
@@ -19,7 +19,7 @@ The stage's views (Ctrl+1 to Ctrl+4):
 
 Opening another file keeps the view you're in: if you're looking at the viewport, the next file opens in the viewport too, with the camera where it was (F frames it). Double-clicking a fragment folder in the project opens its front door in the view you're in; only **Assemble front door** (the right-click menu, or Explorer's) goes to the assembler. A file without that view falls back (a data file has nothing to compose, so it opens in Scene; a texture has only its graph), and the next file that has it goes back to it.
 
-The project tree works with single clicks: click a file or entity to open it, click a folder to open or close it. Opening a folder, by a click or its arrow, closes the folders beside it, and a fragment folder also opens its front door (or its one file). The tree follows the open file too: the branch it's in opens and every other one closes (the sections stay open), so a big project shows only where you are. Enter opens the picked row.
+The project tree works with single clicks: click a file or entity to open it, click a folder to open or close it. Opening a folder, by a click or its arrow, closes the folders beside it, and a fragment folder also opens its front door (or its one file). The tree follows the open file too: the branch it's in opens and every other one closes (Assets, Sets and Shots stay open; on Fragments, opening a type closes the others), so a big project shows only where you are. Enter opens the picked row.
 
 **One file at a time**, like a browser: opening a file replaces the open one, asking first if it has unsaved changes, and back and forward walk the files you've opened. To keep several open, tick **Keep files open in tabs** in the **⋯** menu at the top of the project.
 

@@ -38,7 +38,7 @@ opens from   Explorer right-click        Open in workbench, Where used, New enti
 - A binary layer (`.usdc`) has no Source view.
 - Create proxy keeps only the shape: one mesh by default, or the render file's hierarchy, each mesh decimated to a share of its triangles. No UVs, normals or material slots: a proxy is drawn, not rendered. Point instancers stay instancers, with each prototype decimated: the instances aren't baked out.
 - The Scene tree is styled like Houdini's Scene Graph Tree, and opens like usd-refgraph's: an asset whole, a set or shot as its list of assets. Variants are explored for assets and fragments only: a set or shot has already chosen them.
-- The project tree opens only the branch of the open file, and the graph unfolds one entity at a time.
+- The project panel has two tabs, Entities and Fragments, and shows the open file on its own. It opens only the branch of the open file, and the graph unfolds one entity at a time.
 - Variant choices made in Scene go into the session layer. They change what you see, never a file.
 - The Scene tree sits right of the viewport, with compact rows so deep names fit. Its Type, Children and Kind columns can be hidden from the header.
 - Each prim in the Scene tree has Houdini's power button (turn off) and star (isolate; several at once). Both hide prims in the viewport only, through visibility in the session layer, so the tree keeps every prim. Lights stay on while isolating. They last for the session, per file, and are never saved. The power and star headers clear their column.

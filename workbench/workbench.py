@@ -60,8 +60,10 @@ def project_of(path):
 
 # ---------------------------------------------------------------------------------------- browser
 class ProjectBrowser(QWidget):
-    """The project's content folder as a tree. Emits requested(action, path), action being "open",
-    "new" (an entity in that folder) or "assemble" (that fragment folder)."""
+    """The project's content folder, on two tabs as C4D shares a panel between managers: Entities (assets,
+    sets and shots, the things you open and compose) and Fragments (by type, the published data). Opening a
+    file shows it on its tab. Emits requested(action, path), action being "open", "new" (an entity in that
+    folder) or "assemble" (that fragment folder)."""
 
     requested = Signal(str, str)
     PATH, KIND = Qt.UserRole, Qt.UserRole + 1
@@ -93,31 +95,65 @@ class ProjectBrowser(QWidget):
         self.menu_btn.setFixedWidth(30)
         head.addWidget(self.menu_btn)
         v.addLayout(head)
+        tabs = QHBoxLayout()
+        tabs.setSpacing(0)
+        self.tab_btns = {}
+        for name, label in (("entities", "Entities"), ("fragments", "Fragments")):
+            b = QPushButton(label, objectName="segment")
+            b.setCheckable(True)
+            b.clicked.connect(lambda _=False, n=name: self.show_tab(n))
+            tabs.addWidget(b)
+            self.tab_btns[name] = b
+        tabs.addStretch()
+        v.addLayout(tabs)
         self.goto = QPushButton("Go to file…            Ctrl+P", objectName="search")
         self.goto.setToolTip("Find any file in the project by a few letters of its name or folder")
         v.addWidget(self.goto)
-        self.filter = QLineEdit(placeholderText="Filter the tree")
+        self.filter = QLineEdit(placeholderText="Filter")
         self.filter.setClearButtonEnabled(True)
         self.filter.textChanged.connect(self.apply_filter)
         v.addWidget(self.filter)
-        self.tree = QTreeWidget(objectName="browser")
-        self.tree.setHeaderHidden(True)
-        self.tree.setColumnCount(2)
-        self.tree.header().setStretchLastSection(False)
-        self.tree.header().setSectionResizeMode(0, QHeaderView.Stretch)
-        self.tree.header().setSectionResizeMode(1, QHeaderView.ResizeToContents)
-        self.tree.setIndentation(14)
-        self.tree.setTextElideMode(Qt.ElideMiddle)
-        # One click does it: a file opens, a folder opens or closes. Opening a folder closes its siblings,
-        # so the tree only ever shows the branch you're in.
-        self.tree.setExpandsOnDoubleClick(False)
-        self._settling = False                  # True while the tree is opened by code, not by a click
-        self.tree.itemClicked.connect(lambda it, _c: self.clicked(it, toggle=True))
-        self.tree.itemActivated.connect(lambda it, _c: self.clicked(it, toggle=False))   # Enter
-        self.tree.itemExpanded.connect(self.close_siblings)
-        self.tree.setContextMenuPolicy(Qt.CustomContextMenu)
-        self.tree.customContextMenuRequested.connect(self.context_menu)
-        v.addWidget(self.tree, 1)
+        self._settling = False                  # True while the trees are opened by code, not by a click
+        self.stack = QStackedWidget()
+        self.trees = {}
+        for name in ("entities", "fragments"):
+            t = QTreeWidget(objectName="browser")
+            t.setHeaderHidden(True)
+            t.setColumnCount(2)
+            t.header().setStretchLastSection(False)
+            t.header().setSectionResizeMode(0, QHeaderView.Stretch)
+            t.header().setSectionResizeMode(1, QHeaderView.ResizeToContents)
+            t.setIndentation(14)
+            t.setTextElideMode(Qt.ElideMiddle)
+            # One click does it: a file opens, a folder opens or closes. Opening a folder closes its siblings,
+            # so the tree only ever shows the branch you're in.
+            t.setExpandsOnDoubleClick(False)
+            t.itemClicked.connect(lambda it, _c: self.clicked(it, toggle=True))
+            t.itemActivated.connect(lambda it, _c: self.clicked(it, toggle=False))   # Enter
+            t.itemExpanded.connect(self.close_siblings)
+            t.setContextMenuPolicy(Qt.CustomContextMenu)
+            t.customContextMenuRequested.connect(lambda pos, t=t: self.context_menu(pos, t))
+            self.stack.addWidget(t)
+            self.trees[name] = t
+        self.entities, self.fragments = self.trees["entities"], self.trees["fragments"]
+        v.addWidget(self.stack, 1)
+        tab = QSettings("Myreze", "Workbench").value("browser/tab", "entities")
+        self.show_tab(tab if tab in self.trees else "entities")
+
+    @property
+    def tree(self):
+        """The tree on the tab that's showing."""
+        return self.stack.currentWidget()
+
+    def show_tab(self, name):
+        self.stack.setCurrentWidget(self.trees[name])
+        for n, b in self.tab_btns.items():
+            b.setChecked(n == name)
+        QSettings("Myreze", "Workbench").setValue("browser/tab", name)
+
+    def is_section(self, it):
+        """A top-level row of the Entities tab (Assets, Sets, Shots): it stays open."""
+        return it.parent() is None and it.treeWidget() is self.entities
 
     def choose(self):
         path, _ = QFileDialog.getOpenFileName(self, "Open a USD file", self.project.root if self.project else "",
@@ -149,7 +185,8 @@ class ProjectBrowser(QWidget):
 
     def _rebuild(self):
         expanded = {it.data(0, self.PATH) for it in self.items.values() if it.isExpanded()}
-        self.tree.clear()
+        for t in self.trees.values():
+            t.clear()
         self.items = {}
         p = self.project
         if not p:
@@ -157,7 +194,7 @@ class ProjectBrowser(QWidget):
         self.name.setText(os.path.basename(p.root))
         self.name.setToolTip(p.root)
 
-        def add(parent, text, path, kind, colour=None, hollow=False, status=None, note="", icon=None):
+        def add(parent, text, path, kind, colour=None, hollow=False, status=None, note="", icon=None, tree=None):
             it = QTreeWidgetItem([text, note])
             it.setData(0, self.PATH, path)
             it.setData(0, self.KIND, kind)
@@ -174,14 +211,13 @@ class ProjectBrowser(QWidget):
                 it.setForeground(1, QColor(theme.FG3))
             if kind == "section":
                 f = it.font(0)
-                f.setPixelSize(11)
                 f.setWeight(QFont.DemiBold)
                 it.setFont(0, f)
-                it.setForeground(0, QColor(theme.FG2))
-                it.setText(0, text.upper())
+                it.setForeground(0, QColor(theme.FG1))
+                it.setText(0, text.capitalize())
             elif kind in ("tierdir", "dir"):
                 it.setForeground(0, QColor(theme.FG2))
-            (parent.addChild(it) if parent else self.tree.addTopLevelItem(it))
+            (parent.addChild(it) if parent else (tree or self.entities).addTopLevelItem(it))
             self.items[key(path) if path else id(it)] = it
             return it
 
@@ -215,26 +251,20 @@ class ProjectBrowser(QWidget):
             sec.setForeground(1, QColor(theme.FG3))
 
         fr = os.path.join(p.root, p.fragments_dir)
-        sec = add(None, "Fragments", fr, "section")
-        total = 0
         for ftype in sorted(os.listdir(fr)) if os.path.isdir(fr) else []:
             td = os.path.join(fr, ftype)
             if not os.path.isdir(td):
                 continue
             names = sorted(n for n in os.listdir(td) if os.path.isdir(os.path.join(td, n)))
-            total += len(names)
             ticon = theme.houdini_icon(theme.FRAGMENT_ICON.get(ftype, "COMMON__usd"))
-            t_item = add(sec, ftype, td, "fragtype", note=str(len(names)), icon=ticon)
+            t_item = add(None, ftype, td, "fragtype", note=str(len(names)), icon=ticon, tree=self.fragments)
             for name in names:
                 fd = os.path.join(td, name)
                 front = self._front_door(fd, name, ftype)
                 f_item = add(t_item, name, fd, "fragfolder", status=self.status_of(front) if front else None, icon=ticon)
                 self._add_files(add, f_item, fd, name, ftype, ticon)
-        sec.setText(1, str(total or ""))
-        sec.setForeground(1, QColor(theme.FG3))
-
         for it in self.items.values():
-            if it.data(0, self.PATH) in expanded or it.parent() is None:
+            if it.data(0, self.PATH) in expanded or self.is_section(it):
                 it.setExpanded(True)
         self.apply_filter(self.filter.text())
 
@@ -297,8 +327,9 @@ class ProjectBrowser(QWidget):
             if text and shown:
                 it.setExpanded(True)
             return mine or shown
-        for i in range(self.tree.topLevelItemCount()):
-            visit(self.tree.topLevelItem(i))
+        for t in self.trees.values():
+            for i in range(t.topLevelItemCount()):
+                visit(t.topLevelItem(i))
 
     def select_path(self, path, follow=True):
         """Pick the item for path. With follow, the tree opens the branch path is in and closes every other
@@ -307,7 +338,9 @@ class ProjectBrowser(QWidget):
         if it is None and os.path.basename(os.path.dirname(path)):
             it = self.items.get(key(os.path.dirname(path)))
         if it:
-            self.tree.blockSignals(True)
+            t = it.treeWidget()
+            self.show_tab("entities" if t is self.entities else "fragments")    # the file's own tab
+            t.blockSignals(True)
             self._settling = True
             if follow and not self.filter.text().strip():
                 chain, p = set(), it
@@ -315,13 +348,13 @@ class ProjectBrowser(QWidget):
                     chain.add(id(p))
                     p = p.parent()
                 for other in self.items.values():
-                    if other.parent() is not None and other.childCount():
+                    if other.treeWidget() is t and not self.is_section(other) and other.childCount():
                         other.setExpanded(id(other) in chain and (other is not it or
                                                                   other.data(0, self.KIND) in ("fragfolder",)))
-            self.tree.setCurrentItem(it)
-            self.tree.scrollToItem(it)
+            t.setCurrentItem(it)
+            t.scrollToItem(it)
             self._settling = False
-            self.tree.blockSignals(False)
+            t.blockSignals(False)
 
     def all_files(self):
         """[(kind, path)] for everything the tree lists that can be opened, for Go to file."""
@@ -344,16 +377,17 @@ class ProjectBrowser(QWidget):
 
     def close_siblings(self, item):
         """Opening a folder by hand closes the other folders beside it (the sections stay as they are)."""
-        if self._settling or self.filter.text().strip() or item.parent() is None:
+        if self._settling or self.filter.text().strip() or self.is_section(item):
             return
         parent = item.parent()
-        for i in range(parent.childCount()):
-            other = parent.child(i)
+        siblings = [parent.child(i) for i in range(parent.childCount())] if parent else \
+            [item.treeWidget().topLevelItem(i) for i in range(item.treeWidget().topLevelItemCount())]
+        for other in siblings:
             if other is not item and other.isExpanded():
                 other.setExpanded(False)
 
-    def context_menu(self, pos):
-        item = self.tree.itemAt(pos)
+    def context_menu(self, pos, tree):
+        item = tree.itemAt(pos)
         if not item:
             return
         kind, path = item.data(0, self.KIND), item.data(0, self.PATH)
@@ -378,7 +412,7 @@ class ProjectBrowser(QWidget):
                 m.addSeparator()
             m.addAction("Show in Explorer", lambda: inspector.show_in_explorer(path))
         if not m.isEmpty():
-            m.exec(self.tree.viewport().mapToGlobal(pos))
+            m.exec(tree.viewport().mapToGlobal(pos))
 
 
 # ---------------------------------------------------------------------------------------- welcome
