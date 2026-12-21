@@ -46,7 +46,7 @@ import proxy  # noqa: E402
 import stage as stage_mod  # noqa: E402
 import theme  # noqa: E402
 from dependency_model import IMAGE_EXT, LAYER_EXT, TIER_FOLDERS, Graph, has_data_files, key  # noqa: E402
-from entity_model import Entity, Project  # noqa: E402
+from entity_model import PROJECT_EXT, Entity, Project  # noqa: E402
 from fragment_model import FrontDoor, SingleFile  # noqa: E402
 
 APP = "Workbench"
@@ -788,6 +788,8 @@ class Workbench(QMainWindow):
 
     def open(self, path, view=None):
         path = os.path.normpath(os.path.abspath(path))
+        if path.lower().endswith(PROJECT_EXT):
+            return self.open_project(path)
         if os.path.isdir(path):
             project = project_of(path)
             if project and project.rel(path).split("/")[0] == project.fragments_dir and \
@@ -822,6 +824,27 @@ class Workbench(QMainWindow):
                 return
             doc = editors.FileView(path, graph.project, node)
         self.add_doc(doc, view)
+
+    def open_project(self, path):
+        """A project file: the project in the panel and the start page in the middle, as Unreal opens a
+        .uproject. A file from another project that's open goes first (asking about unsaved changes)."""
+        try:
+            project = Project.from_project_file(path)
+        except (ValueError, OSError) as ex:
+            QMessageBox.warning(self, APP, str(ex))
+            return
+        cur = self.current_doc()
+        if cur is not None:
+            mine = project_of(cur.path)
+            if not (mine and os.path.normcase(mine.root) == os.path.normcase(project.root)):
+                if not all(d.maybe_close() for d in self.docs()):
+                    return
+                while self.tabs.count():
+                    self.drop(0)
+        self.browser.set_project(project)
+        self.remember(path)
+        self.welcome.refresh(self.recent())
+        self.update_title()
 
     def assemble(self, folder, view=stage_mod.EDIT):
         """Open a fragment folder's front door in the assembler. view None keeps the view you're in, as
@@ -1003,7 +1026,9 @@ class Workbench(QMainWindow):
 
     def update_title(self):
         doc = self.current_doc()
-        self.setWindowTitle(f"{APP} – {doc.title}{' ●' if doc.dirty else ''}" if doc else APP)
+        project = self.browser.project
+        parts = [APP] + ([project.name] if project else []) + ([doc.title + (" ●" if doc.dirty else "")] if doc else [])
+        self.setWindowTitle(" – ".join(parts))
 
     def current_changed(self, _i):
         doc = self.current_doc()

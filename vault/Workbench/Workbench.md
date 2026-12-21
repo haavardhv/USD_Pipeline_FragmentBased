@@ -25,7 +25,8 @@ reads        fragment_types.json         at or above the content root
                                          published through the same checks as the ROP
 scripts      rename.py                   a fragment or entity renamed, every path to it re-pointed
              untype_roots.py             clears the type on old geo and scatter data roots
-opens from   Explorer right-click        Open in workbench, Where used, New entity here, Assemble fragment
+opens from   a project file              <project>.mzproject, double-clicked: the whole project
+             Explorer right-click        Open in workbench, Where used, New entity here, Assemble fragment
 ```
 
 ## Notes

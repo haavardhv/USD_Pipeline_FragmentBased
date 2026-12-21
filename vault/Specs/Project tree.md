@@ -12,6 +12,7 @@ Published data, kept in SVN and reached through `$PROJECT` (see [[Environment va
 
 ```
 $PROJECT/
+├── <project>.mzproject               the project's own file, opened by the workbench   alhambra.mzproject
 ├── fragment_types.json               the fragment types, read by every tool
 ├── content/
 │   ├── <project>/                    robot-film/
@@ -39,6 +40,7 @@ $PROJECT/
 
 ## Notes
 
+- `<project>.mzproject` is the file you open the project with, like a `.uproject` in Unreal Engine. It stands for `content/<project>/` by its own name. It holds nothing the tree already says, so it starts as `{}`, and a setting goes in only when a tool needs something no other file holds. A project without one still opens from any of its files.
 - `content/` holds one folder per project, like the content folder in Unreal Engine. This project's own work goes in a folder named after it. Work migrated from another project keeps that project's folder, so its names never clash with ours.
 - A project folder can be copied into another project unchanged, because the paths inside published files are relative (see [[File paths]]). Anything it points at outside itself, such as `library/`, has to come with it.
 - An entity is always one file, the [[Entity file]], so entities have no folders. A fragment can grow, so every fragment keeps its own folder, even with one file in it.

@@ -50,6 +50,8 @@ def fixture(project):
     root = os.path.join(tmp, os.path.basename(project.rstrip("/\\")) or "project")
     os.makedirs(root)
     shutil.copy2(reg, os.path.join(root, "fragment_types.json"))
+    for pf in glob.glob(os.path.join(project, "*.mzproject")):        # the project file, if it has one
+        shutil.copy2(pf, os.path.join(root, os.path.basename(pf)))
     for src in glob.glob(os.path.join(project, "content", "**", "*.usd*"), recursive=True):
         if os.path.basename(src).startswith(".entity-composer-preview"):
             continue
@@ -311,6 +313,35 @@ def main():
             w.create_proxy(r); pump(0.8)
             check("the right-click flow runs its dialog and publishes", seen and len(ERRORS) == before,
                   ERRORS[before].splitlines()[-1] if len(ERRORS) > before else "")
+
+        # ------------------------------------------------------------------ the project file
+        section("Project file")
+        from entity_model import Project
+        top = os.path.dirname(os.path.dirname(C))
+        pf = os.path.join(top, os.path.basename(C) + ".mzproject")
+        if not os.path.exists(pf):
+            with open(pf, "w", encoding="utf-8") as f:
+                f.write("{}\n")
+        check("a content folder finds its project file", Project(C).project_file == pf, str(Project(C).project_file))
+        asset = assets[0] if assets else None
+        if asset:
+            w.open(asset)
+            pump()
+        w.open(pf)
+        pump()
+        check("opening it shows that project", w.browser.project and os.path.normcase(w.browser.project.root) ==
+              os.path.normcase(C))
+        check("a file of the same project stays open", asset is None or (w.current_doc() and
+              os.path.normcase(w.current_doc().path) == os.path.normcase(asset)))
+        check("the title names the project", os.path.basename(C) in w.windowTitle(), w.windowTitle())
+        check("it's in Recent", os.path.normcase(pf) in [os.path.normcase(p) for p in w.recent()])
+        lost = os.path.join(top, "nowhere.mzproject")
+        with open(lost, "w", encoding="utf-8") as f:
+            f.write("{}\n")
+        w.open(lost)
+        pump()
+        check("one with no content folder changes nothing", os.path.normcase(w.browser.project.root) ==
+              os.path.normcase(C))
 
         section("Exceptions inside the UI")
         check("none", not ERRORS, ERRORS[0].splitlines()[-1] if ERRORS else "")

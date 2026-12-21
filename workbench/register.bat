@@ -5,6 +5,7 @@ rem Every entry opens the workbench; if it's already open, the file goes to that
 rem   on a .usda, .usdc or .usd file:  Open in workbench
 rem   on an .exr file:                 Where used (workbench)
 rem   on a folder, or inside one:      New entity here, Assemble fragment
+rem   a project file (.mzproject):     double-click opens the project
 setlocal
 set "HERE=%~dp0"
 set "PYW=%~1"
@@ -37,5 +38,10 @@ reg add "%K%\Directory\shell\EntityComposerAssemble" /ve /d "Assemble fragment" 
 reg add "%K%\Directory\shell\EntityComposerAssemble\command" /ve /d "%RUN% --assemble \"%%1\"" /f >nul || exit /b 1
 reg add "%K%\Directory\Background\shell\EntityComposerAssemble" /ve /d "Assemble fragment" /f >nul || exit /b 1
 reg add "%K%\Directory\Background\shell\EntityComposerAssemble\command" /ve /d "%RUN% --assemble \"%%V\"" /f >nul || exit /b 1
+rem the project file, as Unreal's .uproject: its own file type, opened by a double-click
+reg add "%K%\.mzproject" /ve /d "Myreze.WorkbenchProject" /f >nul || exit /b 1
+reg add "%K%\Myreze.WorkbenchProject" /ve /d "Workbench project" /f >nul || exit /b 1
+reg add "%K%\Myreze.WorkbenchProject\shell\open" /ve /d "Open in workbench" /f >nul || exit /b 1
+reg add "%K%\Myreze.WorkbenchProject\shell\open\command" /ve /d "%RUN% \"%%1\"" /f >nul || exit /b 1
 echo The right-click entries now run "%PYW%".
 exit /b 0

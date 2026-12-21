@@ -12,6 +12,8 @@ reg delete "%K%\Directory\Background\shell\EntityComposerNew" /f >nul 2>nul
 reg delete "%K%\Directory\shell\EntityComposerNew" /f >nul 2>nul
 reg delete "%K%\Directory\shell\EntityComposerAssemble" /f >nul 2>nul
 reg delete "%K%\Directory\Background\shell\EntityComposerAssemble" /f >nul 2>nul
+reg delete "%K%\.mzproject" /f >nul 2>nul
+reg delete "%K%\Myreze.WorkbenchProject" /f >nul 2>nul
 if exist "%LOCALAPPDATA%\EntityComposer" rmdir /s /q "%LOCALAPPDATA%\EntityComposer"
 echo Entity composer removed.
 pause

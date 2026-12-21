@@ -37,6 +37,7 @@ Pick one. Both are for your Windows user only, and `uninstall.bat` removes eithe
 - **`setup_viewport.bat`**: everything, including the viewport. It downloads micromamba (a single-file conda package manager) from GitHub, then creates `%LOCALAPPDATA%\EntityComposer\viewenv` from conda-forge with Python 3.12, OpenUSD 26.08 with imaging and usdview, PySide6 and PyOpenGL, and ffmpeg for the render queue's greybox movies. That's about 380 MB to download and about 1.5 GB on disk. It needs no installed Python and no admin rights. Run it again to update.
 
 Both add the same right-click entries to Explorer (`register.bat` writes them), pointing at whichever environment was set up last. Every entry opens the workbench; if it's already open, the file goes to that window instead of starting another.
+- A **project file** (`<project>.mzproject`, beside `fragment_types.json`) opens the whole project with a double-click, like an Unreal `.uproject`: the project in the panel, the start page in the middle. It stands for `content/<project>/` by its own name and starts as `{}`. Make one with `Set-Content S:\2026\Alhambra\alhambra.mzproject '{}'`.
 - **Open in workbench**, on any `.usda`, `.usdc` or `.usd` file.
 - **Where used (workbench)**, on any `.exr` file.
 - **New entity here**, on a folder, or on the empty space inside one.
@@ -48,7 +49,7 @@ The scripts stay where they are. If this folder moves, run the setup again so th
 
 ## Use
 
-Open files from the project (double-click; right-click for more), with **Go to file** (Ctrl+P), from **Recent** on the start page, from Explorer, or by double-clicking any file on the stage or in the inspector: a card in the graph, a row in Uses or Used by, an opinion. Ctrl+click an `@asset path@` in Source to open it.
+Open a project with its `.mzproject` (double-click it, or pick it from **Recent**), and files from the project (click; right-click for more), with **Go to file** (Ctrl+P), from **Recent** on the start page, from Explorer, or by double-clicking any file on the stage or in the inspector: a card in the graph, a row in Uses or Used by, an opinion. Ctrl+click an `@asset path@` in Source to open it.
 
 - **Saving.** **Save** (Ctrl+S) and **Revert** in the stage header act on the open file; each file saves on its own. Beside Save, **✕ 2** (red) or **! 1** (yellow) counts the errors that keep Save off and the warnings; click it for the checks. The title shows ● while there are unsaved changes, and opening another file or closing the window asks about them.
 - **New entities.** Right-click `assets/<sub-folder>/`, `sets/`, `shots/` or `shots/<sequence>/` in the project (or in Explorer) and choose **New entity here**. It asks for a name and checks it as you type. In `shots/` itself, the sequence folder comes from the name: `kilo-0010` goes to `shots/kilo/`. Nothing is written until you save.

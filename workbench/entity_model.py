@@ -34,6 +34,9 @@ def rel_path(target, from_file):
 
 
 # ---------------------------------------------------------------------------------------- project
+PROJECT_EXT = ".mzproject"      # <name>.mzproject at $PROJECT: the project's own file, opened like Unreal's .uproject
+
+
 @dataclass
 class Fragment:
     type: str
@@ -62,6 +65,27 @@ class Project:
         self.types = self.registry["types"]
         self.fragments_dir = self.registry.get("fragments_folder", "fragments")
         self._fragments = None
+
+    @classmethod
+    def from_project_file(cls, path):
+        """The content folder a project file stands for: content/<name>, by its own name (alhambra.mzproject ->
+        content/alhambra). The file holds nothing the tree already says, so it starts as {}."""
+        name = os.path.splitext(os.path.basename(path))[0]
+        root = os.path.join(os.path.dirname(os.path.abspath(path)), "content", name)
+        if not os.path.isdir(root):
+            raise ValueError(f"{os.path.basename(path)} stands for content/{name}/, which isn't there")
+        return cls(root)
+
+    @property
+    def project_file(self):
+        """$PROJECT/<name>.mzproject for this content folder, or None if the project has none (yet)."""
+        name = os.path.basename(self.root)
+        f = os.path.join(os.path.dirname(os.path.dirname(self.root)), name + PROJECT_EXT)
+        return f if os.path.isfile(f) else None
+
+    @property
+    def name(self):
+        return os.path.basename(self.root)
 
     @classmethod
     def containing(cls, path):
