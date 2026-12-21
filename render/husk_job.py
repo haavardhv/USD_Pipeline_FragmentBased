@@ -25,7 +25,7 @@ from pxr import Sdf, Usd, UsdGeom, UsdRender
 OUTPUT_KIND = "3d"                    # $OUTPUT/<sequence>/<shot>/<kind>/v###/
 KARMA, STORM = "karma", "storm"
 FRAME_TOKEN = {KARMA: "$F4", STORM: "####"}   # what husk and usdrecord each expand to a 4-digit frame
-IMAGE_EXT = {KARMA: "exr", STORM: "jpg"}
+IMAGE_EXT = {KARMA: "exr", STORM: "png"}     # a greybox is 8-bit sRGB: lossless, so its movie is compressed once
 MOVIE_EXT = "mp4"
 SESSION = "session.usda"              # the clay session layer a Storm render used, kept beside its frames
 LOG = {KARMA: "husk.log", STORM: "usdrecord.log"}

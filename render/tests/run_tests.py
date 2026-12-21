@@ -114,15 +114,7 @@ sys.exit(int(os.environ.get("FAKE_HUSK_EXIT", "0")))
 '''
 
 
-JPEG = ("/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIfIiEmKzcvJik0KSEiMEExNDk7"
-        "Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7"
-        "Ozv/wAARCAAkAEADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQR"
-        "BRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4"
-        "eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEA"
-        "AwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAV"
-        "YnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaan"
-        "qKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCjRRRQAUUUUAFFFFABRRRQAUUU"
-        "UAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFAH/9k=")
+PNG = "iVBORw0KGgoAAAANSUhEUgAAAEAAAAAkCAIAAAC2bqvFAAAASElEQVR4Xu3RwQkAIBADQbXg6/8pVjEIOxUk7J6Z9bPz8/inA1oFtApoFdAqoFVAq4BWAa0CWgW0CmgV0CqgVUCrgFYBrQLaBehCAZLOMpDlAAAAAElFTkSuQmCC"
 
 FAKE_USDRECORD = r'''
 import base64, os, sys
@@ -140,7 +132,7 @@ spec = opt("--frames")
 rng, _, stride = spec.partition("x")
 f0, f1 = (int(x) for x in rng.split(":"))
 step = int(stride or 1)
-data = base64.b64decode("JPEG_DATA")
+data = base64.b64decode("PNG_DATA")
 print("usdrecord (fake)", " ".join(a))
 for fr in range(f0, f1 + 1, step):
     p = out.replace("####", "%04d" % fr)
@@ -155,7 +147,7 @@ def make_fake_usdrecord(env_root):
     runs whatever python is on PATH), and the environment's own Python. Returns the .cmd, as found on disk."""
     bindir = os.path.join(env_root, "Library", "bin")
     os.makedirs(bindir, exist_ok=True)
-    open(os.path.join(bindir, "usdrecord"), "w").write(FAKE_USDRECORD.replace("JPEG_DATA", JPEG))
+    open(os.path.join(bindir, "usdrecord"), "w").write(FAKE_USDRECORD.replace("PNG_DATA", PNG))
     cmd = os.path.join(bindir, "usdrecord.cmd")
     open(cmd, "w").write("@python %~dp0usdrecord %*\n")
     if os.name == "nt":
@@ -317,14 +309,14 @@ def test_storm(root, tool_dir):
           "frames and purposes")
     check("--disableCameraLight" in args and args[args.index("--colorCorrectionMode") + 1] == "sRGB",
           "the shot's lights, sRGB")
-    check(args[-1].endswith("/kilo/kilo-0010/3d/v001/kilo-0010_3d_v001.####.jpg"),
-          "output: <shot>_3d_v###.####.jpg")
+    check(args[-1].endswith("/kilo/kilo-0010/3d/v001/kilo-0010_3d_v001.####.png"),
+          "output: <shot>_3d_v###.####.png")
     check(job.args()[:2] == ["--renderer", "Storm"] and job.label == "Greybox", "Storm is named on the command line")
     emb = hj.Job(s1, None, out, rec, 1001, 1010, renderer=hj.STORM,
                  storm=hj.StormOptions("proxy", "dome", fps=24, delegate="Embree"))
     check(emb.args()[:2] == ["--renderer", "Embree"] and emb.label == "Greybox (Embree)" and
           emb.manifest(1)["storm"]["delegate"] == "Embree", "an Embree greybox runs usdrecord with --renderer Embree")
-    check(emb.outputs()[0].endswith("kilo-0010_3d_v001.####.jpg"), "and writes the same greybox files")
+    check(emb.outputs()[0].endswith("kilo-0010_3d_v001.####.png"), "and writes the same greybox files")
     check(hj.usdrecord_renderers("[--renderer {Storm,GL}] [--imageWidth IMAGEWIDTH]") == ["Storm", "GL"] and
           hj.usdrecord_renderers("--renderer, -r {Storm,Embree,GL}") == ["Storm", "Embree", "GL"] and
           hj.usdrecord_renderers("no such option") is None, "usdrecord's renderers are read from its --help")
@@ -415,8 +407,8 @@ def Xform "World" {{
     runner = rq.Runner()
     run_jobs(runner, [job])
     v = job.folder(1)
-    jpgs = sorted(f for f in os.listdir(v) if f.endswith(".jpg"))
-    check(job.status == "done" and len(jpgs) == 10, f"ten greybox frames ({job.status}, {len(jpgs)})")
+    pngs = sorted(f for f in os.listdir(v) if f.endswith(".png"))
+    check(job.status == "done" and len(pngs) == 10, f"ten greybox PNG frames ({job.status}, {len(pngs)})")
     check(os.path.exists(os.path.join(v, hj.SESSION)) and os.path.exists(os.path.join(v, "usdrecord.log")),
           "session layer and usdrecord.log kept beside the frames")
     m = json.load(open(os.path.join(v, hj.MANIFEST)))
@@ -477,7 +469,7 @@ def test_window(root, husk, ini, shot_png=None, usdrecord=None):
         check(not w.settings_combo.isVisible() and w.purpose_combo.isVisible() or not w.isVisible(),
               "Storm shows its own options instead of the render settings")
         text = w.preview.toPlainText()
-        check("kilo-0010_3d_v004.####.jpg" in text and "usdrecord" in text and "session.usda" in text,
+        check("kilo-0010_3d_v004.####.png" in text and "usdrecord" in text and "session.usda" in text,
               "the preview shows the greybox file, the session layer and the usdrecord command")
         w._add(start=False)
         check(w.runner.jobs[-1].renderer == hj.STORM and w.table.item(1, 1).text() == "Greybox",

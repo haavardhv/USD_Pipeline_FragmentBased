@@ -19,7 +19,7 @@ writes       $OUTPUT/<sequence>/<shot>/3d/v###/          frames, manifest.json, 
 runs         Karma     husk --settings <Name> -f -n -i -o <one path per product> --make-output-path -V 2a <shot>
              greybox   usdrecord --renderer Storm|Embree --camera /World/Cameras/Main --frames <start>:<end>[x<step>] --purposes proxy|render
                          --complexity --imageWidth --colorCorrectionMode sRGB --sessionLayer session.usda
-                         [--disableCameraLight] <shot> <frames>.####.jpg
+                         [--disableCameraLight] <shot> <frames>.####.png
              movie     ffmpeg, H.264, after the greybox frames are done
 job          Karma     shot, settings, frames, version, engine, skip existing, extra arguments
              greybox   shot, frames, version, proxies or render geometry, light (a dome work light, the

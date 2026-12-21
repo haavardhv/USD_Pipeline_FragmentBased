@@ -17,7 +17,7 @@ point the tools at a project tree (a folder with `fragment_types.json` at or abo
 | `houdini/` | HDAs: `mz_fragment_rop` (publishes one fragment data file and checks it against its type) and `mz_texture_rop` (1.0 and 2.0). Sources and build scripts in `houdini/src/`. |
 | `blender/` | `mz_fragment_export`, the Blender 5.3 geo fragment exporter. `python blender/build_mz_fragment_export.py` (Python 3.11+) builds `blender/dist/mz_fragment_export-<version>.zip`. It shares `fragment_publish.py` with the fragment ROP. |
 | `workbench/` | The workbench: compose entities, assemble fragment front doors, and inspect any USD file (project tree, dependency graph, scene graph, Storm viewport). `setup.bat` installs it and registers the right-click entries; `setup_viewport.bat` adds the viewport. See `workbench/README.md`. |
-| `render/` | The render queue: renders shots on this machine into `$OUTPUT`, with Karma (husk) or a Storm greybox (usdrecord, JPEGs and an MP4), with a manifest beside the frames. Start it with `render_queue.bat`, after the workbench's `setup_viewport.bat`. See `render/README.md`. |
+| `render/` | The render queue: renders shots on this machine into `$OUTPUT`, with Karma (husk) or a Storm greybox (usdrecord, PNGs and an MP4), with a manifest beside the frames. Start it with `render_queue.bat`, after the workbench's `setup_viewport.bat`. See `render/README.md`. |
 | `reference/ALab_structure/` | ALab with the heavy data stripped (22 MB): the folder structure and every small layer, for reading how ALab composes. See `ABOUT THIS COPY.md` and `OMITTED_FILES.txt`. ALab comes with its own licence: `LICENSE.md` there. |
 
 ## Houdini
