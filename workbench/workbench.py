@@ -260,21 +260,12 @@ class ProjectBrowser(QWidget):
             t_item = add(None, ftype, td, "fragtype", note=str(len(names)), icon=ticon, tree=self.fragments)
             for name in names:
                 fd = os.path.join(td, name)
-                front = self._front_door(fd, name, ftype)
-                f_item = add(t_item, name, fd, "fragfolder", status=self.status_of(front) if front else None, icon=ticon)
+                f_item = add(t_item, name, fd, "fragfolder", icon=ticon)    # status: in the file's header
                 self._add_files(add, f_item, fd, name, ftype, ticon)
         for it in self.items.values():
             if it.data(0, self.PATH) in expanded or self.is_section(it):
                 it.setExpanded(True)
         self.apply_filter(self.filter.text())
-
-    @staticmethod
-    def _front_door(folder, name, ftype):
-        for ext in LAYER_EXT:
-            f = os.path.join(folder, f"{name}_{ftype}{ext}")
-            if os.path.exists(f):
-                return f
-        return None
 
     def _add_files(self, add, parent, folder, name, ftype, ticon):
         try:
@@ -468,8 +459,8 @@ class Welcome(QWidget):
 HELP_KEYS = [
     ("Ctrl+P", "Go to file"), ("Ctrl+1 – 4", "Compose, Graph, Scene, Source"), ("Alt+← / →", "Back, forward"),
     ("Ctrl+S", "Save"), ("N", "Details panel"), ("F1", "This help"),
-    ("F / .", "Frame all / selected"), ("1  3  7  5", "Front, right, top, orthographic"), ("W", "Wireframe"),
-    ("Ctrl+click", "Pick a prim in the viewport"),
+    ("F or Shift+A / .", "Frame all / selected"), ("1  3  7  5", "Front, right, top, orthographic"), ("W", "Wireframe"),
+    ("Ctrl+click", "Pick a prim in the viewport; click empty space to pick nothing"),
     ("Space / Shift+Space", "Play / play backwards"), ("← / →", "Step a frame"),
     ("Shift+← / →", "First / last frame"), ("↑ / ↓", "Next / previous key"),
 ]

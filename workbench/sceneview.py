@@ -10,6 +10,8 @@ model hierarchy doesn't allow shows red, as "! kind", in the Kind column. Rows a
 Type, Children and Kind columns take the name's colour, as in Houdini. Variant sets show as pills with their
 selection.
 
+Legend, like Houdini's Show Legend, lists what the colours and styles mean under the tree.
+
 Each row has Houdini's power button and isolate star. Both are viewer state, owned by the stage and kept in
 its session layer for this session only, as visibility, so the tree keeps every prim: off hides the prim,
 the stars hide everything that leads to no starred prim. Clicking them doesn't pick the row.
@@ -122,6 +124,36 @@ class FlagDelegate(QStyledItemDelegate):
         return super().helpEvent(event, view, option, index)
 
 
+# The legend: (colour, label, bold, italic, tooltip), in three columns as Houdini lays its out
+LEGEND = ((theme.SCENE_PAYLOAD, "Loaded payload", True, False, "A prim with a payload, loaded"),
+          (theme.SCENE_PAYLOAD_UNLOADED, "Unloaded payload", True, True, "A prim with a payload, not loaded"),
+          (theme.SCENE_INSTANCE, "Instanceable", False, False, "An instanceable prim, sharing a prototype"),
+          (theme.SCENE_PROXY, "Inside an instance", False, False, "An instance proxy: read-only"),
+          (theme.SCENE_ARC, "Other arc", False, False, "A reference, inherit or specialize"),
+          (theme.FG3, "Class", False, False, "A class prim"),
+          (theme.FG1, "Deactivated", False, True, "A deactivated prim"),
+          (theme.SCENE_INVALID, "! Invalid kind", True, False,
+           "In the Kind column: a kind that breaks the model hierarchy"))
+
+
+def legend_widget():
+    from PySide6.QtWidgets import QGridLayout
+    w = QWidget(objectName="legend")
+    g = QGridLayout(w)
+    g.setContentsMargins(2, 4, 2, 0)
+    g.setHorizontalSpacing(14)
+    g.setVerticalSpacing(3)
+    rows = (len(LEGEND) + 2) // 3
+    for i, (colour, text, bold, italic, tip) in enumerate(LEGEND):
+        style = f"color:{colour};" + ("font-weight:600;" if bold else "") + ("font-style:italic;" if italic else "")
+        lab = QLabel(f"<span style='color:{colour}'>■</span>&nbsp;&nbsp;<span style='{style}'>{text}</span>")
+        lab.setStyleSheet(f"font-size: {SCENE_FONT_PX - 1}px;")
+        lab.setToolTip(tip)
+        g.addWidget(lab, i % rows, i // rows)
+    g.setColumnStretch(3, 1)
+    return w
+
+
 class EmptyClick(QObject):
     """Calls cleared() when a press in a tree lands on no row."""
 
@@ -192,6 +224,10 @@ class SceneView(QWidget):
             b = QPushButton(text, objectName="ghost")
             b.clicked.connect(fn)
             bar.addWidget(b)
+        self.legend_btn = QPushButton("Legend", objectName="toggle")
+        self.legend_btn.setCheckable(True)
+        self.legend_btn.setToolTip("What the colours and styles in the tree mean")
+        bar.addWidget(self.legend_btn)
         v.addLayout(bar)
         self.tree = QTreeWidget(objectName="scene")
         self.tree.setColumnCount(len(COLUMNS) + len(TOGGLE_COLS))
@@ -233,6 +269,16 @@ class SceneView(QWidget):
         self._toggle_click = ToggleClick(self.tree, lambda col, path: (self.activeToggled if col == ACTIVE_COL
                                                                        else self.starToggled).emit(path))
         v.addWidget(self.tree, 1)
+        self.legend = legend_widget()
+        v.addWidget(self.legend)
+        shown = QSettings("Myreze", "Workbench").value("scene/legend", False) in (True, "true")
+        self.legend_btn.setChecked(shown)
+        self.legend.setVisible(shown)
+        self.legend_btn.toggled.connect(self._show_legend)
+
+    def _show_legend(self, on):
+        self.legend.setVisible(on)
+        QSettings("Myreze", "Workbench").setValue("scene/legend", on)
 
     def _column_menu(self, pos):
         from PySide6.QtWidgets import QMenu

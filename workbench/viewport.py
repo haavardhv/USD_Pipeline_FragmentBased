@@ -15,6 +15,10 @@ under the pointer, zooming moves towards it, and panning keeps it under the poin
 it falls back to the camera's own centre. The clipping planes follow the scene's size, so a 2 cm object
 can be looked at as closely as a set.
 
+A click on empty space picks nothing. A picked point instance is that one instance: its box, untinted (Storm
+can't tint one instance alone), not every copy of its prototype. The highlight is a soft tint, and the box shows only around what's picked.
+A floor grid without end lies under it: one-unit cells, whatever the stage (Overlays).
+
 It needs OpenUSD with imaging and usdview (setup_viewport.bat installs it from conda-forge). With
 usd-core from pip there is no imaging; available() says so and the Scene view shows that instead.
 """
@@ -56,6 +60,21 @@ def pick_target(stage, path, top_path=None, kind=""):
                 return str(p.GetPath())
             p = p.GetParent()
     return str(prim.GetPath())
+
+
+def point_instance(stage, target, top_path, top_index):
+    """(target, instancer, index) when target lies inside the point instancer top_path's prototypes, the
+    instance clicked being top_index; else None (the instancer itself or above it: all of it)."""
+    from pxr import Sdf, UsdGeom
+    if stage is None or not target or top_path is None or top_path.isEmpty or top_index is None or top_index < 0:
+        return None
+    inst = stage.GetPrimAtPath(top_path)
+    t = Sdf.Path(target)
+    if not inst or not inst.IsA(UsdGeom.PointInstancer) or t == top_path or not t.HasPrefix(top_path):
+        return None
+    return target, str(top_path), int(top_index)
+
+
 _nav_class = None
 
 
@@ -77,6 +96,9 @@ def nav_stage_view():
         class NavStageView(StageView):
             around_pointer = True         # Auto Depth and Zoom to Mouse Position; off: usdview's own
             drawn = Signal()              # after every frame drawn: the timeline's playback readout counts them
+            emptyClicked = Signal()       # a click (no drag) on empty space
+            instance_pick = None          # (prim path, instancer path, index): the one point instance picked
+            show_grid = True
 
             def paintGL(self):
                 super().paintGL()
@@ -149,7 +171,62 @@ def nav_stage_view():
             def getSelectionBBox(self):
                 prims = [n for n in self._dataModel.selection.getLCDPrims()
                          if n.IsActive() and not n.IsInPrototype()]
-                return self._tight(prims, lambda: StageView.getSelectionBBox(self))
+                box = self._instance_box(prims)
+                return box if box is not None else self._tight(prims, lambda: StageView.getSelectionBBox(self))
+
+            def _instance_box(self, prims):
+                """The box of the one point instance picked: its prototype's box, moved by that instance's
+                transform. None when the selection isn't that instance."""
+                ip = self.instance_pick
+                if not ip or len(prims) != 1 or str(prims[0].GetPath()) != ip[0]:
+                    return None
+                m = self._dataModel
+                try:
+                    inst = UsdGeom.PointInstancer(m.stage.GetPrimAtPath(ip[1]))
+                    t = m.currentFrame
+                    xforms = inst.ComputeInstanceTransformsAtTime(t, t, UsdGeom.PointInstancer.ExcludeProtoXform)
+                    r = tight_bound(prims, m.includedPurposes, t)
+                    if not inst or ip[2] >= len(xforms) or r is None or r.IsEmpty():
+                        return None
+                    world = UsdGeom.XformCache(t).GetLocalToWorldTransform(inst.GetPrim())
+                    return Gf.BBox3d(Gf.BBox3d(r, world.GetInverse() * Gf.Matrix4d(xforms[ip[2]]) * world)
+                                     .ComputeAlignedRange())
+                except Exception:
+                    return None
+
+            def _processSelection(self):
+                """usdview's, but a picked point instance isn't tinted: Storm's scene-index renderer (the
+                only one left in OpenUSD 26) ignores the instance index and would tint every copy of the
+                prototype. Its box alone shows it."""
+                ip = self.instance_pick
+                m = self._dataModel
+                try:
+                    picked = [str(p) for p in m.selection.getPrimPaths()]
+                except Exception:
+                    picked = []
+                if not ip or not self._rendererSelectionNeedsUpdate or picked != [ip[0]]:
+                    return super()._processSelection()
+                self._rendererSelectionNeedsUpdate = False
+                renderer = self._getRenderer()
+                if not renderer:
+                    return
+                try:
+                    renderer.ClearSelected()
+                except Exception:
+                    pass
+                finally:
+                    renderer = None
+
+            def _processBBoxes(self):
+                """usdview's, but a box only around what's picked: nothing picked (the pseudo-root), no box."""
+                super()._processBBoxes()
+                try:
+                    paths = [p for p in self._dataModel.selection.getPrimPaths() if p != Sdf.Path.absoluteRootPath]
+                except Exception:
+                    paths = []
+                self.boxed = bool(paths)
+                if not paths:
+                    self._renderParams.bboxes = []
 
             # ---------------------------------------------------------- points under the pointer
             def hit_at(self, x, y):
@@ -233,6 +310,7 @@ def nav_stage_view():
                 r = self.devicePixelRatioF()
                 x, y = event.position().x() * r, event.position().y() * r
                 b = event.button()
+                self._click = (x, y) if (b == Qt.LeftButton and not mods) else None
                 if b == Qt.LeftButton:
                     mode = "truck" if mods & Qt.ShiftModifier else "tumble"
                 elif b == Qt.MiddleButton:
@@ -258,6 +336,9 @@ def nav_stage_view():
                 dx, dy = x - self._lastX, y - self._lastY
                 if dx == 0 and dy == 0:
                     return
+                click = getattr(self, "_click", None)
+                if click and abs(x - click[0]) + abs(y - click[1]) > 4:
+                    self._click = None                     # a drag, not a click
                 cam = self._dataModel.viewSettings.freeCamera
                 pivot = getattr(self, "_pivot", None)
                 if self._cameraMode == "tumble":
@@ -275,7 +356,12 @@ def nav_stage_view():
 
             def mouseReleaseEvent(self, event):
                 was = self._cameraMode
+                click, self._click = getattr(self, "_click", None), None
                 super().mouseReleaseEvent(event)
+                if click is not None and event.button() == Qt.LeftButton:
+                    if self.hit_at(*click) is None:
+                        self.emptyClicked.emit()
+                    return
                 if was in ("tumble", "zoom", "truck"):
                     self._settle_clipping()
 
@@ -387,8 +473,75 @@ def nav_stage_view():
             show_axes = True
 
             def DrawAxis(self, viewProjectionMatrix):
+                if self.show_grid:
+                    try:
+                        self._draw_grid(viewProjectionMatrix)
+                    except Exception:
+                        pass
                 if self.show_axes:
                     super().DrawAxis(viewProjectionMatrix)
+
+            def _grid_program(self):
+                if getattr(self, "_grid_prog", None) is None:
+                    from pxr.Usdviewq.stageView import GLSLProgram
+                    self._grid_prog = GLSLProgram(GRID_VS, GRID_FS, GRID_VS, GRID_FS, ["mvpMatrix", "eye", "colour"])
+                return self._grid_prog
+
+            def _draw_grid(self, mvpMatrix):
+                """Houdini's floor grid, without end: a plane under the camera, its lines worked out per pixel
+                in a shader (GRID_FS). Cells are one unit, every tenth line brighter; tenths and hundreds fade
+                in and out with the zoom, never with the stage. The axes through the origin are tinted.
+                Drawn against the scene's depth, so what stands on it hides it, and with depth clamping, so the
+                far plane, which follows the scene's size, doesn't cut it off."""
+                import ctypes
+                from OpenGL import GL
+                prog = self._grid_program()
+                if prog.program == 0:
+                    return
+                cam = self._dataModel.viewSettings.freeCamera
+                gfc, _ = self.resolveCamera()
+                eye = gfc.frustum.position
+                zup = self._stageIsZup
+                height = abs(eye[2] if zup else eye[1])
+                h = max(100.0, height * 2000.0)          # far enough that the horizon fades it out first
+                cx, cy = (eye[0], eye[1]) if zup else (eye[0], eye[2])
+                corners = [(cx - h, cy - h), (cx + h, cy - h), (cx + h, cy + h), (cx - h, cy - h), (cx + h, cy + h),
+                           (cx - h, cy + h)]
+                data = [v for a, b in corners for v in ((a, b, 0.0) if zup else (a, 0.0, b))]
+                if prog.useVAO:
+                    if self._vao == 0:
+                        self._vao = GL.glGenVertexArrays(1)
+                    GL.glBindVertexArray(self._vao)
+                if getattr(self, "_grid_vbo", None) is None:
+                    self._grid_vbo = GL.glGenBuffers(1)
+                GL.glBindBuffer(GL.GL_ARRAY_BUFFER, self._grid_vbo)
+                GL.glBufferData(GL.GL_ARRAY_BUFFER, len(data) * 4, (ctypes.c_float * len(data))(*data),
+                                GL.GL_DYNAMIC_DRAW)
+                GL.glEnableVertexAttribArray(0)
+                GL.glVertexAttribPointer(0, 3, GL.GL_FLOAT, False, 0, ctypes.c_void_p(0))
+                GL.glUseProgram(prog.program)
+                GL.glUniformMatrix4fv(prog.uniformLocations["mvpMatrix"], 1, GL.GL_TRUE,
+                                      (ctypes.c_float * 16).from_buffer_copy(mvpMatrix))
+                GL.glUniform4f(prog.uniformLocations["eye"], eye[0], eye[1], eye[2], 1.0 if zup else 0.0)
+                GL.glUniform4f(prog.uniformLocations["colour"], *GRID_COLOUR)
+                state = {k: GL.glIsEnabled(k) for k in (GL.GL_DEPTH_TEST, GL.GL_BLEND, GL.GL_DEPTH_CLAMP,
+                                                        GL.GL_CULL_FACE)}
+                GL.glEnable(GL.GL_DEPTH_TEST)
+                GL.glDepthFunc(GL.GL_LEQUAL)
+                GL.glDepthMask(GL.GL_FALSE)
+                GL.glEnable(GL.GL_DEPTH_CLAMP)
+                GL.glDisable(GL.GL_CULL_FACE)
+                GL.glEnable(GL.GL_BLEND)
+                GL.glBlendFunc(GL.GL_SRC_ALPHA, GL.GL_ONE_MINUS_SRC_ALPHA)
+                GL.glDrawArrays(GL.GL_TRIANGLES, 0, 6)
+                GL.glDepthMask(GL.GL_TRUE)
+                for k, on in state.items():
+                    (GL.glEnable if on else GL.glDisable)(k)
+                GL.glDisableVertexAttribArray(0)
+                GL.glUseProgram(0)
+                GL.glBindBuffer(GL.GL_ARRAY_BUFFER, 0)
+                if prog.useVAO:
+                    GL.glBindVertexArray(0)
 
             def fit_clipping_to(self, size):
                 """Scale the free camera's fallback near plane to the scene, so framing a small object
@@ -397,6 +550,51 @@ def nav_stage_view():
                 FreeCamera.defaultNear = max(1e-5, min(1.0, size / 100.0)) if size > 0 else 1.0
         _nav_class = NavStageView
     return _nav_class
+
+# The floor grid's lines: linear colour and alpha (the axes take their own tint in GRID_FS)
+GRID_COLOUR = (0.55, 0.55, 0.55, 0.38)
+GRID_VS = """#version 140
+uniform mat4 mvpMatrix;
+in vec3 position;
+out vec3 world;
+void main() { world = position; gl_Position = vec4(position, 1) * mvpMatrix; }"""
+# Lines a pixel wide at every level (0.1, 1, 10, 100 units), each level fading out as its cells shrink
+# under a few pixels, so the grid never turns to noise; the 10 and 100 lines add up and read brighter. The X
+# axis is red, the other floor axis blue, as in Houdini. Near the horizon the plane fades away.
+GRID_FS = """#version 140
+in vec3 world;
+out vec4 outColor;
+uniform vec4 eye;
+uniform vec4 colour;
+float line(vec2 p, float cell, vec2 px) {
+    vec2 c = abs(fract(p / cell - 0.5) - 0.5) * cell / px;
+    return 1.0 - min(min(c.x, c.y), 1.0);
+}
+void main() {
+    bool zup = eye.w > 0.5;
+    vec2 p = zup ? world.xy : world.xz;
+    vec2 px = max(fwidth(p), vec2(1e-7));
+    float d = max(px.x, px.y);
+    float a = 0.0;
+    for (int i = 0; i < 4; i++) {
+        float cell = pow(10.0, float(i - 1));
+        a += line(p, cell, px) * (1.0 - smoothstep(cell * 0.06, cell * 0.25, d)) * (i == 0 ? 0.6 : 0.55);
+    }
+    vec3 rgb = colour.rgb;
+    float ax = 1.0 - min(abs(p.y) / px.y, 1.0);
+    float az = 1.0 - min(abs(p.x) / px.x, 1.0);
+    if (ax > 0.0) { rgb = mix(rgb, vec3(0.8, 0.3, 0.3), ax); a = max(a, ax * 1.4); }
+    if (az > 0.0) { rgb = mix(rgb, vec3(0.3, 0.45, 0.85), az); a = max(a, az * 1.4); }
+    vec3 v = normalize(world - eye.xyz);
+    float grazing = abs(zup ? v.z : v.y);
+    a *= smoothstep(0.0, 0.12, grazing);
+    a = min(a, 1.0) * colour.a;
+    if (a < 0.004) discard;
+    outColor = vec4(rgb, a);
+}"""
+# The selection's tint, in place of usdview's solid yellow: a pale warm wash, see-through
+HIGHLIGHT = (1.0, 0.85, 0.45, 0.28)
+
 
 NO_IMAGING = ("This copy of OpenUSD has no imaging (it's usd-core from pip), so there is no viewport. "
               "Run setup_viewport.bat in the entity-composer folder to switch the tools to OpenUSD with usdview.")
@@ -596,7 +794,7 @@ class Viewport(QWidget):
         # left: menus
         view_menu = QMenu(self)
         self.a_frame = view_menu.addAction("Frame All", self.frame_all)
-        self.a_frame.setShortcut("F")
+        self.a_frame.setShortcuts([QKeySequence("F"), QKeySequence("Shift+A")])     # Shift+A: Houdini's
         self.a_frame_sel = view_menu.addAction("Frame Selected", self.frame_selected)
         self.a_frame_sel.setShortcut(".")
         view_menu.addSeparator()
@@ -679,12 +877,18 @@ class Viewport(QWidget):
         self.a_axes = ov.addAction("Axes", self._apply)
         self.a_cams = ov.addAction("Cameras", self._apply)
         self.a_cams.setToolTip("Scene cameras drawn as guides, as in Houdini (not the one looked through)")
+        self.a_grid = ov.addAction("Grid", self._apply)
+        self.a_grid.setToolTip("A floor grid through the origin, without end: one-unit cells, every tenth line "
+                               "brighter")
+        self.a_high = ov.addAction("Selection Highlight", self._apply)
+        self.a_high.setToolTip("Tint what's picked. Off: only its bounding box shows it")
         ov.setToolTipsVisible(True)
-        for a, on in ((self.a_wire, False), (self.a_bbox, True), (self.a_axes, True), (self.a_cams, True)):
+        for a, on in ((self.a_wire, False), (self.a_bbox, True), (self.a_axes, True), (self.a_cams, True),
+                      (self.a_grid, True), (self.a_high, True)):
             a.setCheckable(True)
             a.setChecked(on)
-        self.overlays = _tool("overlays", tip="Overlays: wireframe, bounding box, axes and cameras. Off hides them "
-                                              "all",
+        self.overlays = _tool("overlays", tip="Overlays: wireframe, bounding box, axes, cameras, grid and the "
+                                              "selection highlight. Off hides them all",
                               checkable=True)
         self.overlays.setChecked(True)
         self.overlays.toggled.connect(self._apply)
@@ -722,8 +926,9 @@ class Viewport(QWidget):
         self.lay.addWidget(self.timeline)           # the view goes between the header and the timeline
         self.setToolTip("")
         for a in (self.a_frame, self.a_frame_sel, self.a_ortho, self.a_wire, *axes.actions()):
-            if not a.shortcut().isEmpty():
-                QShortcut(a.shortcut(), self, activated=a.trigger, context=Qt.WidgetWithChildrenShortcut)
+            a.setShortcutContext(Qt.WidgetShortcut)    # the menu only shows the keys; the shortcut below acts
+            for keys in a.shortcuts():
+                QShortcut(keys, self, activated=a.trigger, context=Qt.WidgetWithChildrenShortcut)
         tl = self.timeline
         for keys, slot in (("Space", lambda: tl.toggle(1)), ("Shift+Space", lambda: tl.toggle(-1)),
                            ("Left", lambda: tl.step(-1)), ("Right", lambda: tl.step(1)),
@@ -741,6 +946,12 @@ class Viewport(QWidget):
         # new GL context, where the old ones don't exist: drawing the mask with them fails on every frame.
         for cls in (usdview_stage_view.OutlineRect, usdview_stage_view.FilledRect):
             cls._glslProgram, cls._vbo, cls._vao = None, 0, 0
+        try:                                        # usdview's highlight colours are module-wide: soften its yellow
+            from pxr import Gf
+            from pxr.Usdviewq import viewSettingsDataModel
+            viewSettingsDataModel._HIGHLIGHT_COLORS_DICT["Yellow"] = Gf.Vec4f(*HIGHLIGHT)
+        except Exception:
+            pass
         NavStageView = nav_stage_view()
         self.timeline.stop()
         if self.view is not None:
@@ -755,6 +966,7 @@ class Viewport(QWidget):
         self.view.around_pointer = self.a_pointer.isChecked()
         self.view.signalSwitchedToFreeCam.connect(self._to_free_camera)
         self.view.signalPrimSelected.connect(self._picked)
+        self.view.emptyClicked.connect(lambda: self.primPicked.emit(""))
         self.view.drawn.connect(self.timeline.note_drawn)
         self.view.setToolTip("A Storm preview (OpenGL), not a Karma render. Drag: orbit · Shift or middle-drag: "
                              "pan · right-drag or wheel: zoom · Ctrl+click: pick")
@@ -858,16 +1070,23 @@ class Viewport(QWidget):
         self.view._settle_clipping()
 
     # ------------------------------------------------------------------ stage
-    def set_stage(self, stage, frame=True):
-        """Show stage. With frame=False (the same document, recomposed after an edit) the camera, the
-        chosen scene camera and the frame stay where they were."""
+    def set_stage(self, stage, frame=True, new_doc=False):
+        """Show stage. With frame=False the camera, the chosen scene camera and the frame stay where they
+        were: the same document recomposed after an edit, or with new_doc another document looked at from
+        the same spot. Another document always starts a fresh view, with its own bounds and clipping."""
         from pxr import Usd, UsdGeom
-        if frame and self.shown:                    # another document: start from a fresh view
-            self.new_view()
-        self.shown = stage is not None
         vs = self.model.viewSettings
         keep_cam = vs.freeCamera.clone() if (not frame and vs.freeCamera is not None) else None
+        if keep_cam is not None and stage is not None and \
+                keep_cam._isZUp != (UsdGeom.GetStageUpAxis(stage) == UsdGeom.Tokens.z):
+            keep_cam, frame = None, True            # the other up axis: that spot means nothing here
         keep_path = self.camera_path() if not frame else ""
+        if (frame or new_doc) and self.shown:       # another document: start from a fresh view
+            self.new_view()
+            vs = self.model.viewSettings
+            if keep_cam is not None:                # the spot stays; what was measured from it is the old scene's
+                keep_cam._closestVisibleDist = keep_cam._lastFramedClosestDist = None
+        self.shown = stage is not None
         vs.cameraPrim = None                        # replacing the stage under a scene camera breaks Storm's lights
         self._apply()
         if stage is not self.model.stage:
@@ -973,15 +1192,24 @@ class Viewport(QWidget):
             size = 0.0 if r.IsEmpty() else max(r.GetSize())
             v.fit_clipping_to(size)
             v.camera_guide_size = min(max(size * 0.15, 0.05), 1.0) if size > 0 else 1.0   # Blender's is 1 m
+            cam = self.model.viewSettings.freeCamera
+            if cam is not None and size > 0:
+                cam._selSize = size                 # usdview's first near plane, before a pick, is a tenth of it
         except Exception:
             pass
         v.updateView(resetCam=reset)
 
     def select(self, path):
-        """Highlight the prim at path (a string), or clear the highlight for ""."""
+        """Highlight the prim at path (a string), or clear the highlight for "". The point instance just
+        picked in the view stays that one instance."""
         from pxr import Sdf
+        ip = self.view.instance_pick
+        if not (path and ip and ip[0] == path):
+            self.view.instance_pick = ip = None
         try:
-            if path:
+            if path and ip:
+                self.model.selection.setPrimPath(Sdf.Path(path), ip[2])
+            elif path:
                 self.model.selection.setPrimPath(Sdf.Path(path))
             else:
                 self.model.selection.clearPrims()
@@ -1050,7 +1278,7 @@ class Viewport(QWidget):
         from pxr.Usdviewq.common import RenderModes
         vs = self.model.viewSettings
         ov = self.overlays.isChecked()
-        for a in (self.a_wire, self.a_bbox, self.a_axes, self.a_cams):
+        for a in (self.a_wire, self.a_bbox, self.a_axes, self.a_cams, self.a_grid, self.a_high):
             a.setEnabled(ov)
         if self.shading == "wire":
             vs.renderMode = RenderModes.WIREFRAME
@@ -1064,6 +1292,10 @@ class Viewport(QWidget):
         vs.cullBackfaces = self.a_cull.isChecked()
         self.view.show_axes = ov and self.a_axes.isChecked()
         vs.displayCameraOracles = ov and self.a_cams.isChecked()
+        self.view.show_grid = ov and self.a_grid.isChecked()
+        from pxr.Usdviewq.common import SelectionHighlightModes
+        vs.selHighlightMode = SelectionHighlightModes.ALWAYS if (ov and self.a_high.isChecked()) else \
+            SelectionHighlightModes.NEVER
         # Through a scene camera, usdview fits the whole film gate in the view and masks the rest; the free camera
         # has no gate. usdview draws its partial mask at 0.45 of the colour's alpha, so the alpha here is above 1
         # on purpose: 1.6 x 0.45 = 0.72.
@@ -1086,11 +1318,15 @@ class Viewport(QWidget):
             a.setChecked(n == self.pick_level)
         self.pick_btn.setText(dict((n, label) for n, label, _k in PICK_LEVELS)[self.pick_level])
 
-    def _picked(self, path, _instance=-1, top_path=None, *_):
+    def _picked(self, path, instance=-1, top_path=None, top_index=-1, *_):
+        """A Ctrl+click: the prim it picks, or nothing on empty space. Inside a point instancer's
+        prototype, the one instance clicked."""
         kind = dict((n, k) for n, _l, k in PICK_LEVELS).get(self.pick_level, "")
         target = pick_target(self.model.stage, path, top_path, kind)
+        self.view.instance_pick = point_instance(self.model.stage, target, top_path, top_index)
+        self.primPicked.emit(target)
         if target:
-            self.primPicked.emit(target)
+            self.select(target)                     # the same prototype, another instance: the tree doesn't move
         QTimer.singleShot(0, self._update_keys)
 
     def _to_free_camera(self):

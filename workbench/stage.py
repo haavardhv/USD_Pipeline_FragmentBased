@@ -192,7 +192,7 @@ class Stage(QWidget):
                       context=Qt.WindowShortcut)
         QShortcut(QKeySequence("Alt+Left"), self, activated=self.backRequested.emit, context=Qt.WindowShortcut)
         QShortcut(QKeySequence("Alt+Right"), self, activated=self.forwardRequested.emit, context=Qt.WindowShortcut)
-        self.view_index = self.preferred = EDIT
+        self.view_index = self.preferred = SCENE      # a file opens in Scene, and then where you were
 
     # ------------------------------------------------------------------ documents
     def add_doc(self, doc):
@@ -214,6 +214,7 @@ class Stage(QWidget):
             # In Scene, the next file opens where the camera is: you're comparing, or looking at one spot.
             # F frames it. From another view, the first look at a file frames it.
             self.frame_next = not (self.view_index == SCENE and self.viewport is not None and self.viewport.shown)
+            self.new_doc = True                      # its own bounds and clipping, even from the same spot
             self.picked_file = None
             self.editors.setCurrentWidget(doc)
             self.view_btns[EDIT].setText("Assemble" if isinstance(doc, editors.FrontDoorEditor) else "Compose")
@@ -235,6 +236,8 @@ class Stage(QWidget):
                 view = SCENE
             if not self.view_btns[view].isEnabled() or not self.view_btns[view].isVisibleTo(self):
                 view = GRAPH                         # not a layer (a texture): only the graph has something
+            else:
+                self.preferred = view                # where you are now is where the next file opens
             self.view_index = view
         self.update_header()
         self.doc_updated(now=True)
@@ -530,10 +533,19 @@ class Stage(QWidget):
         return bool(p) and p.rel(self.doc.path).split("/")[0] == p.fragments_dir
 
     def explores_variants(self):
-        """A set or shot has already chosen its assets' variants: the explorer is for assets and fragments."""
-        if not self.doc or not self.graph.project:
+        """Variants are explored on one asset: an asset entity, or a fragment of a type that lands on an asset
+        (geo, binding, look) or on nothing (mtl, node graph). A set, a shot and the fragments that land in
+        them (placement, scatter, light rig, camera, render) have already chosen their assets' variants."""
+        p = self.graph.project if self.doc else None
+        if not p:
             return True
-        return self.graph.project.tier_of(self.doc.path) not in ("set", "shot")
+        parts = p.rel(self.doc.path).split("/")
+        if parts[0] == p.fragments_dir:
+            if len(parts) < 2 or parts[1] not in p.types:
+                return True
+            lands = p.types[parts[1]].get("lands") or {}
+            return not lands or "asset" in lands
+        return p.tier_of(self.doc.path) not in ("set", "shot")
 
     def fill_viewport(self):
         if self.viewport is None and self.view_error is None:
@@ -554,8 +566,8 @@ class Stage(QWidget):
             if self.view_error:
                 self.view_placeholder.setText(f"No 3D viewport.\n\n{self.view_error}")
         if self.viewport:
-            self.viewport.set_stage(self.get_stage(), frame=self.frame_next)
-            self.frame_next = False
+            self.viewport.set_stage(self.get_stage(), frame=self.frame_next, new_doc=getattr(self, "new_doc", False))
+            self.frame_next = self.new_doc = False
 
     def fill_source(self):
         if self.doc.editable:
@@ -578,7 +590,10 @@ class Stage(QWidget):
             self.fill_inspector()
 
     def picked_in_viewport(self, path):
-        self.scene.select(path)
+        if path:
+            self.scene.select(path)
+        else:
+            self.scene.deselect()                    # a click on empty space
 
     def set_variant(self, prim_path, vset, value):
         if not self.stage or not value:

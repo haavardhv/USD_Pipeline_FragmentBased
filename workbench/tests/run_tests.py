@@ -87,7 +87,7 @@ def main():
     app = QApplication([])
     sys.excepthook = lambda *exc: ERRORS.append("".join(traceback.format_exception(*exc)))
     settings = QSettings("Myreze", "Workbench")
-    saved = {k: settings.value(k) for k in ("tabs", "scene/hidden_columns")}
+    saved = {k: settings.value(k) for k in ("tabs", "scene/hidden_columns", "scene/legend")}
     QMessageBox.warning = staticmethod(lambda *a, **k: None)
     QMessageBox.information = staticmethod(lambda *a, **k: None)
     QMessageBox.exec = lambda self: 0
@@ -114,6 +114,9 @@ def main():
         sets = sorted(glob.glob(os.path.join(C, "sets", "**", "*.usda"), recursive=True))
         renders = sorted(glob.glob(os.path.join(C, "_fragments", "geo", "*", "*_render.usdc")))
 
+        section("Defaults")
+        check("a file first opens in Scene", st.preferred == S.SCENE, S.NAMES[st.preferred])
+
         # ------------------------------------------------------------------ every file, every view
         section("Every file opens in every view")
         files = sorted(glob.glob(os.path.join(C, "**", "*.usd*"), recursive=True))
@@ -131,6 +134,10 @@ def main():
         section("Views and navigation")
         if assets and sets:
             w.open(assets[0]); pump()
+            frag_rows = [it for it in w.browser.items.values()
+                         if it.data(0, w.browser.KIND) in ("fragfolder", "singlefolder")]
+            check("fragment rows carry no status dot", bool(frag_rows) and all(it.icon(1).isNull() for it in frag_rows),
+                  f"{len(frag_rows)} rows")
             st.set_view(S.SCENE); pump(0.6)
             w.open(sets[0]); pump()
             check("opening another file keeps the Scene view", st.view_index == S.SCENE, S.NAMES[st.view_index])
@@ -147,6 +154,23 @@ def main():
                 check("choosing a variant marks it changed", any(x[5] for x in st.variants.rows))
                 st.reset_variants(); pump()
                 check("Reset clears the choice", not any(x[5] for x in st.variants.rows))
+            for ftype in ("placement", "scatter"):
+                frag = sorted(glob.glob(os.path.join(C, "_fragments", ftype, "*", f"*_{ftype}.usd*")))
+                if frag:
+                    w.open(frag[0]); pump()
+                    check(f"a {ftype} fragment has no variants panel", not st.explores_variants() and
+                          not st.variants.isVisibleTo(st))
+            geo = sorted(glob.glob(os.path.join(C, "_fragments", "geo", "*", "*_geo.usd*")))
+            if geo:
+                w.open(geo[0]); pump()
+                check("a geo fragment explores its variants", st.explores_variants())
+            w.open(sets[0]); pump()
+            st.set_view(S.EDIT); pump()
+            if renders:
+                w.open(renders[0]); pump()                  # read-only: no Compose, so Scene
+                w.open(sets[0]); pump()
+                check("after a read-only file, the next file stays in Scene", st.view_index == S.SCENE,
+                      S.NAMES[st.view_index])
             w.open(sets[0]); pump()
             title = w.current_doc().title
             w.go_back(); pump()
@@ -180,6 +204,12 @@ def main():
             sc._show_column(SV.TYPE_COL, False)
             check("a hidden column is remembered", "Primitive Type" in (settings.value("scene/hidden_columns") or []))
             sc._show_column(SV.TYPE_COL, True)
+            sc.legend_btn.setChecked(True); pump()
+            check("Legend shows what the colours mean", sc.legend.isVisibleTo(sc) and
+                  sc.legend.layout().count() == len(SV.LEGEND))
+            sc.legend_btn.setChecked(False); pump()
+            check("and hides again, remembered", not sc.legend.isVisibleTo(sc) and
+                  settings.value("scene/legend") in (False, "false"))
 
             def drawn():
                 return {str(p.GetPath()) for p in st.stage.Traverse()
