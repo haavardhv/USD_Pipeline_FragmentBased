@@ -30,6 +30,7 @@ from PySide6.QtWidgets import QButtonGroup, QFrame, QHBoxLayout, QMenu, QToolBut
 
 import theme
 from bounds import tight_bound
+from light_guides import find_lights, light_lines
 from timeline import Timeline
 
 PURPOSES = ("proxy", "render", "guide")
@@ -99,8 +100,12 @@ def nav_stage_view():
             emptyClicked = Signal()       # a click (no drag) on empty space
             instance_pick = None          # (prim path, instancer path, index): the one point instance picked
             show_grid = True
+            show_cameras = show_lights = True
+            lights = ()                   # the stage's light prims (find_lights)
+            _light_guides = None          # the frame's guides, once worked out: [(prim path, world points)]
 
             def paintGL(self):
+                self._light_guides = None     # the stage may have changed since the last frame drawn
                 super().paintGL()
                 self.drawn.emit()
 
@@ -143,7 +148,7 @@ def nav_stage_view():
 
             def resolveCamera(self):
                 """usdview's, with the clipping planes worked out from the scene's box grown to take in the
-                camera guides: from the geometry alone, the far plane cut the guides off before any geometry."""
+                camera and light guides: from the geometry alone, the far plane cut them off before any geometry."""
                 keep = self._bbox
                 try:
                     self._bbox = self._clip_bbox(keep)
@@ -153,11 +158,15 @@ def nav_stage_view():
 
             def _clip_bbox(self, bbox):
                 m = self._dataModel
-                if not m.viewSettings.displayCameraOracles or not self.camerasWithGuides:
+                cameras = self.camerasWithGuides if self.show_cameras else None
+                if not m.viewSettings.displayCameraOracles or not (cameras or self.light_guides()):
                     return bbox
                 r = Gf.Range3d(bbox.ComputeAlignedRange())
+                for _path, pts in self.light_guides():
+                    for p in pts:
+                        r.UnionWith(p)
                 pad = Gf.Vec3d(self.camera_guide_size * 3)
-                for cam in self.camerasWithGuides:
+                for cam in cameras or []:
                     try:
                         if not cam or not cam.IsActive() or cam == m.viewSettings.cameraPrim:
                             continue
@@ -391,19 +400,40 @@ def nav_stage_view():
                 if getattr(self, "_closest_pending", False):
                     QTimer.singleShot(0, self.computeAndSetClosestDistance)
 
-            # ---------------------------------------------------------- camera guides
+            # ---------------------------------------------------------- camera and light guides
             camera_guide_size = 1.0       # the long side of a guide's film rectangle, in scene units
 
+            def light_guides(self):
+                """[(prim path, world points)] of the lights drawn at the current frame."""
+                if not self.show_lights:
+                    return []
+                if self._light_guides is None:
+                    self._light_guides = []
+                    for light in self.lights:
+                        try:
+                            pts = light_lines(light, self._dataModel.currentFrame, self.camera_guide_size)
+                            if pts:
+                                self._light_guides.append((str(light.GetPath()), pts))
+                        except Exception:
+                            continue              # one odd light: the others still draw
+                return self._light_guides
+
             def DrawCameraGuides(self, mvpMatrix):
+                """The scene's cameras and lights, as lines; picked ones are blue. usdview calls this for its
+                camera guides, when displayCameraOracles is on."""
+                picked = {str(p) for p in self._dataModel.selection.getPrimPaths()}
+                plain, lit = self._camera_lines(picked) if self.show_cameras else ([], [])
+                lights = []
+                for path, pts in self.light_guides():
+                    (lit if path in picked else lights).extend(pts)
+                self._draw_lines(mvpMatrix, ((plain, CAMERA_COLOUR), (lights, LIGHT_COLOUR), (lit, PICKED_COLOUR)))
+
+            def _camera_lines(self, picked):
                 """Each scene camera as Houdini draws it: lines from the camera to a film rectangle and a
                 triangle on its top edge for up, at the current frame. usdview's own draws the whole clipping
                 range, which for a USD camera reaches a million units. The camera looked through, inactive and
-                invisible cameras aren't drawn; picked ones are blue."""
-                import ctypes
-                from OpenGL import GL
-                from pxr import UsdGeom
+                invisible cameras aren't drawn. Returns (lines, lines of the picked ones)."""
                 m = self._dataModel
-                picked = {str(p) for p in m.selection.getPrimPaths()}
                 plain, lit = [], []
                 d = self.camera_guide_size
                 for cam in self.camerasWithGuides or []:
@@ -438,7 +468,14 @@ def nav_stage_view():
                     tip = lt + (rt - lt) * 0.5 + up * 0.3
                     pts += [a, b, b, tip, tip, a]
                     (lit if str(cam.GetPath()) in picked else plain).extend(pts)
-                if not plain and not lit:
+                return plain, lit
+
+            def _draw_lines(self, mvpMatrix, batches):
+                """Draw batches of (world points, colour), two points a line."""
+                import ctypes
+                from OpenGL import GL
+                points = [p for pts, _colour in batches for p in pts]
+                if not points:
                     return
                 prog = self.GetSimpleGLSLProgram()
                 if prog.program == 0:
@@ -449,7 +486,7 @@ def nav_stage_view():
                     GL.glBindVertexArray(self._vao)
                 if self._cameraGuidesVBO is None:
                     self._cameraGuidesVBO = GL.glGenBuffers(1)
-                data = [x for p in plain + lit for x in (p[0], p[1], p[2])]
+                data = [x for p in points for x in (p[0], p[1], p[2])]
                 GL.glBindBuffer(GL.GL_ARRAY_BUFFER, self._cameraGuidesVBO)
                 GL.glBufferData(GL.GL_ARRAY_BUFFER, len(data) * 4, (ctypes.c_float * len(data))(*data),
                                 GL.GL_DYNAMIC_DRAW)
@@ -458,12 +495,12 @@ def nav_stage_view():
                 GL.glUseProgram(prog.program)
                 GL.glUniformMatrix4fv(prog.uniformLocations["mvpMatrix"], 1, GL.GL_TRUE,
                                       (ctypes.c_float * 16).from_buffer_copy(mvpMatrix))
-                if plain:
-                    GL.glUniform4f(prog.uniformLocations["color"], 0.85, 0.85, 0.87, 1)
-                    GL.glDrawArrays(GL.GL_LINES, 0, len(plain))
-                if lit:
-                    GL.glUniform4f(prog.uniformLocations["color"], 0.04, 0.52, 1.0, 1)
-                    GL.glDrawArrays(GL.GL_LINES, len(plain), len(lit))
+                first = 0
+                for pts, colour in batches:
+                    if pts:
+                        GL.glUniform4f(prog.uniformLocations["color"], *colour)
+                        GL.glDrawArrays(GL.GL_LINES, first, len(pts))
+                        first += len(pts)
                 GL.glDisableVertexAttribArray(0)
                 GL.glUseProgram(0)
                 GL.glBindBuffer(GL.GL_ARRAY_BUFFER, 0)
@@ -551,6 +588,10 @@ def nav_stage_view():
         _nav_class = NavStageView
     return _nav_class
 
+# The guides' lines
+CAMERA_COLOUR = (0.85, 0.85, 0.87, 1)
+LIGHT_COLOUR = (0.95, 0.78, 0.3, 1)
+PICKED_COLOUR = (0.04, 0.52, 1.0, 1)
 # The floor grid's lines: linear colour and alpha (the axes take their own tint in GRID_FS)
 GRID_COLOUR = (0.55, 0.55, 0.55, 0.38)
 GRID_VS = """#version 140
@@ -877,6 +918,9 @@ class Viewport(QWidget):
         self.a_axes = ov.addAction("Axes", self._apply)
         self.a_cams = ov.addAction("Cameras", self._apply)
         self.a_cams.setToolTip("Scene cameras drawn as guides, as in Houdini (not the one looked through)")
+        self.a_light_guides = ov.addAction("Lights", self._apply)
+        self.a_light_guides.setToolTip("The stage's lights drawn as guides: area lights at their real size, an arrow "
+                                       "for where a light points. Lighting with them is Shading's Scene Lights")
         self.a_grid = ov.addAction("Grid", self._apply)
         self.a_grid.setToolTip("A floor grid through the origin, without end: one-unit cells, every tenth line "
                                "brighter")
@@ -884,10 +928,10 @@ class Viewport(QWidget):
         self.a_high.setToolTip("Tint what's picked. Off: only its bounding box shows it")
         ov.setToolTipsVisible(True)
         for a, on in ((self.a_wire, False), (self.a_bbox, True), (self.a_axes, True), (self.a_cams, True),
-                      (self.a_grid, True), (self.a_high, True)):
+                      (self.a_light_guides, True), (self.a_grid, True), (self.a_high, True)):
             a.setCheckable(True)
             a.setChecked(on)
-        self.overlays = _tool("overlays", tip="Overlays: wireframe, bounding box, axes, cameras, grid and the "
+        self.overlays = _tool("overlays", tip="Overlays: wireframe, bounding box, axes, cameras, lights, grid and the "
                                               "selection highlight. Off hides them all",
                               checkable=True)
         self.overlays.setChecked(True)
@@ -1100,6 +1144,7 @@ class Viewport(QWidget):
         if stage is None:
             self.timeline.setVisible(False)
             self.view.camerasWithGuides = []
+            self.view.lights = []
             return
         timed = stage.HasAuthoredTimeCodeRange()
         start, end = (int(round(stage.GetStartTimeCode())), int(round(stage.GetEndTimeCode()))) if timed else (0, 0)
@@ -1109,6 +1154,7 @@ class Viewport(QWidget):
         self.model.currentFrame = Usd.TimeCode(self.timeline.frame) if timed else Usd.TimeCode.EarliestTime()
         cameras = [str(p.GetPath()) for p in stage.Traverse() if p.IsA(UsdGeom.Camera)]
         self.view.camerasWithGuides = [stage.GetPrimAtPath(c) for c in cameras]
+        self.view.lights = find_lights(stage)
         self._fill_cameras(cameras, keep_path if keep_path in cameras else "")
         if keep_cam is not None:
             vs.freeCamera = keep_cam
@@ -1166,6 +1212,8 @@ class Viewport(QWidget):
 
     def refresh(self):
         """Redraw after the stage changed in place (a variant shown): new bounds, the camera kept."""
+        if self.model.stage is not None:
+            self.view.lights = find_lights(self.model.stage)
         self._materials()
         self._fit(reset=False)
 
@@ -1193,6 +1241,7 @@ class Viewport(QWidget):
             size = 0.0 if r.IsEmpty() else max(r.GetSize())
             v.fit_clipping_to(size)
             v.camera_guide_size = min(max(size * 0.15, 0.05), 1.0) if size > 0 else 1.0   # Blender's is 1 m
+            v._light_guides = None                  # their size follows
             cam = self.model.viewSettings.freeCamera
             if cam is not None and size > 0:
                 cam._selSize = size                 # usdview's first near plane, before a pick, is a tenth of it
@@ -1279,7 +1328,8 @@ class Viewport(QWidget):
         from pxr.Usdviewq.common import RenderModes
         vs = self.model.viewSettings
         ov = self.overlays.isChecked()
-        for a in (self.a_wire, self.a_bbox, self.a_axes, self.a_cams, self.a_grid, self.a_high):
+        for a in (self.a_wire, self.a_bbox, self.a_axes, self.a_cams, self.a_light_guides, self.a_grid,
+                  self.a_high):
             a.setEnabled(ov)
         if self.shading == "wire":
             vs.renderMode = RenderModes.WIREFRAME
@@ -1292,7 +1342,9 @@ class Viewport(QWidget):
         vs.enableSceneLights = self.a_lights.isChecked()  # off by default: Karma-scaled lights often render black in Storm
         vs.cullBackfaces = self.a_cull.isChecked()
         self.view.show_axes = ov and self.a_axes.isChecked()
-        vs.displayCameraOracles = ov and self.a_cams.isChecked()
+        self.view.show_cameras, self.view.show_lights = self.a_cams.isChecked(), self.a_light_guides.isChecked()
+        self.view._light_guides = None
+        vs.displayCameraOracles = ov and (self.view.show_cameras or self.view.show_lights)
         self.view.show_grid = ov and self.a_grid.isChecked()
         from pxr.Usdviewq.common import SelectionHighlightModes
         vs.selHighlightMode = SelectionHighlightModes.ALWAYS if (ov and self.a_high.isChecked()) else \

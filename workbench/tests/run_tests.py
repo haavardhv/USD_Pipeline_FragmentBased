@@ -307,6 +307,51 @@ def main():
             check("W does nothing where the viewport isn't shown", not wires(w.browser))
             st.set_view(S.SCENE); pump(0.5)
 
+        # ------------------------------------------------------------------ light guides
+        section("Light guides")
+        import light_guides as LG
+        from pxr import Gf, Usd, UsdGeom, UsdLux
+        ls = Usd.Stage.CreateInMemory()
+        UsdGeom.SetStageUpAxis(ls, UsdGeom.Tokens.y)
+        now = Usd.TimeCode.EarliestTime()
+
+        def reach(prim):
+            """The box around a light's lines, as (size, middle)."""
+            r = Gf.Range3d()
+            for p in LG.light_lines(prim, now, 1.0):
+                r.UnionWith(p)
+            return r.GetSize(), r.GetMidpoint()
+
+        rect = UsdLux.RectLight.Define(ls, "/Lights/Rect")
+        rect.CreateWidthAttr().Set(4.0, 1001)              # a sample at the start frame only, as Houdini writes it
+        rect.CreateHeightAttr(2.0)
+        rect.AddTranslateOp().Set(Gf.Vec3d(10, 0, 0))
+        rect.AddScaleOp().Set(Gf.Vec3f(2, 1, 1))
+        size, mid = reach(rect.GetPrim())
+        check("an area light has its real size, scale included", Gf.IsClose(size, Gf.Vec3d(8, 2, 1), 1e-4), str(size))
+        check("it stands where the light does, pointing down -Z", Gf.IsClose(mid, Gf.Vec3d(10, 0, -0.5), 1e-4), str(mid))
+        ball = UsdLux.SphereLight.Define(ls, "/Lights/Ball")
+        ball.CreateRadiusAttr(3.0)
+        check("a sphere light has its radius", Gf.IsClose(reach(ball.GetPrim())[0], Gf.Vec3d(6), 1e-4))
+        ball.CreateTreatAsPointAttr(True)
+        point = reach(ball.GetPrim())[0]
+        check("a point light is a small mark", 0 < max(point) < 1, str(point))
+        UsdLux.ShapingAPI.Apply(ball.GetPrim()).CreateShapingConeAngleAttr(30.0)
+        check("a spotlight has its cone", reach(ball.GetPrim())[0][2] > max(point))
+        sky = ls.DefinePrim("/Lights/Sky", "KarmaSkyDomeLight")      # a type only Houdini knows
+        UsdLux.DistantLight.Define(ls, "/Lights/Sun")
+        UsdLux.DiskLight.Define(ls, "/Lights/Disk")
+        UsdLux.CylinderLight.Define(ls, "/Lights/Tube")
+        UsdGeom.Cube.Define(ls, "/Lights/Box")
+        found = {p.GetName() for p in LG.find_lights(ls)}
+        check("every light is found, Karma's sky too", found == {"Rect", "Ball", "Sky", "Sun", "Disk", "Tube"}, str(found))
+        check("every light draws whole lines", all(
+            n and n % 2 == 0 for n in (len(LG.light_lines(p, now, 1.0)) for p in LG.find_lights(ls))))
+        UsdGeom.Imageable(ls.GetPrimAtPath("/Lights/Sun")).MakeInvisible()
+        sky.CreateAttribute("visibility", __import__("pxr").Sdf.ValueTypeNames.Token).Set("invisible")
+        check("an invisible light isn't drawn", not LG.light_lines(ls.GetPrimAtPath("/Lights/Sun"), now, 1.0)
+              and not LG.light_lines(sky, now, 1.0))
+
         # ------------------------------------------------------------------ proxies
         section("Create proxy")
         try:

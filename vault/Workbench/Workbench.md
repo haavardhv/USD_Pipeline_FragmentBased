@@ -50,6 +50,7 @@ opens from   a project file              <project>.mzproject, double-clicked: th
 - The viewport has a floor grid without end, one-unit cells whatever the stage, as Houdini's. What's picked is tinted softly and boxed; nothing picked, no box. A click on empty space picks nothing. A point instance picked in the view is that one instance, boxed and untinted: Storm in OpenUSD 26 can't tint one point instance alone. Frame all is `F` or Houdini's `Shift+A`.
 - The project panel shows entities' status as a dot; fragments show none there.
 - The viewport draws scene cameras as guides, as Houdini does. Storm draws none. Looking through a camera fits its film gate in the view and dims the rest, so framing follows the camera's aspect ratio.
+- It draws the stage's lights as guides too, in yellow: area lights at their real size, the rest at a set size. Showing them is separate from lighting the scene with them.
 - The viewport previews Karma-only materials in memory, by pointing Storm at each material's MaterialX surface. Nothing is written.
 - The window shows state, not instructions: tooltips, the F1 help and the README explain it. The look follows Cinema 4D 2026.
 - `setup.bat` installs it without the viewport, and `setup_viewport.bat` with it. Either one adds the right-click entries.
