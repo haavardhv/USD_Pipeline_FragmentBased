@@ -14,7 +14,10 @@ import tempfile
 import time
 
 from PySide6.QtCore import QObject, QProcess, QProcessEnvironment, QSettings, Qt, QTimer, Signal
-from PySide6.QtGui import QAction, QColor, QFontDatabase, QKeySequence, QPixmap
+import json
+
+from PySide6.QtGui import (QAction, QColor, QFontDatabase, QImage, QImageReader, QKeySequence, QPainter,
+                           QPainterPath, QPen, QPixmap)
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QButtonGroup, QCheckBox, QComboBox, QDialog,
                                QDialogButtonBox, QFileDialog, QFormLayout, QFrame, QHBoxLayout, QHeaderView, QLabel,
                                QLineEdit, QMainWindow, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton,
@@ -98,27 +101,6 @@ class Segmented(QWidget):
             self.buttons[data].setChecked(True)
 
 
-class VersionSpin(QSpinBox):
-    """A version: 0 means the next free one, shown with the number it will be."""
-
-    def __init__(self, **kw):
-        super().__init__(minimum=0, maximum=999, **kw)
-        self.next_free = 1
-
-    def textFromValue(self, v):
-        return f"Next free (v{self.next_free:03d})" if v == 0 else f"v{v:03d}"
-
-    def valueFromText(self, text):
-        if text.lower().startswith("next"):
-            return 0
-        digits = "".join(c for c in text if c.isdigit())
-        return int(digits) if digits else 0
-
-    def set_next_free(self, v):
-        self.next_free = v
-        self.lineEdit().setText(self.textFromValue(self.value()))
-
-
 class Collapsible(QWidget):
     """A header you click to show or hide what's under it."""
 
@@ -139,6 +121,55 @@ class Collapsible(QWidget):
     def _toggled(self, on):
         self.toggle.setArrowType(Qt.DownArrow if on else Qt.RightArrow)
         self.body.setVisible(on)
+
+
+STEPS = ((1, "Every frame"), (2, "Every 2nd frame"), (3, "Every 3rd frame"), (4, "Every 4th frame"),
+         (5, "Every 5th frame"), (10, "Every 10th frame"))
+
+
+def theme_images(app, force=False):
+    """The theme draws its ticks and arrows from SVG files. Where Qt can't read SVG (no image plugin for it in
+    this environment), checkboxes show no tick and combo and spin boxes no arrow, so fields read as plain text.
+    Then draw the same marks as PNGs and point the stylesheet at those instead."""
+    if not theme or (not force and b"svg" in [bytes(f) for f in QImageReader.supportedImageFormats()]):
+        return None
+    d = os.path.join(tempfile.gettempdir(), "mz-render-queue-theme")
+    os.makedirs(d, exist_ok=True)
+    grey, white = QColor(getattr(theme, "FG2", "#a3a6a9")), QColor("#ffffff")
+
+    def draw(name, size, points, colour, width):
+        img = QImage(size * 2, size * 2, QImage.Format_ARGB32)         # twice the size, for high-DPI screens
+        img.fill(Qt.transparent)
+        p = QPainter(img)
+        p.setRenderHint(QPainter.Antialiasing)
+        pen = QPen(colour, width * 2)
+        pen.setCapStyle(Qt.RoundCap)
+        pen.setJoinStyle(Qt.RoundJoin)
+        p.setPen(pen)
+        path = QPainterPath()
+        path.moveTo(points[0][0] * 2, points[0][1] * 2)
+        for x, y in points[1:]:
+            path.lineTo(x * 2, y * 2)
+        p.drawPath(path)
+        p.end()
+        out = os.path.join(d, name + ".png")
+        img.save(out)
+        return out.replace(os.sep, "/")
+
+    i = {"down": draw("down", 10, [(2, 3.5), (5, 6.5), (8, 3.5)], grey, 1.4),
+         "up": draw("up", 10, [(2, 6.5), (5, 3.5), (8, 6.5)], grey, 1.4),
+         "check": draw("check", 16, [(4, 8.5), (6.6, 11), (12, 5.5)], white, 1.8),
+         "closed": draw("branch-closed", 12, [(5, 3.7), (7.3, 6), (5, 8.3)], grey, 1),
+         "open": draw("branch-open", 12, [(3.7, 5), (6, 7.3), (8.3, 5)], grey, 1)}
+    app.setStyleSheet(app.styleSheet() + f"""
+QComboBox::down-arrow {{ image: url({i['down']}); width: 9px; height: 9px; }}
+QSpinBox::up-arrow, QDoubleSpinBox::up-arrow {{ image: url({i['up']}); width: 9px; height: 9px; }}
+QSpinBox::down-arrow, QDoubleSpinBox::down-arrow {{ image: url({i['down']}); width: 9px; height: 9px; }}
+QCheckBox::indicator:checked {{ image: url({i['check']}); }}
+QTreeView::branch:has-children:closed {{ image: url({i['closed']}); }}
+QTreeView::branch:has-children:open {{ image: url({i['open']}); }}
+""")
+    return i
 
 
 def readable(name):
@@ -610,12 +641,13 @@ class Window(QMainWindow):
             s.setRange(-100000, 1000000)
             s.setEnabled(False)
             s.valueChanged.connect(self._frames_changed)
-        self.step_spin = QSpinBox(minimum=1, maximum=1000, prefix="every ", suffix=" frames",
-                                  specialValueText="every frame", toolTip="Render every Nth frame")
-        self.step_spin.valueChanged.connect(self._frames_changed)
-        self.version_spin = VersionSpin()
-        self.version_spin.setMinimumWidth(160)
-        self.version_spin.valueChanged.connect(self._update_summary)
+        self.step_combo = QComboBox()
+        for n, label in STEPS:
+            self.step_combo.addItem(label, n)
+        self.step_combo.currentIndexChanged.connect(self._frames_changed)
+        self.version_combo = QComboBox(toolTip="The next free version, or one already on disk to render into again")
+        self.version_combo.setMinimumWidth(160)
+        self.version_combo.currentIndexChanged.connect(self._update_summary)
 
         self.engine_combo = QComboBox()
         self.engine_combo.addItem("From the render settings", "")
@@ -656,10 +688,10 @@ class Window(QMainWindow):
         frames.addWidget(self.start_spin)
         frames.addWidget(QLabel("–"))
         frames.addWidget(self.end_spin)
-        frames.addWidget(self.step_spin)
+        frames.addWidget(self.step_combo)
         frames.addStretch()
         form.addRow("Frames", frames)
-        form.addRow("Version", self._left(self.version_spin))
+        form.addRow("Version", self._left(self.version_combo))
 
         adv = QWidget()
         af = QFormLayout(adv)
@@ -827,6 +859,7 @@ class Window(QMainWindow):
 
     def _output_changed(self):
         self.settings.setValue("output", self.output_edit.text().strip())
+        self._versions()
         self._update_summary()
 
     def _tool_changed(self, key, text):
@@ -965,9 +998,7 @@ class Window(QMainWindow):
                 self._set_range(shot.start, shot.end)
             self._size_labels(info.camera_aspect)
         self.settings_combo.blockSignals(False)
-        self.version_spin.setEnabled(len(sel) <= 1)
-        if len(sel) > 1:
-            self.version_spin.setValue(0)
+        self._versions()
         self._update_summary()
         self._preview_range()
         self._greybox_changed()
@@ -1025,7 +1056,7 @@ class Window(QMainWindow):
             return None, ("usdrecord wasn't found (Tools…)." if storm else "husk wasn't found (Tools…).")
         if not output and not (test or preview):
             return None, "Pick the output folder first."
-        version = self.version_spin.value() or None
+        version = self.version_combo.currentData() or None
         if len(self.selected_shots()) > 1:
             version = None
         opts = None
@@ -1033,7 +1064,7 @@ class Window(QMainWindow):
             opts = hj.StormOptions("proxy" if self.proxies_check.isChecked() else "render", self.light.value(),
                                    self.size_combo.currentData(), "low", self.movie_check.isChecked(),
                                    self.ffmpeg_combo.currentText().strip(), shot.fps)
-        job = hj.Job(shot, settings, output, exe, start, end, self.step_spin.value(), version,
+        job = hj.Job(shot, settings, output, exe, start, end, self.step_combo.currentData(), version,
                      "" if storm else self.engine_combo.currentData(), self.skip_check.isChecked(),
                      self.extra_edit.text(), hj.STORM if storm else hj.KARMA, opts)
         if test or preview:
@@ -1087,7 +1118,6 @@ class Window(QMainWindow):
             self.command.setPlainText("")
         else:
             v = job.resolved_version()
-            self.version_spin.set_next_free(hj.next_version(self.output_root(), shot) if self.output_root() else 1)
             folder = job.folder(v)
             files = job.outputs(v)
             lines = [f"<b>v{v:03d}</b> <span style='color:{DIM}'>→ {folder}</span>",
@@ -1106,6 +1136,36 @@ class Window(QMainWindow):
 
     def output_root(self):
         return self.output_edit.text().strip()
+
+    def _versions(self):
+        """The Version menu: the next free version, then the ones on disk for this shot, newest first, each with
+        what its manifest says, to render into again. Several shots selected: each takes its next free one."""
+        shot = self.current_shot()
+        sel = self.selected_shots()
+        keep = self.version_combo.currentData()
+        out = self.output_root()
+        self.version_combo.blockSignals(True)
+        self.version_combo.clear()
+        if not shot or len(sel) > 1 or not out:
+            self.version_combo.addItem("Next free" + (" for each shot" if len(sel) > 1 else ""), 0)
+        else:
+            self.version_combo.addItem(f"Next free (v{hj.next_version(out, shot):03d})", 0)
+            for v in reversed(hj.existing_versions(out, shot)):
+                self.version_combo.addItem(f"v{v:03d} · {self._version_note(hj.version_dir(out, shot, v))}", v)
+        i = self.version_combo.findData(keep)
+        self.version_combo.setCurrentIndex(i if i >= 0 else 0)
+        self.version_combo.setEnabled(len(sel) <= 1)
+        self.version_combo.blockSignals(False)
+
+    @staticmethod
+    def _version_note(folder):
+        try:
+            with open(os.path.join(folder, hj.MANIFEST), encoding="utf-8") as f:
+                m = json.load(f)
+        except (OSError, ValueError):
+            return "no manifest"
+        what = "greybox" if m.get("renderer") == hj.STORM else (m.get("render_settings") or "").rsplit("/", 1)[-1]
+        return f"{what or 'render'}, {m.get('frames_written', 0)} frames, {m.get('status', '?')}"
 
     # ---------------------------------------------------------------- queue
     def _add(self, start):
@@ -1173,8 +1233,9 @@ class Window(QMainWindow):
         if r >= 0:
             self._fill_row(r, job)
         self._update_buttons()
-        if job.status in ("done", "failed", "stopped") and not job.is_test:
-            self._update_summary()                     # the next free version has moved on
+        if job.status in ("running", "done", "failed", "stopped") and not job.is_test:
+            self._versions()                           # the next free version has moved on
+            self._update_summary()
 
     def _selected_jobs(self):
         rows = sorted({i.row() for i in self.table.selectedIndexes()})
@@ -1230,6 +1291,7 @@ def main():
     app.setApplicationName("Render queue")
     if theme:
         theme.apply(app)
+        theme_images(app)
     w = Window(sys.argv[1] if len(sys.argv) > 1 else None)
     w.show()
     sys.exit(app.exec())

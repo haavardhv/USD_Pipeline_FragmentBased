@@ -22,6 +22,7 @@ sys.path.insert(0, RENDER)
 
 from pxr import Gf, Sdf, Usd, UsdGeom, UsdRender  # noqa: E402
 from PySide6.QtCore import Qt  # noqa: E402
+from PySide6.QtGui import QImage  # noqa: E402
 
 import husk_job as hj  # noqa: E402
 
@@ -456,7 +457,22 @@ def test_window(root, husk, ini, shot_png=None, usdrecord=None):
     w.settings_combo.setCurrentIndex(i)
     check("kilo-0010_3d_v004.####.exr" in w.summary.text() and "kilo-0010_3d_v004" in w.command.toPlainText(),
           "the summary and the command show the next file name")
-    check(w.version_spin.text() == "Next free (v004)", "the version box says it takes the next free version")
+    check(w.version_combo.itemText(0) == "Next free (v004)" and w.version_combo.currentData() == 0,
+          "the version menu offers the next free version first")
+    vs = [w.version_combo.itemData(i) for i in range(w.version_combo.count())]
+    check(vs == [0, 3, 2, 1] and "Final, 10 frames, done" in w.version_combo.itemText(3),
+          f"then the versions on disk, newest first, with what made them ({w.version_combo.itemText(3)})")
+    w.version_combo.setCurrentIndex(w.version_combo.findData(2))
+    check("v002 already has files" in w.summary.text() and "_v002." in w.command.toPlainText(),
+          "picking a version on disk warns that it will be overwritten")
+    w.version_combo.setCurrentIndex(0)
+    w.step_combo.setCurrentIndex(w.step_combo.findData(2))
+    check(" -i 2 " in w.command.toPlainText(), "the step menu renders every 2nd frame")
+    w.step_combo.setCurrentIndex(0)
+    import render_queue as rq2
+    imgs = rq2.theme_images(QApplication.instance(), force=True)
+    check(imgs is None or all(os.path.isfile(p) and QImage(p).width() > 0 for p in imgs.values()),
+          "where Qt can't read SVG, the theme's ticks and arrows are drawn as PNGs")
     check(not w.form.isRowVisible(w.light) and w.test_btn.isVisibleTo(w), "Karma shows its settings and Test frame")
     w._add(start=False)
     check(len(w.runner.jobs) == 1 and w.table.rowCount() == 1, "Add to queue adds a row, and doesn't start it")
@@ -508,7 +524,8 @@ def test_window(root, husk, ini, shot_png=None, usdrecord=None):
         w.light.set_value("dome")
         for it in w.tree.findItems("kilo-0020", Qt.MatchRecursive):
             it.setSelected(True)
-        check(w.render_btn.text() == "Render 2 shots" and not w.version_spin.isEnabled(),
+        check(w.render_btn.text() == "Render 2 shots" and not w.version_combo.isEnabled() and
+              w.version_combo.currentText() == "Next free for each shot",
               "two shots selected: the button says so, and each takes its next free version")
         for it in w.tree.findItems("kilo-0020", Qt.MatchRecursive):
             it.setSelected(False)

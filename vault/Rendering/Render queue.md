@@ -40,7 +40,7 @@ opens from   render_queue.bat, or a shot file or the project folder dropped on i
 - The greybox preview renders one frame through the same usdrecord path as the real render, 640 px wide, into a temporary folder, again whenever the light, proxies, shot or frame change. A change while one renders waits for it, and only the newest is rendered.
 - Storm's anti-aliasing is fixed at 4× MSAA, and the viewport environment's conda-forge OpenUSD has no Embree, so a greybox has Storm's edges.
 - A greybox ignores render settings, so it works on any shot with a camera. Its sizes are offered as resolutions from the camera's aspect. Complexity is fixed at low.
-- It runs in the [[Workbench]]'s Python environment and takes its look. The greybox needs the viewport environment (`setup_viewport.bat`), which brings usdrecord and ffmpeg.
+- It runs in the [[Workbench]]'s Python environment and takes its look. Where Qt there can't read SVG images, it draws the look's ticks and arrows as PNGs, or checkboxes show no tick and menus no arrow. The greybox needs the viewport environment (`setup_viewport.bat`), which brings usdrecord and ffmpeg.
 
 ## Open
 

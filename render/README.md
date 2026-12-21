@@ -29,9 +29,9 @@ needs is missing, a line under the shots says so; **Tools…** is where to pick 
 2. Pick the **Renderer**: Karma or Greybox (below).
 3. For Karma, pick the **Settings**: the render settings prims the shot sublayers (`/Render/Final`,
    `/Render/Animatic`). Their resolution and products are shown below.
-4. **Frames** follow the shot's range unless you untick Shot range; the last box renders every Nth frame.
-   **Version** says the next free one it will take; step it up to render into a version of your choice
-   (one shot at a time).
+4. **Frames** follow the shot's range unless you untick Shot range; the menu beside them renders every
+   frame, or every 2nd, 3rd and so on. **Version** is the next free one, or one already on disk (listed
+   with what made it) to render into again, one shot at a time.
 5. **Advanced** holds the rest: for Karma the engine, and **Skip frames already on disk** to resume a
    version (pick the version, tick this); for both, extra arguments for the renderer.
 6. Under the line: the version, its folder and file names, and **Command**, the exact command.
@@ -87,7 +87,7 @@ project root, they also list that project's shots and what each renders with, re
 
 | File | What it is |
 |---|---|
-| `render_queue.py` | The window and the job runner (one `QProcess` per job). |
+| `render_queue.py` | The window and the job runner (one `QProcess` per job). Where Qt can't read SVG images, it draws the workbench theme's ticks and arrows as PNGs. |
 | `husk_job.py` | Everything else, without Qt: shots, render settings, output paths, the husk, usdrecord and ffmpeg commands, the clay session layer, the manifest. Its constants are the Render output spec as code. |
 | `render_queue.bat` | Starts it in the workbench's environment. |
 | `tests/run_tests.py` | The tests. |
