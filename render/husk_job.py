@@ -31,10 +31,9 @@ SESSION = "session.usda"              # the clay session layer a Storm render us
 LOG = {KARMA: "husk.log", STORM: "usdrecord.log"}
 CLAY_GREY = 0.5                       # the clay's diffuse colour, linear
 LIGHTING = "/World/Lighting"          # where every shot's lights live (World scene graph)
-LIGHTS = ("dome", "scene", "camera", "both")  # a greybox's light: a white dome work light (as Houdini's
-                                              # viewport offers), the shot's, a camera light only, or both
-DELEGATES = ("Storm", "Embree")      # usdrecord's Hydra renderers: Storm, the GL viewport, or Embree, a small
-                                      # CPU ray tracer with ambient occlusion and smooth edges
+LIGHTS = ("dome", "scene")            # a greybox's light: the dome work light (as Houdini's viewport offers it)
+                                      # or the shot's own lights; never usdrecord's camera light
+SIZES = (960, 1280, 1920, 2560, 3840) # greybox widths offered; the height follows the camera's aspect
 WORKLIGHT = "worklight.hdr"           # the dome work light's texture, kept beside session.usda
 # The work light's sky, linear: a plain white dome lights every surface the same whichever way it faces, and
 # Storm casts no shadows from a dome, so the image goes flat. A brighter sky above, a dark ground below and
@@ -126,9 +125,10 @@ class RenderInfo:
     problems stop every render (no camera); settings_problems only stop a Karma render, since a Storm
     greybox doesn't use render settings."""
 
-    def __init__(self, settings, camera_ok, problems, settings_problems=()):
+    def __init__(self, settings, camera_ok, problems, settings_problems=(), camera_aspect=None):
         self.settings = settings
         self.camera_ok = camera_ok
+        self.camera_aspect = camera_aspect             # width / height of the camera's aperture
         self.problems = list(problems)
         self.settings_problems = list(settings_problems)
 
@@ -174,13 +174,23 @@ def read_render_info(shot_path):
                                  products))
     cam = stage.GetPrimAtPath(SHOT_CAMERA)
     camera_ok = bool(cam) and cam.IsA(UsdGeom.Camera)
+    aspect = None
+    if camera_ok:
+        gc = UsdGeom.Camera(cam)
+        ha, va = gc.GetHorizontalApertureAttr().Get(t), gc.GetVerticalApertureAttr().Get(t)
+        aspect = (ha / va) if ha and va else None
     if not camera_ok:
         problems.append(f"No camera at {SHOT_CAMERA}: pick the shot's camera in the workbench.")
     if not settings:
         sproblems.append("No render settings under /Render: sublayer a render fragment into the shot or its set, "
                          "or render a Storm greybox, which needs none.")
     del stage
-    return RenderInfo(settings, camera_ok, problems, sproblems)
+    return RenderInfo(settings, camera_ok, problems, sproblems, aspect)
+
+
+def height_for(width, aspect):
+    """The image height for a width, as usdrecord works it out from the camera's aspect, rounded to even."""
+    return int(round(width / aspect / 2.0)) * 2 if aspect else None
 
 
 def pascal_to_token(name):
@@ -373,13 +383,6 @@ def usdrecord_command(path, args):
     return script, list(args)
 
 
-def usdrecord_renderers(help_text):
-    """The renderers a usdrecord offers, from its --help (--renderer {Storm,GL}), or None if it doesn't say.
-    An OpenUSD built without Embree offers Storm and GL only, and GL is Storm under another name."""
-    m = re.search(r"--renderer[^{\n]*\{([^}]*)\}", help_text)
-    return [r.strip() for r in m.group(1).split(",") if r.strip()] if m else None
-
-
 def python_env(base_env, python):
     """The environment a Python of a conda or venv environment needs, as its activation would set it: its
     own folders first on PATH, so OpenUSD finds its DLLs, and nothing that could load another Python's
@@ -455,9 +458,8 @@ def svn_revision(project_root):
 class StormOptions:
     """How a Storm greybox renders: which geometry, which light, how big, and whether to make a movie."""
 
-    def __init__(self, purpose="proxy", light="dome", width=1280, complexity="low", movie=True,
-                 ffmpeg="", fps=24.0, delegate="Storm"):
-        self.delegate = delegate if delegate in DELEGATES else "Storm"
+    def __init__(self, purpose="render", light="dome", width=1920, complexity="low", movie=True,
+                 ffmpeg="", fps=24.0):
         self.purpose = purpose                         # proxy or render: the geometry drawn besides default
         self.light = light if light in LIGHTS else "dome"
         self.width = int(width)
@@ -467,7 +469,7 @@ class StormOptions:
         self.fps = float(fps or 24.0)
 
     def as_dict(self):
-        return {"delegate": self.delegate, "purpose": self.purpose, "light": self.light, "width": self.width,
+        return {"purpose": self.purpose, "light": self.light, "width": self.width,
                 "complexity": self.complexity, "movie": self.movie, "fps": self.fps}
 
 
@@ -506,9 +508,7 @@ class Job:
 
     @property
     def label(self):
-        if self.renderer == STORM:
-            return "Greybox" if self.storm.delegate == "Storm" else f"Greybox ({self.storm.delegate})"
-        return self.settings.name
+        return "Greybox" if self.renderer == STORM else self.settings.name
 
     @property
     def wants_movie(self):
@@ -568,12 +568,10 @@ class Job:
     def _storm_args(self, version):
         o = self.storm
         frames = f"{self.start}:{self.end}" + (f"x{self.step}" if self.step > 1 else "")
-        a = ["--renderer", o.delegate, "--camera", SHOT_CAMERA, "--frames", frames,
+        a = ["--camera", SHOT_CAMERA, "--frames", frames,
              "--purposes", o.purpose, "--complexity", o.complexity, "--imageWidth", str(o.width),
              "--colorCorrectionMode", "sRGB",
-             "--sessionLayer", self.session_path(version).replace("\\", "/")]
-        if o.light in ("scene", "dome"):
-            a.append("--disableCameraLight")
+             "--sessionLayer", self.session_path(version).replace("\\", "/"), "--disableCameraLight"]
         if self.extra_args.strip():
             a += split_args(self.extra_args)
         a += [self.shot.path.replace("\\", "/"), self.outputs(version)[0]]
@@ -601,8 +599,7 @@ class Job:
 
     def write_session(self, version):
         """The clay: one grey UsdPreviewSurface bound on /World, stronger than every binding below it. Lit by
-        the dome work light or the camera light only, /World/Lighting is switched off too, and the dome gets
-        its white texture beside the layer. It is a session layer, so it belongs to this render alone and no
+        the dome work light, /World/Lighting is switched off too, and the dome gets its sky beside the layer. It is a session layer, so it belongs to this render alone and no
         published file changes."""
         folder = self.folder(version)
         os.makedirs(folder, exist_ok=True)
@@ -610,7 +607,7 @@ class Job:
         if light == "dome":
             write_worklight_hdr(os.path.join(folder, WORKLIGHT))
         with open(self.session_path(version), "w", encoding="utf-8") as f:
-            f.write(clay_session_layer(scene_lights=light in ("scene", "both"), dome=light == "dome"))
+            f.write(clay_session_layer(scene_lights=light == "scene", dome=light == "dome"))
 
     def movie_command(self, version, list_path, frame_count):
         """ffmpeg reading the frames through a concat list, so a stepped range plays at the right speed.

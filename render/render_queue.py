@@ -1,9 +1,9 @@
-"""Render queue: render fragment-pipeline shots on this machine, with Karma (husk) or a Storm greybox
-(usdrecord), and turn a greybox into an MP4 (ffmpeg).
+"""Render queue: render fragment-pipeline shots on this machine, with Karma (husk) or as a greybox (Storm,
+through usdrecord), and turn a greybox into an MP4 (ffmpeg).
 
 Pick shots, pick how to render them, and queue them. Each job renders into its own version folder under
-$OUTPUT with a manifest beside the frames, as the vault's Render output spec says. The logic lives in
-husk_job.py; this file is the window.
+$OUTPUT with a manifest beside the frames, as the vault's Render output spec says. A greybox shows a live
+preview of one frame while you set it up. The logic lives in husk_job.py; this file is the window.
 
     python render_queue.py [project root or shot file]
 """
@@ -11,13 +11,15 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 
 from PySide6.QtCore import QObject, QProcess, QProcessEnvironment, QSettings, Qt, QTimer, Signal
-from PySide6.QtGui import QAction, QColor, QFontDatabase, QKeySequence
-from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox, QFileDialog, QFormLayout,
-                               QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMainWindow, QMessageBox,
-                               QPlainTextEdit, QProgressBar, QPushButton, QSpinBox, QSplitter, QTableWidget,
-                               QTableWidgetItem, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
+from PySide6.QtGui import QAction, QColor, QFontDatabase, QKeySequence, QPixmap
+from PySide6.QtWidgets import (QAbstractItemView, QApplication, QButtonGroup, QCheckBox, QComboBox, QDialog,
+                               QDialogButtonBox, QFileDialog, QFormLayout, QFrame, QHBoxLayout, QHeaderView, QLabel,
+                               QLineEdit, QMainWindow, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton,
+                               QSizePolicy, QSlider, QSpinBox, QSplitter, QTableWidget, QTableWidgetItem, QToolButton,
+                               QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -29,10 +31,16 @@ try:                                                   # the workbench's look, w
 except Exception:                                      # noqa: BLE001
     theme = None
 
-ERR, WARN, OK, DIM = "#ff453a", "#ffd60a", "#30d158", "#98989f"
-EMBREE = "embree"                     # the renderer menu's Embree entry: a greybox through usdrecord's Embree
-STATUS_COLOUR = {"queued": DIM, "running": "#0a84ff", "encoding": "#64d2ff", "done": OK, "failed": ERR,
+ERR, WARN, OK, DIM, ACCENT = "#ff453a", "#ffd60a", "#30d158", "#98989f", "#0a84ff"
+STATUS_COLOUR = {"queued": DIM, "running": ACCENT, "encoding": "#64d2ff", "done": OK, "failed": ERR,
                  "stopped": WARN}
+PREVIEW_WIDTH = 640                   # the greybox preview renders this wide, whatever the job's size
+SEGMENT_CSS = f"""
+QPushButton[segment="true"] {{ padding: 4px 14px; border-radius: 0; }}
+QPushButton[segment="true"][first="true"] {{ border-top-left-radius: 6px; border-bottom-left-radius: 6px; }}
+QPushButton[segment="true"][last="true"] {{ border-top-right-radius: 6px; border-bottom-right-radius: 6px; }}
+QPushButton[segment="true"]:checked {{ background: {ACCENT}; color: white; }}
+"""
 
 
 def mono():
@@ -51,15 +59,93 @@ def section(text):
     return lab
 
 
+def dim(text=""):
+    lab = QLabel(text, wordWrap=True)
+    lab.setStyleSheet(f"color:{DIM};")
+    return lab
+
+
+class Segmented(QWidget):
+    """A row of buttons where exactly one is on: the conventional control for two or three choices."""
+
+    changed = Signal(object)
+
+    def __init__(self, choices, parent=None):
+        super().__init__(parent)
+        self.group = QButtonGroup(self, exclusive=True)
+        lay = QHBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(0)
+        self.buttons = {}
+        for i, (label, data) in enumerate(choices):
+            b = QPushButton(label, checkable=True)
+            b.setProperty("segment", True)
+            b.setProperty("first", i == 0)
+            b.setProperty("last", i == len(choices) - 1)
+            b.setStyleSheet(SEGMENT_CSS)
+            self.group.addButton(b)
+            self.buttons[data] = b
+            lay.addWidget(b)
+            b.toggled.connect(lambda on, d=data: on and self.changed.emit(d))
+        lay.addStretch()
+        next(iter(self.buttons.values())).setChecked(True)
+
+    def value(self):
+        return next(d for d, b in self.buttons.items() if b.isChecked())
+
+    def set_value(self, data):
+        if data in self.buttons:
+            self.buttons[data].setChecked(True)
+
+
 class VersionSpin(QSpinBox):
-    """v001, not v1."""
+    """A version: 0 means the next free one, shown with the number it will be."""
+
+    def __init__(self, **kw):
+        super().__init__(minimum=0, maximum=999, **kw)
+        self.next_free = 1
 
     def textFromValue(self, v):
-        return f"v{v:03d}"
+        return f"Next free (v{self.next_free:03d})" if v == 0 else f"v{v:03d}"
 
     def valueFromText(self, text):
+        if text.lower().startswith("next"):
+            return 0
         digits = "".join(c for c in text if c.isdigit())
-        return int(digits) if digits else 1
+        return int(digits) if digits else 0
+
+    def set_next_free(self, v):
+        self.next_free = v
+        self.lineEdit().setText(self.textFromValue(self.value()))
+
+
+class Collapsible(QWidget):
+    """A header you click to show or hide what's under it."""
+
+    def __init__(self, title, body, open_=False, parent=None):
+        super().__init__(parent)
+        self.toggle = QToolButton(text=title, checkable=True, checked=open_)
+        self.toggle.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+        self.toggle.setArrowType(Qt.DownArrow if open_ else Qt.RightArrow)
+        self.toggle.setStyleSheet("QToolButton { border: none; color: %s; font-weight: 600; }" % DIM)
+        self.body = body
+        body.setVisible(open_)
+        self.toggle.toggled.connect(self._toggled)
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.addWidget(self.toggle)
+        lay.addWidget(body)
+
+    def _toggled(self, on):
+        self.toggle.setArrowType(Qt.DownArrow if on else Qt.RightArrow)
+        self.body.setVisible(on)
+
+
+def readable(name):
+    """A filename with its frame token as ####, however the renderer spells it."""
+    for token in hj.FRAME_TOKEN.values():
+        name = name.replace(token, "####")
+    return name
 
 
 def open_folder(path):
@@ -274,6 +360,168 @@ class Runner(QObject):
             QTimer.singleShot(0, self._next)
 
 
+# ------------------------------------------------------------------------------------------- preview
+class GreyboxPreview(QWidget):
+    """One frame of the greybox, rendered by the same usdrecord path as the real render, small, and again
+    whenever what it depends on changes. A request that arrives while one renders replaces the next one."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.image = QLabel(alignment=Qt.AlignCenter)
+        self.image.setMinimumHeight(180)
+        self.image.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        self.image.setStyleSheet("background: #0e0e10; border-radius: 6px;")
+        self.slider = QSlider(Qt.Horizontal)
+        self.frame_spin = QSpinBox(minimum=-100000, maximum=1000000)
+        self.slider.valueChanged.connect(self.frame_spin.setValue)
+        self.frame_spin.valueChanged.connect(self.slider.setValue)
+        self.status = dim()
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.addWidget(self.image, 1)
+        row = QHBoxLayout()
+        row.addWidget(QLabel("Frame"))
+        row.addWidget(self.slider, 1)
+        row.addWidget(self.frame_spin)
+        lay.addLayout(row)
+        lay.addWidget(self.status)
+        self.pixmap = None
+        self.proc = None
+        self.pending = None
+        self.running_job = None
+        self.started = 0.0
+        self.timer = QTimer(self, singleShot=True, interval=350, timeout=self._start)
+
+    def frame(self):
+        return self.frame_spin.value()
+
+    def set_range(self, start, end):
+        keep = self.frame()
+        for w in (self.slider, self.frame_spin):
+            w.blockSignals(True)
+            w.setRange(int(start), int(end))
+        v = keep if start <= keep <= end else int(start)
+        self.slider.setValue(v)
+        self.frame_spin.setValue(v)
+        for w in (self.slider, self.frame_spin):
+            w.blockSignals(False)
+
+    def clear(self, message=""):
+        self.pending = None
+        self.timer.stop()
+        self.image.clear()
+        self.pixmap = None
+        self.image.setText(message)
+        self.status.setText("")
+
+    def request(self, job):
+        """Render this one-frame job soon, replacing any request not started yet."""
+        self.pending = job
+        self.timer.start()
+
+    def _start(self):
+        if self.pending is None:
+            return
+        if self.proc and self.proc.state() != QProcess.NotRunning:
+            self.timer.start()                         # let the one running finish, then take the newest
+            return
+        job, self.pending = self.pending, None
+        try:
+            os.makedirs(job.test_dir, exist_ok=True)
+            for n in os.listdir(job.test_dir):
+                if n.endswith(".png"):
+                    os.remove(os.path.join(job.test_dir, n))
+            job.write_session(1)
+        except OSError as e:
+            self.status.setText(f"<span style='color:{ERR}'>Could not prepare the preview: {e}</span>")
+            return
+        prog, args = job.program(1)
+        env = QProcessEnvironment()
+        for k, v in job.environment(os.environ, 1).items():
+            env.insert(k, v)
+        p = QProcess(self)
+        p.setProgram(prog)
+        p.setArguments(args)
+        p.setProcessEnvironment(env)
+        p.setProcessChannelMode(QProcess.MergedChannels)
+        p.finished.connect(lambda code, st, p=p, job=job: self._done(p, job, code, st))
+        p.errorOccurred.connect(lambda err, p=p, job=job: err == QProcess.FailedToStart and
+                                self._done(p, job, -1, QProcess.CrashExit))
+        self.proc, self.running_job, self.started = p, job, time.monotonic()
+        self.status.setText(f"Rendering frame {job.start}…")
+        p.start()
+
+    def _done(self, p, job, code, exit_status):
+        if p is not self.proc:
+            return
+        self.proc = None
+        out = bytes(p.readAllStandardOutput()).decode("utf-8", errors="replace").strip()
+        path = job.outputs(1)[0].replace(hj.FRAME_TOKEN[hj.STORM], f"{job.start:04d}")
+        if exit_status == QProcess.NormalExit and code == 0 and os.path.isfile(path):
+            self.pixmap = QPixmap(path)
+            self._show()
+            self.status.setText(f"Frame {job.start} · {time.monotonic() - self.started:.1f} s · "
+                                f"{PREVIEW_WIDTH} px preview")
+        else:
+            last = out.splitlines()[-1] if out else f"exit code {code}"
+            self.status.setText(f"<span style='color:{ERR}'>The preview didn't render: {last}</span>")
+        if self.pending is not None:
+            self.timer.start()
+
+    def _show(self):
+        if self.pixmap and not self.pixmap.isNull():
+            self.image.setPixmap(self.pixmap.scaled(self.image.size(), Qt.KeepAspectRatio, Qt.SmoothTransformation))
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        self._show()
+
+    def stop(self):
+        self.pending = None
+        self.timer.stop()
+        if self.proc and self.proc.state() != QProcess.NotRunning:
+            self.proc.kill()
+            self.proc.waitForFinished(3000)
+
+
+# ---------------------------------------------------------------------------------------------- tools
+class ToolsDialog(QDialog):
+    """Where husk, usdrecord and ffmpeg are. Each is found by itself; this is for when it isn't."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Tools")
+        self.setMinimumWidth(620)
+        self.combos = {}
+        form = QFormLayout()
+        for key, what in (("husk", "Karma renders (Houdini's bin folder)"),
+                          ("usdrecord", "greyboxes (the workbench's viewport environment)"),
+                          ("ffmpeg", "greybox movies (the workbench's viewport environment)")):
+            c = QComboBox(editable=True)
+            c.setInsertPolicy(QComboBox.NoInsert)
+            c.lineEdit().setPlaceholderText(f"{key}, for {what}")
+            b = QPushButton("Browse…", clicked=lambda _=False, c=c, k=key: self._browse(c, k))
+            row = QHBoxLayout()
+            row.addWidget(c, 1)
+            row.addWidget(b)
+            form.addRow(key, row)
+            self.combos[key] = c
+        self.note = dim("Each is found by itself: husk in $HFS, your Steam libraries or SideFX installs; usdrecord and "
+                        "ffmpeg in the workbench's viewport environment or on PATH. Pick another one here if needed.")
+        buttons = QDialogButtonBox(QDialogButtonBox.Close)
+        buttons.rejected.connect(self.accept)
+        lay = QVBoxLayout(self)
+        lay.addLayout(form)
+        lay.addWidget(self.note)
+        lay.addWidget(buttons)
+
+    def _browse(self, combo, name):
+        f, _ = QFileDialog.getOpenFileName(self, name, os.path.dirname(combo.currentText()),
+                                           f"{name} ({name}.exe {name}.cmd {name} {name}.py);;All files (*)")
+        if f:
+            combo.setCurrentText(f)
+
+
 # -------------------------------------------------------------------------------------------- window
 class Window(QMainWindow):
     def __init__(self, start_path=None, settings=None):
@@ -283,164 +531,169 @@ class Window(QMainWindow):
         self.project_root = None
         self.shots = []
         self.info_cache = {}
-        self.renderers = None                          # what usdrecord offers, once asked; None: not known
-        self.probe = None
+        self.building = True
         self.runner = Runner(self)
         self.runner.changed.connect(self._job_changed)
         self.runner.log.connect(self._log)
         self.runner.idle.connect(self._update_buttons)
+        self.tools = ToolsDialog(self)
+        self.husk_combo = self.tools.combos["husk"]
+        self.usdrecord_combo = self.tools.combos["usdrecord"]
+        self.ffmpeg_combo = self.tools.combos["ffmpeg"]
         self._build()
         self._restore(start_path)
+        self.building = False
+        self._shot_selected()
 
     # ---------------------------------------------------------------- layout
     def _build(self):
         # left: where things are, and the shots
-        self.project_edit = QLineEdit(placeholderText="Project root (the folder with fragment_types.json)")
+        self.project_edit = QLineEdit(placeholderText="The folder with fragment_types.json")
         self.project_edit.editingFinished.connect(lambda: self.set_project(self.project_edit.text()))
-        pb = QPushButton("Browse…", clicked=self._browse_project)
         self.output_edit = QLineEdit(placeholderText="$OUTPUT: where frames go")
         self.output_edit.editingFinished.connect(self._output_changed)
-        ob = QPushButton("Browse…", clicked=self._browse_output)
-        self.husk_combo = self._tool_combo("husk executable (Karma)")
-        self.usdrecord_combo = self._tool_combo("usdrecord (Storm greybox)")
-        self.ffmpeg_combo = self._tool_combo("ffmpeg (greybox movies)")
-        hb = QPushButton("Browse…", clicked=lambda: self._browse_tool(self.husk_combo, "husk"))
-        ub = QPushButton("Browse…", clicked=lambda: self._browse_tool(self.usdrecord_combo, "usdrecord"))
-        fb = QPushButton("Browse…", clicked=lambda: self._browse_tool(self.ffmpeg_combo, "ffmpeg"))
-        self.husk_note = QLabel(wordWrap=True)
-        self.husk_note.setStyleSheet(f"color:{DIM};")
-
         self.tree = QTreeWidget()
         self.tree.setHeaderLabels(["Shot", "Frames", "fps"])
         self.tree.setSelectionMode(QAbstractItemView.ExtendedSelection)
         self.tree.header().setSectionResizeMode(0, QHeaderView.Stretch)
         self.tree.itemSelectionChanged.connect(self._shot_selected)
-        rb = QPushButton("Refresh", clicked=self.refresh)
+        self.tools_note = QLabel(wordWrap=True, openExternalLinks=False)
+        self.tools_note.linkActivated.connect(lambda _: self.tools.exec())
 
         left = QWidget()
         lv = QVBoxLayout(left)
-        lv.setContentsMargins(8, 8, 4, 8)
-        for title, widget, button in (("Project", self.project_edit, pb), ("Output root", self.output_edit, ob)):
+        lv.setContentsMargins(10, 8, 4, 8)
+        for title, edit, browse in (("Project", self.project_edit, self._browse_project),
+                                    ("Output", self.output_edit, self._browse_output)):
             lv.addWidget(section(title))
             row = QHBoxLayout()
-            row.addWidget(widget, 1)
-            row.addWidget(button)
+            row.addWidget(edit, 1)
+            row.addWidget(QPushButton("Browse…", clicked=browse))
             lv.addLayout(row)
-        lv.addWidget(section("Tools"))
-        tools = QFormLayout()
-        for title, widget, button in (("husk", self.husk_combo, hb), ("usdrecord", self.usdrecord_combo, ub),
-                                      ("ffmpeg", self.ffmpeg_combo, fb)):
-            row = QHBoxLayout()
-            row.addWidget(widget, 1)
-            row.addWidget(button)
-            tools.addRow(title, row)
-        lv.addLayout(tools)
-        lv.addWidget(self.husk_note)
         head = QHBoxLayout()
         head.addWidget(section("Shots"))
         head.addStretch()
-        head.addWidget(rb)
+        head.addWidget(QPushButton("Refresh", clicked=self.refresh, toolTip="Read the shots again (F5)"))
         lv.addLayout(head)
         lv.addWidget(self.tree, 1)
+        foot = QHBoxLayout()
+        foot.addWidget(self.tools_note, 1)
+        foot.addWidget(QPushButton("Tools…", clicked=self.tools.exec,
+                                   toolTip="Where husk, usdrecord and ffmpeg are"))
+        lv.addLayout(foot)
 
         # right: what to render
         self.shot_label = QLabel(wordWrap=True)
         self.problems = QLabel(wordWrap=True)
-        self.renderer_combo = QComboBox()
-        self.renderer_combo.addItem("Karma (husk)", hj.KARMA)
-        self.renderer_combo.addItem("Storm greybox (usdrecord)", hj.STORM)
-        self.renderer_combo.addItem("Embree greybox (usdrecord)", EMBREE)
-        self.renderer_combo.currentIndexChanged.connect(self._renderer_changed)
+        self.renderer = Segmented([("Karma", hj.KARMA), ("Greybox", hj.STORM)])
+        self.renderer.changed.connect(self._renderer_changed)
+
         self.settings_combo = QComboBox()
-        self.settings_combo.currentIndexChanged.connect(self._update_preview)
-        self.purpose_combo = QComboBox()
-        self.purpose_combo.addItem("Proxies", "proxy")
-        self.purpose_combo.addItem("Render geometry", "render")
-        self.light_combo = QComboBox()
-        self.light_combo.addItem("Dome work light", "dome")
-        self.light_combo.addItem("The shot's lights", "scene")
-        self.light_combo.addItem("Camera light only", "camera")
-        self.light_combo.addItem("The shot's lights and a camera light", "both")
-        self.width_spin = QSpinBox(minimum=128, maximum=8192, singleStep=64, suffix=" px wide")
-        self.width_spin.setValue(1280)
-        self.complexity_combo = QComboBox()
-        for c in ("low", "medium", "high", "veryhigh"):
-            self.complexity_combo.addItem(c, c)
+        self.settings_combo.currentIndexChanged.connect(self._update_summary)
+        self.settings_info = dim()
+        self.light = Segmented([("Dome work light", "dome"), ("The shot's lights", "scene")])
+        self.light.changed.connect(self._greybox_changed)
+        self.size_combo = QComboBox()
+        for w in hj.SIZES:
+            self.size_combo.addItem(str(w), w)
+        self.size_combo.setCurrentIndex(hj.SIZES.index(1920))
+        self.size_combo.setMinimumWidth(160)
+        self.size_combo.currentIndexChanged.connect(self._update_summary)
+        self.proxies_check = QCheckBox("Draw proxies instead of render geometry (faster)")
+        self.proxies_check.toggled.connect(self._greybox_changed)
         self.movie_check = QCheckBox("Make an MP4 when the frames are done", checked=True)
-        for w in (self.purpose_combo, self.light_combo, self.complexity_combo):
-            w.currentIndexChanged.connect(self._update_preview)
-        self.width_spin.valueChanged.connect(self._update_preview)
-        self.movie_check.toggled.connect(self._update_preview)
-        self.settings_info = QLabel(wordWrap=True, alignment=Qt.AlignLeft | Qt.AlignTop)
-        self.settings_info.setStyleSheet(f"color:{DIM};")
-        self.use_range = QCheckBox("The shot's range", checked=True, toggled=self._range_toggled)
-        self.start_spin, self.end_spin, self.step_spin = (QSpinBox(), QSpinBox(), QSpinBox())
+        self.movie_check.toggled.connect(self._update_summary)
+
+        self.use_range = QCheckBox("Shot range", checked=True, toggled=self._range_toggled)
+        self.start_spin, self.end_spin = QSpinBox(), QSpinBox()
         for s in (self.start_spin, self.end_spin):
             s.setRange(-100000, 1000000)
-        self.step_spin.setRange(1, 1000)
-        for s in (self.start_spin, self.end_spin, self.step_spin):
-            s.valueChanged.connect(self._update_preview)
-        self.auto_version = QCheckBox("Next free", checked=True, toggled=self._version_toggled)
-        self.version_spin = VersionSpin(minimum=1, maximum=999, enabled=False)
-        self.version_spin.valueChanged.connect(self._update_preview)
+            s.setEnabled(False)
+            s.valueChanged.connect(self._frames_changed)
+        self.step_spin = QSpinBox(minimum=1, maximum=1000, prefix="every ", suffix=" frames",
+                                  specialValueText="every frame", toolTip="Render every Nth frame")
+        self.step_spin.valueChanged.connect(self._frames_changed)
+        self.version_spin = VersionSpin()
+        self.version_spin.setMinimumWidth(160)
+        self.version_spin.valueChanged.connect(self._update_summary)
+
         self.engine_combo = QComboBox()
         self.engine_combo.addItem("From the render settings", "")
         self.engine_combo.addItem("XPU", "xpu")
         self.engine_combo.addItem("CPU", "cpu")
-        self.engine_combo.currentIndexChanged.connect(self._update_preview)
-        self.skip_check = QCheckBox("Skip frames already on disk (resume into a version)")
-        self.skip_check.toggled.connect(self._update_preview)
-        self.extra_edit = QLineEdit(placeholderText="Extra husk arguments, e.g. --res 960 540 -p 16")
-        self.extra_edit.textChanged.connect(self._update_preview)
-        self.preview = QPlainTextEdit(readOnly=True)
-        self.preview.setFont(mono())
-        self.preview.setLineWrapMode(QPlainTextEdit.WidgetWidth)
+        self.engine_combo.currentIndexChanged.connect(self._update_summary)
+        self.skip_check = QCheckBox("Skip frames already on disk (resume a version)")
+        self.skip_check.toggled.connect(self._update_summary)
+        self.extra_edit = QLineEdit()
+        self.extra_edit.textChanged.connect(self._update_summary)
+
+        self.preview = GreyboxPreview()
+        self.preview.frame_spin.valueChanged.connect(self._greybox_changed)
+        self.summary = QLabel(wordWrap=True, textInteractionFlags=Qt.TextSelectableByMouse)
+        self.command = QPlainTextEdit(readOnly=True)
+        self.command.setFont(mono())
+        self.command.setMaximumHeight(90)
 
         self.test_btn = QPushButton("Test frame", clicked=self._test_frame,
-                                    toolTip="Render the first frame of the current shot into a temporary folder,\n"
+                                    toolTip="Render the shot's first frame into a temporary folder,\n"
                                             "to check that husk starts and is licensed.")
         self.add_btn = QPushButton("Add to queue", clicked=lambda: self._add(start=False))
         self.render_btn = QPushButton("Render", clicked=lambda: self._add(start=True))
         self.render_btn.setDefault(True)
 
-        right = QWidget()
-        rv = QVBoxLayout(right)
-        rv.setContentsMargins(4, 8, 8, 8)
-        rv.addWidget(section("Shot"))
-        rv.addWidget(self.shot_label)
-        rv.addWidget(self.problems)
-        rv.addWidget(section("Render"))
         form = QFormLayout()
+        form.setLabelAlignment(Qt.AlignRight | Qt.AlignVCenter)
         self.form = form
-        form.addRow("Renderer", self.renderer_combo)
+        form.addRow("Renderer", self.renderer)
         form.addRow("Settings", self.settings_combo)
         form.addRow("", self.settings_info)
-        form.addRow("Geometry", self.purpose_combo)
-        form.addRow("Light", self.light_combo)
-        form.addRow("Size", self.width_spin)
-        form.addRow("Complexity", self.complexity_combo)
+        form.addRow("Light", self.light)
+        form.addRow("Size", self._left(self.size_combo))
+        form.addRow("", self.proxies_check)
         form.addRow("", self.movie_check)
         frames = QHBoxLayout()
         frames.addWidget(self.use_range)
-        for lab, w in (("from", self.start_spin), ("to", self.end_spin), ("step", self.step_spin)):
-            frames.addWidget(QLabel(lab))
-            frames.addWidget(w)
+        frames.addWidget(self.start_spin)
+        frames.addWidget(QLabel("–"))
+        frames.addWidget(self.end_spin)
+        frames.addWidget(self.step_spin)
         frames.addStretch()
         form.addRow("Frames", frames)
-        ver = QHBoxLayout()
-        ver.addWidget(self.auto_version)
-        ver.addWidget(self.version_spin)
-        ver.addStretch()
-        form.addRow("Version", ver)
-        form.addRow("Engine", self.engine_combo)
-        form.addRow("", self.skip_check)
-        form.addRow("Extra", self.extra_edit)
+        form.addRow("Version", self._left(self.version_spin))
+
+        adv = QWidget()
+        af = QFormLayout(adv)
+        af.setContentsMargins(0, 0, 0, 0)
+        af.setLabelAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        af.addRow("Engine", self.engine_combo)
+        af.addRow("", self.skip_check)
+        af.addRow("Arguments", self.extra_edit)
+        self.adv_form = af
+        self.advanced = Collapsible("Advanced", adv)
+        cmd = QWidget()
+        cl = QVBoxLayout(cmd)
+        cl.setContentsMargins(0, 0, 0, 0)
+        cl.addWidget(self.command)
+        self.command_box = Collapsible("Command", cmd)
+
+        right = QWidget()
+        rv = QVBoxLayout(right)
+        rv.setContentsMargins(6, 8, 10, 8)
+        rv.addWidget(section("Shot"))
+        rv.addWidget(self.shot_label)
+        rv.addWidget(self.problems)
+        rv.addSpacing(4)
         rv.addLayout(form)
-        self.karma_rows = [self.settings_combo, self.settings_info, self.engine_combo, self.skip_check]
-        self.storm_rows = [self.purpose_combo, self.light_combo, self.width_spin, self.complexity_combo,
-                           self.movie_check]
-        rv.addWidget(section("Output and command"))
+        rv.addWidget(self.advanced)
         rv.addWidget(self.preview, 1)
+        self.spacer = QWidget()
+        self.spacer.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Expanding)
+        rv.addWidget(self.spacer, 1)
+        line = QFrame(frameShape=QFrame.HLine)
+        line.setStyleSheet("color: #2e2e32;")
+        rv.addWidget(line)
+        rv.addWidget(self.summary)
+        rv.addWidget(self.command_box)
         buttons = QHBoxLayout()
         buttons.addWidget(self.test_btn)
         buttons.addStretch()
@@ -450,7 +703,7 @@ class Window(QMainWindow):
 
         # bottom: the queue and the log
         self.table = QTableWidget(0, 6)
-        self.table.setHorizontalHeaderLabels(["Shot", "Settings", "Frames", "Version", "Status", "Progress"])
+        self.table.setHorizontalHeaderLabels(["Shot", "Render", "Frames", "Version", "Status", "Progress"])
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.table.verticalHeader().hide()
@@ -468,7 +721,7 @@ class Window(QMainWindow):
 
         queue = QWidget()
         qv = QVBoxLayout(queue)
-        qv.setContentsMargins(8, 4, 8, 8)
+        qv.setContentsMargins(10, 4, 6, 8)
         qh = QHBoxLayout()
         qh.addWidget(section("Queue"))
         qh.addStretch()
@@ -478,54 +731,74 @@ class Window(QMainWindow):
         qv.addWidget(self.table)
         logw = QWidget()
         lw = QVBoxLayout(logw)
-        lw.setContentsMargins(8, 4, 8, 8)
+        lw.setContentsMargins(6, 4, 10, 8)
         lw.addWidget(section("Log"))
         lw.addWidget(self.log_view)
 
         top = QSplitter(Qt.Horizontal)
         top.addWidget(left)
         top.addWidget(right)
-        top.setSizes([380, 620])
+        top.setSizes([360, 640])
         bottom = QSplitter(Qt.Horizontal)
         bottom.addWidget(queue)
         bottom.addWidget(logw)
-        bottom.setSizes([560, 440])
+        bottom.setSizes([600, 400])
         self.split = QSplitter(Qt.Vertical)
         self.split.addWidget(top)
         self.split.addWidget(bottom)
-        self.split.setSizes([560, 300])
+        self.split.setSizes([620, 260])
         self.setCentralWidget(self.split)
-        self.resize(1200, 860)
+        self.resize(1200, 900)
 
-        refresh = QAction("Refresh", self, shortcut=QKeySequence.Refresh, triggered=self.refresh)
-        self.addAction(refresh)
-        self._update_buttons()
+        self.addAction(QAction("Refresh", self, shortcut=QKeySequence.Refresh, triggered=self.refresh))
+
+    @staticmethod
+    def _left(widget):
+        """A control at its own width, at the left of its form row."""
+        box = QWidget()
+        lay = QHBoxLayout(box)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.addWidget(widget)
+        lay.addStretch()
+        box.setProperty("inner", widget)
+        return box
 
     def _restore(self, start_path):
-        geo = self.settings.value("geometry")
+        st = self.settings
+        geo = st.value("geometry")
         if geo is not None:
             self.restoreGeometry(geo)
-        self.output_edit.setText(self.settings.value("output", "") or os.environ.get("OUTPUT", ""))
-        for combo, key, finder in ((self.husk_combo, "husk", hj.find_husk),
-                                   (self.usdrecord_combo, "usdrecord", hj.find_usdrecord),
-                                   (self.ffmpeg_combo, "ffmpeg", hj.find_ffmpeg)):
+        self.output_edit.setText(st.value("output", "") or os.environ.get("OUTPUT", ""))
+        for key, finder in (("husk", hj.find_husk), ("usdrecord", hj.find_usdrecord), ("ffmpeg", hj.find_ffmpeg)):
+            combo = self.tools.combos[key]
             found = finder()
-            saved = self.settings.value(key, "")
+            saved = st.value(key, "")
             for p in found:
                 combo.addItem(p)
             if saved and saved not in found:
                 combo.insertItem(0, saved)
             combo.setCurrentText(saved or (found[0] if found else ""))
             combo.currentTextChanged.connect(lambda text, k=key: self._tool_changed(k, text))
-        self._restore_options()
-        self._probe_usdrecord()
-        self._tools_note()
-        pick = None
-        path = start_path or self.settings.value("project", "") or os.environ.get("PROJECT", "")
-        if start_path and os.path.isfile(start_path):
-            pick = os.path.abspath(start_path)
+        self.renderer.set_value(st.value("renderer", hj.KARMA))
+        light = st.value("storm_light", "dome")
+        self.light.set_value(light if light in hj.LIGHTS else "dome")
+        w = int(st.value("storm_width", 1920))
+        self.size_combo.setCurrentIndex(hj.SIZES.index(w) if w in hj.SIZES else hj.SIZES.index(1920))
+        self.proxies_check.setChecked(st.value("storm_purpose", "render") == "proxy")
+        self.movie_check.setChecked(st.value("storm_movie", "true") in (True, "true"))
+        self._renderer_changed()
+        pick = os.path.abspath(start_path) if start_path and os.path.isfile(start_path) else None
+        path = start_path or st.value("project", "") or os.environ.get("PROJECT", "")
         if path:
             self.set_project(path, select=pick)
+
+    def _save_options(self):
+        st = self.settings
+        st.setValue("renderer", self.renderer.value())
+        st.setValue("storm_light", self.light.value())
+        st.setValue("storm_width", self.size_combo.currentData())
+        st.setValue("storm_purpose", "proxy" if self.proxies_check.isChecked() else "render")
+        st.setValue("storm_movie", self.movie_check.isChecked())
 
     def closeEvent(self, e):
         if self.runner.running:
@@ -536,10 +809,11 @@ class Window(QMainWindow):
             self.runner.stop()
             if self.runner.proc:
                 self.runner.proc.waitForFinished(5000)
+        self.preview.stop()
         self.settings.setValue("geometry", self.saveGeometry())
         super().closeEvent(e)
 
-    # ---------------------------------------------------------------- project, output, husk
+    # ---------------------------------------------------------------- project, output, tools
     def _browse_project(self):
         d = QFileDialog.getExistingDirectory(self, "Project root", self.project_edit.text())
         if d:
@@ -551,135 +825,55 @@ class Window(QMainWindow):
             self.output_edit.setText(d)
             self._output_changed()
 
-    def _tool_combo(self, placeholder):
-        c = QComboBox(editable=True)
-        c.setInsertPolicy(QComboBox.NoInsert)
-        c.lineEdit().setPlaceholderText(placeholder)
-        return c
-
-    def _browse_tool(self, combo, name):
-        f, _ = QFileDialog.getOpenFileName(self, name, os.path.dirname(combo.currentText()),
-                                           f"{name} ({name}.exe {name}.cmd {name} {name}.py);;All files (*)")
-        if f:
-            combo.setCurrentText(f)
-
-    def _restore_options(self):
-        """The renderer and Storm options as they were last time."""
-        st = self.settings
-        for combo, key in ((self.renderer_combo, "renderer"), (self.purpose_combo, "storm_purpose"),
-                           (self.complexity_combo, "storm_complexity"), (self.light_combo, "storm_light")):
-            i = combo.findData(st.value(key, combo.currentData()))
-            combo.setCurrentIndex(max(i, 0))
-        self.width_spin.setValue(int(st.value("storm_width", 1280)))
-        self.movie_check.setChecked(st.value("storm_movie", "true") in (True, "true"))
-        self._renderer_changed()
-
-    def _save_options(self):
-        st = self.settings
-        st.setValue("renderer", self.renderer_combo.currentData())
-        st.setValue("storm_purpose", self.purpose_combo.currentData())
-        st.setValue("storm_complexity", self.complexity_combo.currentData())
-        st.setValue("storm_light", self.light_combo.currentData())
-        st.setValue("storm_width", self.width_spin.value())
-        st.setValue("storm_movie", self.movie_check.isChecked())
-
     def _output_changed(self):
         self.settings.setValue("output", self.output_edit.text().strip())
-        self._update_preview()
+        self._update_summary()
 
     def _tool_changed(self, key, text):
         self.settings.setValue(key, text.strip())
-        if key == "usdrecord":
-            self._probe_usdrecord()
         self._tools_note()
-        self._update_preview()
-
-    def _probe_usdrecord(self):
-        """Ask usdrecord which renderers it has (its --help lists them), in the background, so a renderer this
-        OpenUSD build lacks, such as Embree, can't be picked."""
-        if self.probe and self.probe.state() != QProcess.NotRunning:
-            self.probe.kill()
-        self.renderers = None
-        self._apply_renderers()
-        path = self.usdrecord_combo.currentText().strip()
-        if not path or not os.path.isfile(path):
-            return
-        prog, args = hj.usdrecord_command(path, ["--help"])
-        env = QProcessEnvironment()
-        base = hj.python_env(os.environ, prog) if os.path.basename(prog).lower().startswith("python") else os.environ
-        for k, v in base.items():
-            env.insert(k, v)
-        p = QProcess(self)
-        p.setProgram(prog)
-        p.setArguments(args)
-        p.setProcessEnvironment(env)
-        p.setProcessChannelMode(QProcess.MergedChannels)
-        p.finished.connect(lambda *_: self._probed(p))
-        self.probe = p
-        p.start()
-
-    def _probed(self, p):
-        if p is not self.probe:
-            return
-        text = bytes(p.readAllStandardOutput()).decode("utf-8", errors="replace")
-        self.renderers = hj.usdrecord_renderers(text)
-        self._apply_renderers()
-
-    def embree_available(self):
-        return self.renderers is None or "Embree" in self.renderers
-
-    def _apply_renderers(self):
-        i = self.renderer_combo.findData(EMBREE)
-        item = self.renderer_combo.model().item(i) if i >= 0 else None
-        if item is None:
-            return
-        ok = self.embree_available()
-        item.setEnabled(ok)
-        item.setToolTip("" if ok else "This usdrecord has no Embree: its OpenUSD was built without it "
-                                      f"(it offers {', '.join(self.renderers or [])}).")
-        if not ok and self.renderer_combo.currentData() == EMBREE:
-            self.renderer_combo.setCurrentIndex(self.renderer_combo.findData(hj.STORM))
-            self._log("This usdrecord has no Embree, so the renderer is back on Storm greybox.")
-        self._tools_note()
+        self._update_summary()
+        self._greybox_changed()
 
     def _tools_note(self):
-        """One line per tool that needs attention, for the renderer in use."""
+        """A line on the left only when the renderer in use is missing a tool, with a link to Tools."""
         storm = self._storm()
         husk = self.husk_combo.currentText().strip()
         rec = self.usdrecord_combo.currentText().strip()
         ff = self.ffmpeg_combo.currentText().strip()
-        lines = []
-        if not storm:
-            if not husk:
-                lines.append(f"<span style='color:{ERR}'>No husk found. Browse to husk.exe in your Houdini's "
-                             f"bin folder.</span>")
-            elif not os.path.isfile(husk):
-                lines.append(f"<span style='color:{ERR}'>husk: that file doesn't exist.</span>")
-            elif hj.is_steam(husk):
-                lines.append("Steam edition: Steam must be running and signed in. Run Test frame first.")
-        else:
-            if not rec or not os.path.isfile(rec):
-                lines.append(f"<span style='color:{ERR}'>No usdrecord. Run workbench\\setup_viewport.bat, "
-                             f"which installs OpenUSD with Storm, and open the render queue again.</span>")
-            if self.movie_check.isChecked() and (not ff or not os.path.isfile(ff)):
-                lines.append(f"<span style='color:{WARN}'>No ffmpeg, so no movie. Run setup_viewport.bat again "
-                             f"(it installs ffmpeg), or browse to one.</span>")
-        self.husk_note.setText("<br>".join(lines))
-        self.husk_note.setVisible(bool(lines))
+        line, colour = "", ERR
+        if not storm and (not husk or not os.path.isfile(husk)):
+            line = "husk wasn't found."
+        elif not storm and hj.is_steam(husk):
+            line, colour = "Houdini from Steam: Steam must be running. Try Test frame first.", DIM
+        elif storm and (not rec or not os.path.isfile(rec)):
+            line = "usdrecord wasn't found: run workbench\\setup_viewport.bat."
+        elif storm and self.movie_check.isChecked() and (not ff or not os.path.isfile(ff)):
+            line, colour = "ffmpeg wasn't found, so no movie.", WARN
+        link = "" if colour == DIM else " <a href='tools' style='color:#409cff'>Tools…</a>"
+        self.tools_note.setText(f"<span style='color:{colour}'>{line}</span>{link}" if line else "")
 
     def _renderer_changed(self, *_):
         storm = self._storm()
-        for w in self.karma_rows:
+        for w in (self.settings_combo, self.settings_info):
             self.form.setRowVisible(w, not storm)
-        for w in self.storm_rows:
+        for w in (self.light, self.size_combo.parentWidget(), self.proxies_check, self.movie_check):
             self.form.setRowVisible(w, storm)
-        if hasattr(self, "tree"):
-            self._shot_selected()                      # the shot's problems depend on the renderer
-        self.extra_edit.setPlaceholderText("Extra usdrecord arguments, e.g. --enableDomeLightVisibility" if storm
+        for w in (self.engine_combo, self.skip_check):
+            self.adv_form.setRowVisible(w, not storm)
+        self.extra_edit.setPlaceholderText("Extra usdrecord arguments" if storm
                                            else "Extra husk arguments, e.g. --res 960 540 -p 16")
+        self.preview.setVisible(storm)
+        self.spacer.setVisible(not storm)
+        self.test_btn.setVisible(not storm)
         self._tools_note()
-        self._update_preview()
+        if not self.building:
+            self._shot_selected()                      # the shot's problems depend on the renderer
 
+    def _storm(self):
+        return self.renderer.value() == hj.STORM
+
+    # ---------------------------------------------------------------- shots
     def set_project(self, path, select=None):
         path = (path or "").strip()
         if not path:
@@ -702,6 +896,7 @@ class Window(QMainWindow):
         keep = select and [select] or [s.path for s in self.selected_shots()]
         self.info_cache.clear()
         self.shots = hj.list_shots(self.project_root)
+        self.tree.blockSignals(True)
         self.tree.clear()
         folders = {s.folder for s in self.shots}
         groups = {}
@@ -718,21 +913,20 @@ class Window(QMainWindow):
                 it.setForeground(1, QColor(WARN))
             if os.path.normcase(s.path) in {os.path.normcase(k) for k in keep}:
                 it.setSelected(True)
+                self.tree.setCurrentItem(it)
+        self.tree.blockSignals(False)
         if not self.shots:
             self._log(f"No shots under {os.path.join(self.project_root, 'content', '*', 'shots')}.")
         self._shot_selected()
 
-    # ---------------------------------------------------------------- selection and preview
     def selected_shots(self):
         return [it.data(0, Qt.UserRole) for it in self.tree.selectedItems() if it.data(0, Qt.UserRole)]
 
     def current_shot(self):
         it = self.tree.currentItem()
         s = it.data(0, Qt.UserRole) if it else None
-        if s in self.selected_shots():
-            return s
         sel = self.selected_shots()
-        return sel[0] if sel else None
+        return s if s in sel else (sel[0] if sel else None)
 
     def info(self, shot):
         if shot.path not in self.info_cache:
@@ -743,37 +937,48 @@ class Window(QMainWindow):
         return self.info_cache[shot.path]
 
     def _shot_selected(self):
+        if self.building:
+            return
         shot = self.current_shot()
         sel = self.selected_shots()
         keep = self.settings_combo.currentText()
         self.settings_combo.blockSignals(True)
         self.settings_combo.clear()
         if not shot:
-            self.shot_label.setText(f"<span style='color:{DIM}'>Select one or more shots.</span>")
+            self.shot_label.setText(f"<span style='color:{DIM}'>Select one or more shots on the left.</span>")
             self.problems.setText("")
         else:
             info = self.info(shot)
-            more = f" (and {len(sel) - 1} more selected)" if len(sel) > 1 else ""
-            rng = f"{shot.start:g}–{shot.end:g}" if shot.start is not None else "no frame range in the shot"
-            self.shot_label.setText(f"<b>{shot.name}</b>{more}<br><span style='color:{DIM}'>{shot.rel}"
-                                    f" · {rng}</span>")
-            renderer = hj.STORM if self._storm() else hj.KARMA
-            lines = [f"<span style='color:{ERR}'>✕ {p}</span>" for p in info.problems_for(renderer)]
-            if info.camera_ok:
-                lines.insert(0, f"<span style='color:{OK}'>✓ Camera at {hj.SHOT_CAMERA}</span>")
-            self.problems.setText("<br>".join(lines))
+            more = f"  <span style='color:{DIM}'>and {len(sel) - 1} more</span>" if len(sel) > 1 else ""
+            rng = f"{shot.start:g}–{shot.end:g}" if shot.start is not None else "no frame range"
+            fps = f" · {shot.fps:g} fps" if shot.fps else ""
+            self.shot_label.setText(f"<b>{shot.name}</b>{more}<br><span style='color:{DIM}'>{shot.rel} · "
+                                    f"{rng}{fps}</span>")
+            problems = info.problems_for(hj.STORM if self._storm() else hj.KARMA)
+            self.problems.setText("<br>".join(f"<span style='color:{ERR}'>✕ {p}</span>" for p in problems))
+            self.problems.setVisible(bool(problems))
             for s in info.settings:
                 self.settings_combo.addItem(s.name, s.name)
             i = self.settings_combo.findText(keep)
             self.settings_combo.setCurrentIndex(i if i >= 0 else 0)
             if self.use_range.isChecked() and shot.start is not None:
-                self._set_range(shot)
+                self._set_range(shot.start, shot.end)
+            self._size_labels(info.camera_aspect)
         self.settings_combo.blockSignals(False)
-        self.version_spin.setEnabled(not self.auto_version.isChecked() and len(sel) <= 1)
-        self._update_preview()
+        self.version_spin.setEnabled(len(sel) <= 1)
+        if len(sel) > 1:
+            self.version_spin.setValue(0)
+        self._update_summary()
+        self._preview_range()
+        self._greybox_changed()
 
-    def _set_range(self, shot):
-        for spin, v in ((self.start_spin, shot.start), (self.end_spin, shot.end)):
+    def _size_labels(self, aspect):
+        for i, w in enumerate(hj.SIZES):
+            h = hj.height_for(w, aspect)
+            self.size_combo.setItemText(i, f"{w} × {h}" if h else f"{w} wide")
+
+    def _set_range(self, start, end):
+        for spin, v in ((self.start_spin, start), (self.end_spin, end)):
             spin.blockSignals(True)
             spin.setValue(int(v))
             spin.blockSignals(False)
@@ -783,18 +988,18 @@ class Window(QMainWindow):
             s.setEnabled(not on)
         shot = self.current_shot()
         if on and shot and shot.start is not None:
-            self._set_range(shot)
-        self._update_preview()
+            self._set_range(shot.start, shot.end)
+        self._frames_changed()
 
-    def _version_toggled(self, on):
-        self.version_spin.setEnabled(not on and len(self.selected_shots()) <= 1)
-        self._update_preview()
+    def _frames_changed(self, *_):
+        self._update_summary()
+        self._preview_range()
 
-    def _storm(self):
-        """True for either greybox: both run usdrecord, with Storm or with Embree."""
-        return self.renderer_combo.currentData() in (hj.STORM, EMBREE)
+    def _preview_range(self):
+        self.preview.set_range(self.start_spin.value(), max(self.start_spin.value(), self.end_spin.value()))
 
-    def _make_job(self, shot, settings_name, test=False):
+    # ---------------------------------------------------------------- jobs
+    def _make_job(self, shot, settings_name, test=False, preview=False):
         storm = self._storm()
         info = self.info(shot)
         settings = None
@@ -808,7 +1013,7 @@ class Window(QMainWindow):
             return None, f"{shot.name} has no camera at {hj.SHOT_CAMERA}."
         if self.use_range.isChecked():
             if shot.start is None or shot.end is None:
-                return None, f"{shot.name} has no frame range: set it in the workbench, or untick the shot's range."
+                return None, f"{shot.name} has no frame range: set it in the workbench, or untick Shot range."
             start, end = shot.start, shot.end
         else:
             start, end = self.start_spin.value(), self.end_spin.value()
@@ -817,75 +1022,90 @@ class Window(QMainWindow):
         exe = (self.usdrecord_combo if storm else self.husk_combo).currentText().strip()
         output = self.output_edit.text().strip()
         if not exe or not os.path.isfile(exe):
-            return None, "Pick usdrecord first (Tools, on the left)." if storm else "Pick the husk executable first."
-        if not output and not test:
-            return None, "Pick the output root first."
-        version = None
-        if not self.auto_version.isChecked() and len(self.selected_shots()) <= 1:
-            version = self.version_spin.value()
+            return None, ("usdrecord wasn't found (Tools…)." if storm else "husk wasn't found (Tools…).")
+        if not output and not (test or preview):
+            return None, "Pick the output folder first."
+        version = self.version_spin.value() or None
+        if len(self.selected_shots()) > 1:
+            version = None
         opts = None
         if storm:
-            opts = hj.StormOptions(self.purpose_combo.currentData(), self.light_combo.currentData(),
-                                   self.width_spin.value(), self.complexity_combo.currentData(),
-                                   self.movie_check.isChecked(), self.ffmpeg_combo.currentText().strip(), shot.fps,
-                                   "Embree" if self.renderer_combo.currentData() == EMBREE else "Storm")
+            opts = hj.StormOptions("proxy" if self.proxies_check.isChecked() else "render", self.light.value(),
+                                   self.size_combo.currentData(), "low", self.movie_check.isChecked(),
+                                   self.ffmpeg_combo.currentText().strip(), shot.fps)
         job = hj.Job(shot, settings, output, exe, start, end, self.step_spin.value(), version,
                      "" if storm else self.engine_combo.currentData(), self.skip_check.isChecked(),
                      self.extra_edit.text(), hj.STORM if storm else hj.KARMA, opts)
-        if test:
-            job.start = job.end = int(start)
+        if test or preview:
+            frame = self.preview.frame() if preview else int(start)
+            job.start = job.end = frame
             job.step, job.version = 1, 1
-            job.test_dir = os.path.join(tempfile.gettempdir(), "render_queue_test", shot.name)
+            kind = "render_queue_preview" if preview else "render_queue_test"
+            job.test_dir = os.path.join(tempfile.gettempdir(), kind, shot.name)
+            if preview:
+                job.storm.width, job.storm.movie = PREVIEW_WIDTH, False
         return job, None
 
-    def _update_preview(self, *_):
-        if not hasattr(self, "karma_rows"):
-            return                                     # still building
+    def _greybox_changed(self, *_):
+        """Whatever the preview shows changed: render it again."""
+        if self.building:
+            return
         self._save_options()
+        self._update_summary()
+        if not self._storm():
+            return
         shot = self.current_shot()
+        if not shot:
+            self.preview.clear("Select a shot to see a preview.")
+            return
+        job, err = self._make_job(shot, None, preview=True)
+        if err:
+            self.preview.clear(err)
+            return
+        self.preview.request(job)
+
+    def _update_summary(self, *_):
+        if self.building:
+            return
+        self._save_options()
+        self._tools_note()
+        shot = self.current_shot()
+        sel = self.selected_shots()
         storm = self._storm()
         name = self.settings_combo.currentData()
-        if not shot or (not storm and not name):
-            self.preview.setPlainText("")
-            self.settings_info.setText("")
-            self._update_buttons()
-            return
-        s = None if storm else self.info(shot).get(name)
-        if s:
-            res = f"{s.resolution[0]}×{s.resolution[1]}" if s.resolution else "resolution not set"
-            prods = "; ".join(f"{p.name} ({', '.join(p.vars) or 'no vars'})" for p in s.products) or "no products"
-            self.settings_info.setText(f"{s.path} · {res} · camera {s.camera or 'not set'}<br>{prods}")
-        job, err = self._make_job(shot, name)
-        if err:
-            self.preview.setPlainText(err)
+        self.settings_info.setText("")
+        if shot and not storm and name:
+            s = self.info(shot).get(name)
+            if s:
+                res = f"{s.resolution[0]} × {s.resolution[1]}" if s.resolution else "resolution not set"
+                prods = ", ".join(f"{p.name} ({len(p.vars)} AOV{'s' if len(p.vars) != 1 else ''})"
+                                  for p in s.products) or "no products"
+                self.settings_info.setText(f"{res} · {prods}")
+        job, err = self._make_job(shot, name) if shot and (storm or name) else (None, "")
+        if not job:
+            self.summary.setText(f"<span style='color:{ERR}'>{err}</span>" if err else "")
+            self.command.setPlainText("")
         else:
             v = job.resolved_version()
-            if self.auto_version.isChecked():
-                self.version_spin.blockSignals(True)
-                self.version_spin.setValue(v)
-                self.version_spin.blockSignals(False)
+            self.version_spin.set_next_free(hj.next_version(self.output_root(), shot) if self.output_root() else 1)
             folder = job.folder(v)
-            lines = [f"Folder   {folder}"]
+            files = job.outputs(v)
+            lines = [f"<b>v{v:03d}</b> <span style='color:{DIM}'>→ {folder}</span>",
+                     f"<span style='color:{DIM}'>{readable(os.path.basename(files[0]))}"
+                     + (f" and {len(files) - 1} more" if len(files) > 1 else "")
+                     + (f" · {os.path.basename(job.movie_path(v))}" if job.wants_movie else "") + "</span>"]
             if os.path.isdir(folder) and os.listdir(folder) and not job.skip_existing:
-                lines.append(f"         v{v:03d} already holds files: they will be overwritten.")
-            lines += [f"File     {os.path.basename(o)}" for o in job.outputs(v)]
-            if storm:
-                off = {"camera": ", the shot's lights off",
-                       "dome": f", a dome work light ({hj.WORKLIGHT}) instead of the shot's lights"}.get(
-                    job.storm.light, "")
-                if job.storm.delegate == "Embree":
-                    lines.append(f"Session  {hj.SESSION}  (this render only{off}; Embree ignores materials, so "
-                                 "surfaces take their display colour, with ambient occlusion)")
-                else:
-                    lines.append(f"Session  {hj.SESSION}  (clay on every surface{off}; this render only)")
-                if job.wants_movie:
-                    lines.append(f"Movie    {os.path.basename(job.movie_path(v))}  at {job.storm.fps:g} fps")
-            lines += ["", "Command", job.command_line(v)]
-            if len(self.selected_shots()) > 1:
-                lines += ["", f"Each of the {len(self.selected_shots())} selected shots is queued with its own "
-                              "range and the next free version."]
-            self.preview.setPlainText("\n".join(lines))
+                lines.append(f"<span style='color:{WARN}'>v{v:03d} already has files: they will be "
+                             f"overwritten.</span>")
+            if len(sel) > 1:
+                lines.append(f"<span style='color:{DIM}'>Each of the {len(sel)} shots gets its own range and "
+                             f"next free version.</span>")
+            self.summary.setText("<br>".join(lines))
+            self.command.setPlainText(job.command_line(v))
         self._update_buttons()
+
+    def output_root(self):
+        return self.output_edit.text().strip()
 
     # ---------------------------------------------------------------- queue
     def _add(self, start):
@@ -954,7 +1174,7 @@ class Window(QMainWindow):
             self._fill_row(r, job)
         self._update_buttons()
         if job.status in ("done", "failed", "stopped") and not job.is_test:
-            self._update_preview()                     # the next free version has moved on
+            self._update_summary()                     # the next free version has moved on
 
     def _selected_jobs(self):
         rows = sorted({i.row() for i in self.table.selectedIndexes()})
@@ -984,6 +1204,8 @@ class Window(QMainWindow):
                         else hj.shot_output_dir(j.output_root, j.shot))
 
     def _update_buttons(self):
+        if not hasattr(self, "table"):
+            return
         queued = any(j.status == "queued" for j in self.runner.jobs)
         self.start_btn.setEnabled(queued and not self.runner.running)
         self.stop_btn.setEnabled(self.runner.running)
@@ -991,9 +1213,12 @@ class Window(QMainWindow):
         self.remove_btn.setEnabled(any(j.status not in ("running", "encoding") for j in sel))
         self.folder_btn.setEnabled(bool(sel))
         self.clear_btn.setEnabled(any(j.status in ("done", "failed", "stopped") for j in self.runner.jobs))
-        can = bool(self.selected_shots()) and (self._storm() or bool(self.settings_combo.currentData()))
+        n = len(self.selected_shots())
+        can = n > 0 and (self._storm() or bool(self.settings_combo.currentData()))
         self.add_btn.setEnabled(can)
         self.render_btn.setEnabled(can)
+        self.render_btn.setText(f"Render {n} shots" if n > 1 else "Render")
+        self.add_btn.setText(f"Add {n} to queue" if n > 1 else "Add to queue")
         self.test_btn.setEnabled(can and not self.runner.running)
 
     def _log(self, text):

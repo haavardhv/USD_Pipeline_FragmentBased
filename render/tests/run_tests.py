@@ -12,6 +12,7 @@ import shutil
 import stat
 import sys
 import tempfile
+import time
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -20,6 +21,7 @@ REPO = os.path.dirname(RENDER)
 sys.path.insert(0, RENDER)
 
 from pxr import Gf, Sdf, Usd, UsdGeom, UsdRender  # noqa: E402
+from PySide6.QtCore import Qt  # noqa: E402
 
 import husk_job as hj  # noqa: E402
 
@@ -65,7 +67,9 @@ def build_project(root):
     write_render_fragment(os.path.join(frag, "render/render-animatic/render-animatic_render.usda"), "Animatic",
                           [("Beauty", ["Color"]), ("Depth", ["Z"])])
     cam = Usd.Stage.CreateNew(os.path.join(frag, "camera/kilo-0010-cam/kilo-0010-cam_camera.usda"))
-    UsdGeom.Camera.Define(cam, "/Root")
+    camera = UsdGeom.Camera.Define(cam, "/Root")
+    camera.CreateHorizontalApertureAttr().Set(36.0)     # 16:9
+    camera.CreateVerticalApertureAttr().Set(20.25)
     cam.SetDefaultPrim(cam.GetPrimAtPath("/Root"))
     cam.GetRootLayer().Save()
 
@@ -188,6 +192,7 @@ def test_model(root):
           "render settings from the shot's and the set's sublayers")
     fin = info.get("Final")
     check(fin.resolution == (1920, 1080), "resolution read at the earliest time sample")
+    check(abs(info.camera_aspect - 16 / 9) < 1e-6, "the camera's aspect is read from its aperture")
     check(fin.camera == hj.SHOT_CAMERA and info.camera_ok and not info.problems, "camera Main found, no problems")
     check([p.name for p in fin.products] == ["Beauty"] and fin.products[0].vars == ["Color", "Albedo"],
           "products and their ordered vars")
@@ -311,23 +316,14 @@ def test_storm(root, tool_dir):
           "the shot's lights, sRGB")
     check(args[-1].endswith("/kilo/kilo-0010/3d/v001/kilo-0010_3d_v001.####.png"),
           "output: <shot>_3d_v###.####.png")
-    check(job.args()[:2] == ["--renderer", "Storm"] and job.label == "Greybox", "Storm is named on the command line")
-    emb = hj.Job(s1, None, out, rec, 1001, 1010, renderer=hj.STORM,
-                 storm=hj.StormOptions("proxy", "dome", fps=24, delegate="Embree"))
-    check(emb.args()[:2] == ["--renderer", "Embree"] and emb.label == "Greybox (Embree)" and
-          emb.manifest(1)["storm"]["delegate"] == "Embree", "an Embree greybox runs usdrecord with --renderer Embree")
-    check(emb.outputs()[0].endswith("kilo-0010_3d_v001.####.png"), "and writes the same greybox files")
-    check(hj.usdrecord_renderers("[--renderer {Storm,GL}] [--imageWidth IMAGEWIDTH]") == ["Storm", "GL"] and
-          hj.usdrecord_renderers("--renderer, -r {Storm,Embree,GL}") == ["Storm", "Embree", "GL"] and
-          hj.usdrecord_renderers("no such option") is None, "usdrecord's renderers are read from its --help")
+    check(job.label == "Greybox" and "--renderer" not in job.args() and
+          job.args()[job.args().index("--complexity") + 1] == "low", "a greybox is plain Storm, at low complexity")
+    check(hj.height_for(1920, 16 / 9) == 1080 and hj.height_for(1280, 2.39) == 536 and hj.height_for(960, None) is None,
+          "image heights follow the camera's aspect, rounded to even")
     stepped = hj.Job(s1, None, out, rec, 1001, 1010, step=3, renderer=hj.STORM, storm=opts)
     check(stepped.args()[stepped.args().index("--frames") + 1] == "1001:1010x3", "a step becomes usdrecord's x")
 
-    cam_only = hj.Job(s1, None, out, rec, 1001, 1010, renderer=hj.STORM,
-                      storm=hj.StormOptions("proxy", "camera", fps=24))
-    both = hj.Job(s1, None, out, rec, 1001, 1010, renderer=hj.STORM, storm=hj.StormOptions("proxy", "both", fps=24))
-    check("--disableCameraLight" not in cam_only.args() and "--disableCameraLight" not in both.args(),
-          "camera light only, and both, keep usdrecord's camera light")
+    check(hj.StormOptions(light="camera").light == "dome", "only the dome work light and the shot's lights exist")
     lit = Sdf.Layer.CreateAnonymous("lit.usda")
     lit.ImportFromString('''#usda 1.0
 def Xform "World" {
@@ -458,43 +454,76 @@ def test_window(root, husk, ini, shot_png=None, usdrecord=None):
     check(w.start_spin.value() == 1001 and w.end_spin.value() == 1010, "frames follow the shot's range")
     i = w.settings_combo.findText("Final")
     w.settings_combo.setCurrentIndex(i)
-    check("kilo-0010_3d_v004.$F4.exr" in w.preview.toPlainText(), "the preview shows the next file name")
-    check(w.version_spin.text() == "v004", "the version box shows the next free version")
+    check("kilo-0010_3d_v004.####.exr" in w.summary.text() and "kilo-0010_3d_v004" in w.command.toPlainText(),
+          "the summary and the command show the next file name")
+    check(w.version_spin.text() == "Next free (v004)", "the version box says it takes the next free version")
+    check(not w.form.isRowVisible(w.light) and w.test_btn.isVisibleTo(w), "Karma shows its settings and Test frame")
     w._add(start=False)
     check(len(w.runner.jobs) == 1 and w.table.rowCount() == 1, "Add to queue adds a row, and doesn't start it")
     check(w.runner.jobs[0].status == "queued" and w.start_btn.isEnabled(), "a queued job can be started")
     if usdrecord:
-        w.usdrecord_combo.setCurrentText(usdrecord)
-        w.renderer_combo.setCurrentIndex(w.renderer_combo.findData(hj.STORM))
-        check(not w.settings_combo.isVisible() and w.purpose_combo.isVisible() or not w.isVisible(),
-              "Storm shows its own options instead of the render settings")
-        text = w.preview.toPlainText()
-        check("kilo-0010_3d_v004.####.png" in text and "usdrecord" in text and "session.usda" in text,
-              "the preview shows the greybox file, the session layer and the usdrecord command")
-        w._add(start=False)
-        check(w.runner.jobs[-1].renderer == hj.STORM and w.table.item(1, 1).text() == "Greybox",
-              "a greybox job is queued")
-        w.renderers = None                     # as before usdrecord has answered: Embree may be picked
-        w._apply_renderers()
-        w.renderer_combo.setCurrentIndex(w.renderer_combo.findData(rq.EMBREE))
-        check("--renderer Embree" in w.preview.toPlainText() and "Embree ignores materials" in w.preview.toPlainText(),
-              "Embree greybox: the preview shows --renderer Embree and what Embree ignores")
-        w._add(start=False)
-        check(w.table.item(2, 1).text() == "Greybox (Embree)", "an Embree greybox job is queued")
         from PySide6.QtCore import QEventLoop, QTimer
-        w._probe_usdrecord()                   # the fake usdrecord offers Storm and GL only
-        loop = QEventLoop()
-        w.probe.finished.connect(lambda *_: QTimer.singleShot(0, loop.quit))
-        QTimer.singleShot(20000, loop.quit)
-        loop.exec()
-        item = w.renderer_combo.model().item(w.renderer_combo.findData(rq.EMBREE))
-        check(w.renderers == ["Storm", "GL"] and not item.isEnabled() and w.renderer_combo.currentData() == hj.STORM,
-              "a usdrecord without Embree: Embree is greyed out and the renderer falls back to Storm")
+
+        def wait_for(cond, seconds=20):
+            loop = QEventLoop()
+            t0 = time.monotonic()
+            def poll():
+                if cond() or time.monotonic() - t0 > seconds:
+                    loop.quit()
+                else:
+                    QTimer.singleShot(50, poll)
+            QTimer.singleShot(0, poll)
+            loop.exec()
+            return cond()
+
+        w.usdrecord_combo.setCurrentText(usdrecord)
+        w.ffmpeg_combo.setCurrentText("")
+        w.renderer.set_value(hj.STORM)
+        check(not w.form.isRowVisible(w.settings_combo) and w.form.isRowVisible(w.light) and
+              not w.test_btn.isVisibleTo(w) and w.preview.isVisibleTo(w),
+              "Greybox shows its own few options and the preview, not the render settings or Test frame")
+        check(w.size_combo.currentText() == "1920 × 1080", "sizes read as resolutions from the camera's aspect")
+        check("kilo-0010_3d_v004.####.png" in w.summary.text() and "kilo-0010_3d_v004.mp4" in w.summary.text(),
+              "the summary names the frames and the movie")
+        check("usdrecord" in w.command.toPlainText() and "session.usda" in w.command.toPlainText(),
+              "the command is behind its toggle")
+        check("ffmpeg" in w.tools_note.text() and "Tools" in w.tools_note.text(),
+              "a missing tool shows one line on the left, with a link to Tools")
+        check(wait_for(lambda: w.preview.pixmap is not None and not w.preview.pixmap.isNull()),
+              f"the greybox preview renders one frame ({w.preview.status.text()})")
+        pdir = w.preview.running_job.test_dir
+        check("WorkDome" in open(os.path.join(pdir, hj.SESSION)).read() and w.preview.running_job.storm.width == 640,
+              "the preview uses the dome work light, small")
+        first = w.preview.pixmap
+        w.light.set_value("scene")
+        check(wait_for(lambda: w.preview.pixmap is not first), "changing the light renders the preview again")
+        check("WorkDome" not in open(os.path.join(pdir, hj.SESSION)).read(), "now with the shot's lights")
+        w.preview.frame_spin.setValue(1005)
+        check(wait_for(lambda: w.preview.running_job.start == 1005 and "1005" in w.preview.status.text()),
+              "moving the frame slider renders that frame")
+        w._add(start=False)
+        check(w.runner.jobs[-1].renderer == hj.STORM and w.table.item(1, 1).text() == "Greybox" and
+              w.runner.jobs[-1].storm.width == 1920 and w.runner.jobs[-1].start == 1001,
+              "a greybox job is queued at full size and range, not the preview's")
+        w.light.set_value("dome")
+        for it in w.tree.findItems("kilo-0020", Qt.MatchRecursive):
+            it.setSelected(True)
+        check(w.render_btn.text() == "Render 2 shots" and not w.version_spin.isEnabled(),
+              "two shots selected: the button says so, and each takes its next free version")
+        for it in w.tree.findItems("kilo-0020", Qt.MatchRecursive):
+            it.setSelected(False)
+        w.resize(1200, 900)
+        w.show()
+        wait_for(lambda: False, 0.5)
+        if shot_png:
+            w.grab().save(shot_png.replace(".png", "_greybox.png"))
+        w.renderer.set_value(hj.KARMA)
     w.resize(1200, 900)
     w.show()
     if shot_png:
         w.grab().save(shot_png)
     w.close()
+    w.preview.stop()
 
 
 def test_real(project):
