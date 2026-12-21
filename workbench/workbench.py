@@ -33,8 +33,8 @@ from PySide6.QtCore import QUrl  # noqa: E402
 from PySide6.QtGui import QColor, QDesktopServices, QFont, QKeySequence, QShortcut  # noqa: E402
 from PySide6.QtNetwork import QLocalServer, QLocalSocket  # noqa: E402
 from PySide6.QtWidgets import (  # noqa: E402
-    QApplication, QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QHBoxLayout,
-    QHeaderView, QLabel, QLineEdit, QListWidget, QSpinBox,
+    QApplication, QDialog, QFileDialog, QFormLayout, QHBoxLayout,
+    QHeaderView, QLabel, QLineEdit, QListWidget,
     QListWidgetItem, QMainWindow, QMenu, QMessageBox, QPushButton, QSplitter, QStackedWidget, QTabBar,
     QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
@@ -48,6 +48,7 @@ import theme  # noqa: E402
 from dependency_model import IMAGE_EXT, LAYER_EXT, TIER_FOLDERS, Graph, has_data_files, key  # noqa: E402
 from entity_model import PROJECT_EXT, Entity, Project  # noqa: E402
 from fragment_model import FrontDoor, SingleFile  # noqa: E402
+from proxy_panel import ProxyPanel  # noqa: E402
 
 APP = "Workbench"
 SERVER = f"mz-workbench-{getpass.getuser()}"
@@ -518,53 +519,6 @@ class HelpDialog(QDialog):
 
 
 # ---------------------------------------------------------------------------------------- go to file
-class ProxyDialog(QDialog):
-    """Create proxy's settings: how much to keep, one mesh or the hierarchy, open edges kept."""
-
-    def __init__(self, parent, renders):
-        super().__init__(parent)
-        self.setWindowTitle("Create proxy")
-        self.renders = renders
-        self.tris = [proxy.triangle_count(r) for r in renders]
-        v = QVBoxLayout(self)
-        lead = QLabel("→ <b>" + "</b>, <b>".join(os.path.basename(proxy.proxy_path(r)) for r in renders) + "</b>",
-                      wordWrap=True)
-        lead.setToolTip("The render geometry, decimated. Only the shape is kept: no UVs, normals or material "
-                        "slots, since a proxy is drawn in the viewport, not rendered.")
-        v.addWidget(lead)
-        existing = [os.path.basename(proxy.proxy_path(r)) for r in renders if os.path.exists(proxy.proxy_path(r))]
-        if existing:
-            v.addWidget(QLabel(f"<span style='color:{theme.WARN}'>Replaces {', '.join(existing)}.</span>",
-                               wordWrap=True))
-        form = QFormLayout()
-        self.keep = QSpinBox(minimum=1, maximum=90, value=10, suffix=" %")
-        self.keep.setToolTip("The share of triangles each proxy keeps.")
-        self.merge = QCheckBox("One mesh for the whole file", checked=True)
-        self.merge.setToolTip("On: every mesh becomes one ProxyMesh under /Root: the lightest to draw.\n"
-                              "Off: the render file's hierarchy is kept, each mesh decimated in place.")
-        self.borders = QCheckBox("Keep open edges in place", checked=False)
-        self.borders.setToolTip("For open meshes, like a cloth or a terrain patch: their outline stays put.")
-        form.addRow("Keep", self.keep)
-        form.addRow("", self.merge)
-        form.addRow("", self.borders)
-        v.addLayout(form)
-        self.estimate = QLabel("", objectName="hint", wordWrap=True)
-        v.addWidget(self.estimate)
-        self.keep.valueChanged.connect(self.update_estimate)
-        self.update_estimate()
-        buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        buttons.button(QDialogButtonBox.Ok).setText("Create proxy" if len(renders) == 1 else "Create proxies")
-        buttons.accepted.connect(self.accept)
-        buttons.rejected.connect(self.reject)
-        v.addWidget(buttons)
-        self.resize(520, self.sizeHint().height())
-
-    def update_estimate(self):
-        k = self.keep.value() / 100.0
-        self.estimate.setText("<br>".join(f"{os.path.basename(r)}: {t:,} triangles → about {int(t * k):,}"
-                                          for r, t in zip(self.renders, self.tris)))
-
-
 class GoToFile(QDialog):
     """Ctrl+P: type a few letters of any file's name or folder, Enter opens it."""
 
@@ -855,27 +809,40 @@ class Workbench(QMainWindow):
         self.add_doc(editors.FrontDoorEditor(fd), view)
 
     def create_proxy(self, path):
-        """Decimate a geo render file (or every render file in a fragment folder) into its proxy file."""
+        """Open a geo render file (the first one, given a fragment folder) with the Create proxy panel beside
+        it: its settings, previewed in the viewport until they're saved."""
         renders = [path] if os.path.isfile(path) else \
             [os.path.join(path, f) for f in sorted(os.listdir(path)) if proxy.is_render_file(os.path.join(path, f))]
-        project = self.browser.project
-        if not renders or not project:
+        renders = [os.path.normpath(os.path.abspath(r)) for r in renders]
+        if not renders or not self.browser.project:
             return
         try:
             proxy.decimator()
         except ImportError as ex:
             QMessageBox.warning(self, "Create proxy", str(ex))
             return
-        dlg = ProxyDialog(self, renders)
-        if dlg.exec() != QDialog.Accepted:
-            return
-        keep, merge, borders = dlg.keep.value() / 100.0, dlg.merge.isChecked(), dlg.borders.isChecked()
+        self.open(renders[0], stage_mod.SCENE)
+        doc = self.current_doc()
+        if doc is None or key(doc.path) != key(renders[0]):
+            return                                   # kept the unsaved file that was open
+        renders[0] = doc.path
+        panel = ProxyPanel(renders)
+        panel.fileChosen.connect(self.open)
+        panel.saveRequested.connect(lambda rs: QTimer.singleShot(0, lambda: self.save_proxies(panel, rs)))
+        self.stage.open_proxy(panel)
+
+    def save_proxies(self, panel, renders):
+        """Publish the proxies the panel previewed."""
+        project = self.browser.project
+        if panel is not self.stage.proxy or not project:
+            return                                   # closed meanwhile
         lines, failed, made = [], [], []
         QApplication.setOverrideCursor(Qt.WaitCursor)
         try:
             for r in renders:
+                (settings, *_), built, stats = panel.built[r]
                 try:
-                    out, report = proxy.create(project, r, keep, merge, borders)
+                    out, report = proxy.publish(project, r, settings, stats, built)
                     made.append(out)
                     lines.append(f"<b>{os.path.basename(out)}</b>: " + "; ".join(report))
                 except Exception as ex:
@@ -886,18 +853,22 @@ class Workbench(QMainWindow):
         for out in made:
             self.graph_for(out).invalidate(out)
         self.browser.rebuild()
-        folder = os.path.dirname(renders[0])
         text = "<br>".join(lines + failed)
-        if made:
-            box = QMessageBox(QMessageBox.Information, "Create proxy",
-                              f"{text}<br><br>The front door uses a new file once it's assembled again.", parent=self)
-            assemble = box.addButton("Assemble now", QMessageBox.AcceptRole)
-            box.addButton("Later", QMessageBox.RejectRole)
-            box.exec()
-            if box.clickedButton() is assemble:
-                self.assemble(folder)
-        else:
+        if not made:
+            panel.update_state()
             QMessageBox.warning(self, "Create proxy", text)
+            return
+        if not failed and len(renders) == len(panel.renders):
+            self.stage.close_proxy()                 # nothing left to make
+        else:
+            panel.update_state()
+        box = QMessageBox(QMessageBox.Information, "Create proxy",
+                          f"{text}<br><br>The front door uses a new file once it's assembled again.", parent=self)
+        assemble = box.addButton("Assemble now", QMessageBox.AcceptRole)
+        box.addButton("Later", QMessageBox.RejectRole)
+        box.exec()
+        if box.clickedButton() is assemble:
+            self.assemble(os.path.dirname(renders[0]))
 
     def new_entity(self, folder):
         entity = editors.ask_new_entity(folder)

@@ -68,6 +68,7 @@ class Stage(QWidget):
         self.picked_file = None
         self.timer = QTimer(self, singleShot=True, interval=250)
         self.timer.timeout.connect(self.refresh)
+        self.proxy = None                # the Create proxy panel while it's open: its preview is what Scene shows
 
         v = QVBoxLayout(self)
         v.setContentsMargins(0, 0, 0, 0)
@@ -154,6 +155,7 @@ class Stage(QWidget):
         self.scene_page.setChildrenCollapsible(False)
         left = QSplitter(Qt.Vertical)
         left.setHandleWidth(1)
+        self.side = left
         self.scene = SceneView()
         self.scene.primSelected.connect(self.prim_picked)
         self.scene.payloadsChanged.connect(lambda _on: self.restage())
@@ -205,6 +207,11 @@ class Stage(QWidget):
 
     def show_doc(self, doc, view=None):
         """Show doc. view picks a view; by default the last one used, if the file has it."""
+        if self.proxy and doc.path != self.proxy.current:
+            if doc.path in self.proxy.renders:
+                self.proxy.show_file(doc.path)
+            else:
+                self.close_proxy()
         if doc is not self.doc:
             self.doc = doc
             self.graph = self.graph_for(doc.path)
@@ -398,9 +405,58 @@ class Stage(QWidget):
         self.graph.build_index(progress)
         dlg.close()
 
+    # ------------------------------------------------------------------ create proxy
+    def open_proxy(self, panel):
+        """Show the Create proxy panel over the prim tree, and its preview in the viewport. Its first render
+        file is the open one."""
+        self.close_proxy()
+        self.proxy = panel
+        panel.previewed.connect(self.proxy_previewed)
+        panel.closed.connect(self.close_proxy)
+        self.side.insertWidget(0, panel)
+        self.side.setCollapsible(0, False)
+        self.set_view(SCENE)
+        self.proxy_purpose = self.viewport.purpose if self.viewport else None
+        if self.viewport:
+            self.viewport.set_purpose("render")      # until there is a proxy to show
+        self.restage()
+        panel.build()
+
+    def proxy_previewed(self):
+        """A new proxy in the preview stage: the tree and the view follow, the camera stays."""
+        if self.stage is not self.proxy.stage or self.view_index != SCENE:
+            self.stage_stale = True                  # another file's preview, or Scene isn't showing
+            self.stale.add(SCENE)
+            if self.view_index == SCENE:
+                self.refresh()
+        else:
+            self.session_changed(keep=self.scene.current_path())
+        if self.viewport and not getattr(self.proxy, "seen", False):
+            self.proxy.seen = True                   # from here on the purpose is the user's, to compare
+            self.viewport.set_purpose("proxy")
+
+    def close_proxy(self):
+        panel, self.proxy = self.proxy, None
+        if panel is None:
+            return
+        panel.hide()
+        panel.setParent(None)
+        if self.viewport and self.proxy_purpose:
+            self.viewport.set_purpose(self.proxy_purpose)
+        if self.doc is not None:
+            self.restage()                           # the open file itself again, before its preview goes
+        panel.shut()
+        panel.deleteLater()
+
     def get_stage(self):
         """The composed stage shared by Scene and Viewport. Variant menus live in the session layer and
         survive a recompose."""
+        if self.proxy and self.doc.path == self.proxy.current:
+            if self.stage is not self.proxy.preview_stage():
+                self.stage = self.proxy.preview_stage()
+                self.write_view()
+            self.stage_stale = False
+            return self.stage
         if self.stage is not None and not self.stage_stale:
             return self.stage
         old = self.stage
@@ -628,5 +684,7 @@ class Stage(QWidget):
         self.fwd_btn.setEnabled(forward)
 
     def close_renderer(self):
+        if self.proxy:
+            self.proxy.shut()
         if self.viewport:
             self.viewport.close_renderer()

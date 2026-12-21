@@ -927,9 +927,9 @@ class Viewport(QWidget):
         self.setToolTip("")
         for a in (self.a_frame, self.a_frame_sel, self.a_ortho, self.a_wire, *axes.actions()):
             a.setShortcutContext(Qt.WidgetShortcut)    # the menu only shows the keys; the shortcut below acts
-            for keys in a.shortcuts():
-                QShortcut(keys, self, activated=a.trigger, context=Qt.WidgetWithChildrenShortcut)
-        tl = self.timeline
+            for keys in a.shortcuts():              # wherever the focus is, while the viewport shows: a text
+                QShortcut(keys, self, activated=a.trigger, context=Qt.WindowShortcut)    # field keeps what's typed
+        tl = self.timeline                          # these mean something in a tree or on a button: viewport only
         for keys, slot in (("Space", lambda: tl.toggle(1)), ("Shift+Space", lambda: tl.toggle(-1)),
                            ("Left", lambda: tl.step(-1)), ("Right", lambda: tl.step(1)),
                            ("Shift+Left", tl.to_start), ("Shift+Right", tl.to_end),
@@ -970,6 +970,7 @@ class Viewport(QWidget):
         self.view.drawn.connect(self.timeline.note_drawn)
         self.view.setToolTip("A Storm preview (OpenGL), not a Karma render. Drag: orbit · Shift or middle-drag: "
                              "pan · right-drag or wheel: zoom · Ctrl+click: pick")
+        self.view.setFocusPolicy(Qt.ClickFocus)     # usdview's takes none: a click wouldn't turn on the play keys
         self.view.installEventFilter(self)
         try:                                        # the film gate outline: light grey, not usdview's black
             from pxr import Gf

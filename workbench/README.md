@@ -178,15 +178,24 @@ In a shot, prims the set already defines are written as `over`, so a shot never 
 
 ## Create proxy
 
-Right-click a geo render file in the project and choose **Create proxy…**, or a geo fragment folder and **Create proxies…** for every render file in it. Each one is decimated into the proxy file beside it: `<name>_geo_<variant or default>_proxy.usdc`.
+Right-click a geo render file in the project and choose **Create proxy…**, or a geo fragment folder and **Create proxies…** for every render file in it. The render file opens in Scene with the Create proxy panel above the prim tree, and the viewport shows the proxy its settings make. Every change is previewed; nothing is written into the project until **Save** (**Replace**, when there is a proxy already), which publishes the very file you were looking at, beside the render file: `<name>_geo_<variant or default>_proxy.usdc`.
 
-- **Keep**: the share of triangles each proxy keeps (10% by default). The dialog shows how many that comes to.
-- **One mesh for the whole file** (on by default): every mesh becomes one `ProxyMesh` under `/Root`, the lightest to draw. Off keeps the render file's hierarchy and decimates each mesh in place, and leaves out hidden meshes and guides.
+- **Compare** with the viewport's purpose menu: the preview lands the render file and the proxy as the front door will, on `Geo/Render` and `Geo/Proxy`. `W` shows the wireframe.
+- **File**, for a folder: which render file is previewed. The settings are for all of them. **Save** writes the one shown, **Save all** every one.
+- **Method**:
+  - **Decimate**: triangles, collapsed until **Keep** is reached (quadric edge collapse, `fast-simplification`). Close to the shape at any count, and about a second on a million triangles.
+  - **Quad remesh**: new, even quads over the shape, with QuadriFlow in the Blender that's installed (the newest in `Program Files\Blender Foundation`, or the `blender.exe` that `MZ_BLENDER` names; without one the method is greyed out). It takes from a few seconds to a minute, and fine detail goes sooner than with Decimate. **Follow sharp edges** lines the quads up with them. The count is a target, and open or many-pieced meshes land below it. Meshes under 100 triangles are left as they are, and so is one QuadriFlow refuses (it needs a manifold mesh), which the panel says.
+  - **Un-subdivide**: takes **Levels** of subdivision back out. On a mesh that was subdivided it gives back the mesh from before, exactly, triangulated quads included. On any other mesh, such as a scan or a voxel remesh, it's approximate, marked so in the panel: it follows the rows of quads where there are any, and stops at somewhere between a quarter and a half of the triangles, however many levels you ask for.
+- **Keep**: the share of the render file's triangles to keep (10% to start with). A quad counts as two.
 - **Keep open edges in place**: for open meshes, like a cloth or a terrain patch.
+- **One mesh for the whole file** (on by default): every mesh becomes one `ProxyMesh` under `/Root`, the lightest to draw. Off keeps the render file's hierarchy and makes each mesh lighter in place, and leaves out hidden meshes and guides.
+- **Normals**: **Flat** writes none, and USD draws such a mesh faceted. **Smooth** writes them, with edges that turn more than the angle kept sharp; 180° smooths everything.
 
-Point instancers are kept either way, with their instance data (animated too), and each prototype is decimated: with one mesh on, each prototype becomes one `ProxyMesh`. The instances aren't baked out, so a fence of 32 pieces stays 32 instances of one light piece.
+Previews are built in a process of their own, into a temporary folder. A new change stops the build it replaces, and Cancel, or opening another file, drops the panel and its previews.
 
-Only the shape is kept: no UVs, normals, primvars or material slots, since a proxy is drawn in the viewport, not rendered. Meshes are triangulated, then decimated with quadric edge collapse (`fast-simplification`). The file is published like the ROP's and the Blender exporter's, through `fragment_publish.py`: the same checks, and the same tags, with purpose `proxy`, the render file's variant, and where it came from. The proxy is built in memory and written only when it is whole, so a failure leaves nothing behind. It replaces an existing proxy. Assemble the fragment afterwards to use it; the workbench offers to.
+Point instancers are kept either way, with their instance data (animated too), and each prototype is made lighter: with one mesh on, each prototype becomes one `ProxyMesh`. The instances aren't baked out, so a fence of 32 pieces stays 32 instances of one light piece.
+
+Only the shape and its normals are kept: no UVs, primvars or material slots, since a proxy is drawn in the viewport, not rendered. The file is published like the ROP's and the Blender exporter's, through `fragment_publish.py`: the same checks, and the same tags, with purpose `proxy`, the render file's variant, and where it came from. The proxy is built in memory and written only when it is whole, so a failure leaves nothing behind. It replaces an existing proxy. Assemble the fragment afterwards to use it; the workbench offers to.
 
 ## Tests
 
@@ -194,14 +203,16 @@ Only the shape is kept: no UVs, normals, primvars or material slots, since a pro
 "%LOCALAPPDATA%\EntityComposer\viewenv\python.exe" tests\run_tests.py S:\2026\Alhambra
 ```
 
-Give it the project folder, the one holding `fragment_types.json`. It copies the project's USD files to a temporary folder and runs about 150 checks against the copy, offscreen, in about 30 seconds: every file in every view, navigation and variants, the scene tree with turn off and isolate, and Create proxy on every render file in both modes. It exits 1 when a check fails, and lists the failures at the end. The project itself is only read.
+Give it the project folder, the one holding `fragment_types.json`. It copies the project's USD files to a temporary folder and runs about 190 checks against the copy, offscreen, in a little over a minute: every file in every view, navigation and variants, the scene tree with turn off and isolate, and Create proxy: every render file in both modes, the normals, un-subdivide, quad remesh on the three smallest render files (with the installed Blender), and the panel. Offscreen has no viewport, so what the viewport draws isn't tested. It exits 1 when a check fails, and lists the failures at the end. The project itself is only read.
 
 ## Files
 
 - `entity_model.py`: reading, checking and writing entity files. No GUI, so it can be tested and used by scripts.
 - `bounds.py`: bounds from the geometry's points, for the viewport's box and the front door's `extentsHint`.
 - `fragment_model.py`: the same for fragment front doors.
-- `proxy.py`: Create proxy, without the dialog. It needs `fast-simplification` (setup installs it) and `fragment_publish.py` from `houdini/src/mz_fragment_rop` in the repository.
+- `proxy.py`: Create proxy, without the panel: `create(project, render file, Settings(…))` for scripts. It needs `fast-simplification` (setup installs it) and `fragment_publish.py` from `houdini/src/mz_fragment_rop` in the repository.
+- `proxy_mesh.py`: its mesh work: decimate, quad remesh, un-subdivide, smooth normals. `quad_remesh_blender.py` is the part that runs inside Blender.
+- `proxy_panel.py`: its panel and preview. `proxy_worker.py` is the process that builds the previews.
 - `untype_roots.py <content root>`: clears the type on `/Root` of every geo and scatter data file published while the rule was a Scope root, then checks that every entity composes the same. `--dry-run` lists them first. Run it with Houdini and usdview closed.
 - `rename.py`: renames a fragment, an entity or prims in one layer, and re-points every path in the tree that refers to them. Used by scripts for now; not in the workbench yet.
 - `dependency_model.py`: what a file uses and what uses it, and a prim's arcs and opinions. No GUI.

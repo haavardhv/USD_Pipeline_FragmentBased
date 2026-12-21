@@ -7,7 +7,7 @@ files and the registry are copied to a temporary folder first: the project itsel
 aren't copied, so materials look for them in vain; nothing here needs them.
 
 Runs offscreen (no window). Needs the workbench's Python (setup.bat or setup_viewport.bat), and
-fast-simplification for the proxy tests. Exits 1 if any check fails. Settings the tests touch are put back.
+fast-simplification for the proxy tests; the quad remesh ones run the installed Blender. Exits 1 if any check fails. Settings the tests touch are put back.
 """
 import glob
 import os
@@ -81,9 +81,10 @@ def main():
     C = contents[0]
     print(f"Fixture: {C}")
 
+    import numpy as np
     from PySide6.QtCore import QPoint, QSettings, Qt
     from PySide6.QtTest import QTest
-    from PySide6.QtWidgets import QApplication, QDialog, QMessageBox
+    from PySide6.QtWidgets import QApplication, QMessageBox
     app = QApplication([])
     sys.excepthook = lambda *exc: ERRORS.append("".join(traceback.format_exception(*exc)))
     settings = QSettings("Myreze", "Workbench")
@@ -94,6 +95,7 @@ def main():
 
     from pxr import Sdf, Usd, UsdGeom
     import proxy
+    import proxy_mesh
     import sceneview as SV
     import stage as S
     import workbench
@@ -269,6 +271,42 @@ def main():
                 check("the power header turns everything back on", not sc.off and drawn() == everything)
                 check("no file was written", snapshot(os.path.dirname(C)) == disk)
 
+        # ------------------------------------------------------------------ keys
+        section("Viewport keys")
+        if sets:
+            from PySide6.QtWidgets import QLineEdit, QSpinBox
+            w.open(sets[0]); pump(); st.set_view(S.SCENE); pump(1)
+            vp = st.viewport
+        if sets and vp:                                  # no viewport in the setup.bat environment
+            w.activateWindow(); pump()
+
+            def wires(widget):
+                """Does W, pressed in widget, toggle the wireframe?"""
+                widget.setFocus(); pump(0.1)
+                was = vp.a_wire.isChecked()
+                QTest.keyClick(widget, Qt.Key_W); pump(0.1)
+                fired = vp.a_wire.isChecked() != was
+                vp.a_wire.setChecked(was)
+                return fired
+
+            check("W works from the prim tree", wires(sc.tree))
+            check("W works from the file browser", wires(w.browser))
+            sc.tree.setFocus()
+            QTest.mouseClick(vp.view, Qt.LeftButton, pos=QPoint(20, vp.view.height() - 20)); pump(0.2)
+            check("a click in the viewport gives it the focus", app.focusWidget() is vp.view)
+            check("W works in the viewport", wires(vp.view))
+            edit, spin = QLineEdit(sc), QSpinBox(sc)
+            edit.show(); spin.show()
+            check("W typed in a text field is text", not wires(edit) and edit.text() == "w", edit.text())
+            ortho = vp.a_ortho.isChecked()
+            spin.setFocus(); spin.selectAll()
+            QTest.keyClick(spin, Qt.Key_5); pump(0.1)
+            check("5 typed in a number field is a number", spin.value() == 5 and vp.a_ortho.isChecked() == ortho)
+            edit.deleteLater(); spin.deleteLater()
+            st.set_view(S.SOURCE); pump(0.2)
+            check("W does nothing where the viewport isn't shown", not wires(w.browser))
+            st.set_view(S.SCENE); pump(0.5)
+
         # ------------------------------------------------------------------ proxies
         section("Create proxy")
         try:
@@ -299,7 +337,7 @@ def main():
                 name = os.path.basename(r)
                 for merge in (True, False):
                     held = Sdf.Layer.Find(r.replace("_render.", "_proxy."))
-                    out, report = proxy.create(project, r, 0.1, merge, False)
+                    out, report = proxy.create(project, r, proxy.Settings(merge=merge))
                     mode = "one mesh" if merge else "hierarchy"
                     L = Sdf.Layer.OpenAsAnonymous(out)          # read from disk, not the open layer
                     if held is not None:
@@ -316,14 +354,14 @@ def main():
                     del L, held
             r = renders[0]
             temp = os.path.join(os.path.dirname(r), os.path.basename(r).replace("_render.", "_proxy.publishing."))
-            real = proxy._decimate
-            proxy._decimate = lambda *a: (_ for _ in ()).throw(RuntimeError("decimation failed"))
+            real = proxy_mesh.decimate
+            proxy_mesh.decimate = lambda *a: (_ for _ in ()).throw(RuntimeError("decimation failed"))
             try:
                 proxy.create(project, r)
                 raised = ""
             except Exception as ex:
                 raised = str(ex)
-            proxy._decimate = real
+            proxy_mesh.decimate = real
             check("a failed build shows its own error", raised == "decimation failed", raised)
             check("a failed build leaves no temp file", not os.path.exists(temp))
             mod = sys.modules.pop("fast_simplification", None)
@@ -337,12 +375,157 @@ def main():
             if mod:
                 sys.modules["fast_simplification"] = mod
             check("a missing package says how to install it", "pip install" in raised, raised)
-            seen = []
-            workbench.ProxyDialog.exec = lambda self: seen.append(self.estimate.text()) or QDialog.Accepted
+
+            section("Create proxy: normals and un-subdivide")
+            smallest = min(renders, key=os.path.getsize)
+            tmp_out = os.path.join(tmp, "built.usdc")
+
+            def built(**kw):
+                """(stats, points, counts, indices, normals, their interpolation) of smallest's proxy."""
+                stats = proxy.build(smallest, tmp_out, proxy.Settings(**kw))
+                held = Usd.Stage.Open(Sdf.Layer.OpenAsAnonymous(tmp_out))
+                m = UsdGeom.Mesh(held.GetPrimAtPath("/Root/ProxyMesh"))
+                return (stats, np.array(m.GetPointsAttr().Get(), float), np.array(m.GetFaceVertexCountsAttr().Get()),
+                        np.array(m.GetFaceVertexIndicesAttr().Get()), m.GetNormalsAttr().Get(), m.GetNormalsInterpolation())
+
+            def volume(p, c, i):                         # positive when the faces point outwards, right-handed
+                t, _ = proxy_mesh.triangles(c, i)
+                return float((p[t[:, 0]] * np.cross(p[t[:, 1]], p[t[:, 2]])).sum())
+            _s, p, c, i, n, _k = built(normals="flat")
+            check("flat writes no normals", n is None)
+            check("a left-handed render mesh merges with its faces outwards", volume(p, c, i) > 0)
+            _s, p, c, i, n, kind = built(normals="smooth", angle=180)
+            check("smooth at 180: one unit normal a point", kind == "vertex" and len(n) == len(p) and
+                  np.allclose(np.linalg.norm(n, axis=1), 1, atol=1e-3))
+            t, _ = proxy_mesh.triangles(c, i)
+            face = np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]])
+            check("and they point outwards", ((np.array(n)[t].mean(1) * face).sum(1) > 0).mean() > 0.98)
+            _s, p, c, i, n, kind = built(normals="smooth", angle=30)
+            check("smooth to an angle: one a corner", kind == "faceVarying" and len(n) == len(i))
+
+            cube = (np.array([[x, y, z] for x in (0, 1) for y in (0, 1) for z in (0, 1)], float), np.full(6, 4),
+                    np.array([0, 1, 3, 2, 4, 6, 7, 5, 0, 4, 5, 1, 2, 3, 7, 6, 0, 2, 6, 4, 1, 5, 7, 3]))
+            flat, _k = proxy_mesh.smooth_normals(*cube, 30)
+            check("a cube smoothed to 30 degrees keeps its corners", np.allclose(np.abs(flat).max(1), 1))
+
+            def refine(p, c, x):
+                """One level of subdivision, as Catmull-Clark cuts the faces (the points stay on them)."""
+                pts, mid, out, at = [list(q) for q in p], {}, [], 0
+                for k in c:
+                    f = [int(v) for v in x[at:at + k]]
+                    at += k
+                    pts.append(np.mean([pts[v] for v in f], axis=0))
+                    centre, m = len(pts) - 1, []
+                    for a, b in zip(f, f[1:] + f[:1]):
+                        if (min(a, b), max(a, b)) not in mid:
+                            pts.append(np.mean([pts[a], pts[b]], axis=0))
+                            mid[min(a, b), max(a, b)] = len(pts) - 1
+                        m.append(mid[min(a, b), max(a, b)])
+                    for j in range(k):
+                        out += [f[j], m[j], centre, m[j - 1]]
+                return np.array(pts), np.full(len(out) // 4, 4), np.array(out)
+            g = np.arange(20).reshape(4, 5)
+            grid = (np.array([[k // 5, 0, k % 5] for k in range(20)], float), np.full(12, 4),
+                    np.stack([g[:-1, :-1], g[1:, :-1], g[1:, 1:], g[:-1, 1:]], -1).reshape(-1))
+            tet = (np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1.0]]), np.full(4, 3),
+                   np.array([0, 2, 1, 0, 1, 3, 1, 2, 3, 0, 3, 2]))
+            for name, m in (("a cube", cube), ("an open grid", grid), ("a triangle mesh", tet)):
+                fine = refine(*refine(*refine(*m)))
+                p, c, i, exact = proxy_mesh.unsubdivide(*fine, 3)
+                check(f"{name} subdivided three times comes back whole", exact and len(c) == len(m[1]) and
+                      {tuple(q) for q in p.round(6)} == {tuple(q) for q in m[0].round(6)}, f"{len(c)} faces")
+            p, c, i = refine(*refine(*cube))
+            sphere = p - 0.5
+            sphere /= np.linalg.norm(sphere, axis=1, keepdims=True)
+            t, _ = proxy_mesh.triangles(c, i)
+            p, c, i, exact = proxy_mesh.unsubdivide(sphere, np.full(len(t), 3), t.ravel(), 2)
+            check("a triangulated subdivided mesh comes back whole", exact and len(c) == 6 and set(c) == {4},
+                  f"{len(c)} faces, exact {exact}")
+            for r in renders:
+                s = proxy.build(r, tmp_out, proxy.Settings(method="unsubdivide"))
+                check(f"{os.path.basename(r)} un-subdivides, bounds kept", s["after"] < s["before"] and
+                      close(bounds(tmp_out), bounds(r), 0.05), f"{s['before']} -> {s['after']}")
+
+            section("Create proxy: quad remesh")
+            if check("Blender is found", bool(proxy_mesh.blender())):
+                for r in sorted(renders, key=os.path.getsize)[:3]:
+                    s = proxy.build(r, tmp_out, proxy.Settings(method="quads", keep=0.2))
+                    held = Usd.Stage.Open(Sdf.Layer.OpenAsAnonymous(tmp_out))
+                    m = UsdGeom.Mesh(held.GetPrimAtPath("/Root/ProxyMesh"))
+                    check(f"{os.path.basename(r)}: all quads, near the count asked for", s["refused"] == 0 and
+                          set(m.GetFaceVertexCountsAttr().Get()) == {4} and 0.5 < s["after"] / s["before"] / 0.2 < 1.5,
+                          str(s))
+                    check(f"{os.path.basename(r)}: bounds kept", close(bounds(tmp_out), bounds(r), 0.1))
+
+            section("Create proxy: the panel")
+
+            def settle(panel, limit=60):
+                end = time.time() + limit
+                pump(0.05)
+                while w.stage.proxy is panel and (panel.asked or panel.timer.isActive() or panel.saving) and \
+                        time.time() < end:
+                    pump(0.05)
             before = len(ERRORS)
-            w.create_proxy(r); pump(0.8)
-            check("the right-click flow runs its dialog and publishes", seen and len(ERRORS) == before,
-                  ERRORS[before].splitlines()[-1] if len(ERRORS) > before else "")
+            by_folder = {}
+            for r in renders:
+                by_folder.setdefault(os.path.dirname(r), []).append(r)
+            single = next((f[0] for f in by_folder.values() if len(f) == 1), None) or smallest
+            several = next((d for d, f in by_folder.items() if len(f) > 1), None)
+            disk = snapshot(os.path.dirname(C))
+            w.create_proxy(single)
+            panel = st.proxy
+            if check("it opens on the render file, in Scene", panel is not None and st.view_index == S.SCENE and
+                     os.path.normcase(w.current_doc().path) == os.path.normcase(os.path.normpath(single))):
+                settle(panel)
+                check("the first proxy is previewed", panel.shown and st.stage is panel.stage and
+                      bool(st.stage.GetPrimAtPath("/Root/Geo/Proxy").GetAllChildren()), panel.error)
+                was = panel.built[panel.current][2]["after"]
+                panel.keep.setValue(3)
+                settle(panel)
+                now = panel.built[panel.current][2]["after"]
+                check("a change is previewed", now < was, f"{was} -> {now}")
+                panel.normals.setCurrentIndex(1)
+                settle(panel)
+                check("smooth normals are previewed", any(UsdGeom.Mesh(q).GetNormalsAttr().HasAuthoredValue()
+                      for q in Usd.PrimRange(st.stage.GetPrimAtPath("/Root/Geo/Proxy")) if q.IsA(UsdGeom.Mesh)))
+                panel.keep.setValue(20)
+                pump(0.3)
+                panel.keep.setValue(5)                   # while the last one may still be building
+                settle(panel)
+                check("the last change wins", panel.fresh(panel.current) and panel.settings().keep == 0.05)
+                check("previewing writes nothing into the project", snapshot(os.path.dirname(C)) == disk)
+                shown = Sdf.Layer.OpenAsAnonymous(panel.shown)
+                previewed = shown.ExportToString().split("def ", 1)[1]
+                del shown                                # it keeps the preview file open
+                folder = panel.folder
+                panel.save([panel.current])
+                pump(0.8)
+                L = Sdf.Layer.OpenAsAnonymous(proxy.proxy_path(single))
+                check("Save publishes what was previewed", L.ExportToString().split("def ", 1)[1] == previewed)
+                check("and closes the panel", st.proxy is None and st.stage is not None and
+                      not st.stage.GetPrimAtPath("/Root/Geo/Proxy"))
+                pump(0.3)
+                check("the previews are cleaned up", not os.path.exists(folder))
+            if several:
+                w.create_proxy(several)
+                panel = st.proxy
+                settle(panel)
+                panel.fileChosen.emit(panel.renders[1])
+                settle(panel)
+                check("another file of the folder is previewed", st.proxy is panel and panel.current ==
+                      panel.renders[1] and st.stage is panel.stage and panel.fresh(panel.current))
+                start = time.time()
+                panel.save(panel.renders)
+                settle(panel)
+                pump(0.5)
+                check("Save all publishes every one", st.proxy is None and all(
+                    os.path.getmtime(proxy.proxy_path(r)) >= start - 1 for r in panel.renders))
+                w.create_proxy(several)
+                pump(0.1)
+                w.open(sets[0] if sets else assets[0])
+                pump()
+                check("opening another file closes the panel", st.proxy is None)
+            check("no exceptions", len(ERRORS) == before, ERRORS[before].splitlines()[-1] if len(ERRORS) > before else "")
 
         # ------------------------------------------------------------------ the project file
         section("Project file")
