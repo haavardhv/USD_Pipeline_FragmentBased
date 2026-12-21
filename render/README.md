@@ -40,8 +40,22 @@ needs is missing, a line under the shots says so; **Tools…** is where to pick 
 
 The queue runs one job at a time. **Stop** kills the renderer (or ffmpeg) and pauses the queue, and the
 job is marked stopped in its manifest. Double-click a job (or **Open folder**) to open its version folder.
-The renderer's output shows in the log while it runs and is kept as `husk.log` or `usdrecord.log` beside
-the frames.
+**Time** shows the speed: seconds per frame and the time left while it runs, seconds per frame and the
+total when it's done. Hover it for the first frame, which includes loading the scene, on its own. The speed
+comes from when each frame's file appeared, so it reads the same for Karma and the greybox.
+
+## Log and system
+
+The **log** has one section per job, headed by the shot, renderer, version, status, frames and speed. The
+running job's section is open; a finished one folds itself away, and a failed one stays open. Each line
+shows the time since its job started. Errors are red, warnings yellow, the command in italics; husk's
+progress lines are left out, since the queue's bar shows them, but they stay in `husk.log` or
+`usdrecord.log` beside the frames. Right-click to copy lines or a whole section, or to open the job's log
+file. Messages that belong to no job, such as a shot that couldn't be queued, have their own section.
+
+**System**, beside the log, shows CPU, RAM, and for each NVIDIA GPU its load, temperature and VRAM, with the
+last minute of each. CPU and RAM need nothing installed; the GPU readings come from `nvidia-smi`, which
+NVIDIA's driver installs.
 
 ## Greybox
 
@@ -88,6 +102,7 @@ project root, they also list that project's shots and what each renders with, re
 | File | What it is |
 |---|---|
 | `render_queue.py` | The window and the job runner (one `QProcess` per job). Where Qt can't read SVG images, it draws the workbench theme's ticks and arrows as PNGs. |
+| `system_stats.py` | CPU and RAM readings without extra packages (psutil when it's there), and reading `nvidia-smi`'s output. |
 | `husk_job.py` | Everything else, without Qt: shots, render settings, output paths, the husk, usdrecord and ffmpeg commands, the clay session layer, the manifest. Its constants are the Render output spec as code. |
 | `render_queue.bat` | Starts it in the workbench's environment. |
 | `tests/run_tests.py` | The tests. |

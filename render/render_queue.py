@@ -8,10 +8,12 @@ preview of one frame while you set it up. The logic lives in husk_job.py; this f
     python render_queue.py [project root or shot file]
 """
 import os
+import re
 import subprocess
 import sys
 import tempfile
 import time
+from collections import deque
 
 from PySide6.QtCore import QObject, QProcess, QProcessEnvironment, QSettings, Qt, QTimer, Signal
 import json
@@ -20,13 +22,14 @@ from PySide6.QtGui import (QAction, QColor, QFontDatabase, QImage, QImageReader,
                            QPainterPath, QPen, QPixmap)
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QButtonGroup, QCheckBox, QComboBox, QDialog,
                                QDialogButtonBox, QFileDialog, QFormLayout, QFrame, QHBoxLayout, QHeaderView, QLabel,
-                               QLineEdit, QMainWindow, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton,
+                               QLineEdit, QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QProgressBar, QPushButton,
                                QSizePolicy, QSlider, QSpinBox, QSplitter, QTableWidget, QTableWidgetItem, QToolButton,
                                QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import husk_job as hj  # noqa: E402
+import system_stats  # noqa: E402
 
 try:                                                   # the workbench's look, when it sits beside us
     sys.path.insert(0, os.path.join(os.path.dirname(HERE), "workbench"))
@@ -179,8 +182,9 @@ def readable(name):
     return name
 
 
-def open_folder(path):
-    if not os.path.isdir(path):
+def open_folder(path, file=False):
+    """Open a folder, or a file with file=True, the way the system opens it."""
+    if not (os.path.isfile(path) if file else os.path.isdir(path)):
         return
     if os.name == "nt":
         os.startfile(path)                             # noqa: S606
@@ -203,7 +207,7 @@ class Runner(QObject):
         self.proc = None
         self.stopping = False
         self.logfile = None
-        self.timer = QTimer(self, interval=2000, timeout=self._poll)
+        self.timer = QTimer(self, interval=1000, timeout=self._poll)
 
     @property
     def running(self):
@@ -234,6 +238,7 @@ class Runner(QObject):
         job.status, job.started, job.finished, job.exit_code = "running", hj.now(), None, None
         job.frames_written, job.progress = 0, 0
         job.movie = job.movie_error = None
+        job.started_ts, job.timing, job.total = time.time(), None, None
         job.ocio = os.environ.get("OCIO") or hj.project_ocio(job.shot.project_root)
         folder = job.folder(v)
         try:
@@ -248,9 +253,7 @@ class Runner(QObject):
             self._finish(job, "failed", f"Could not write to {folder}: {e}")
             return
         prog, args = job.program(v)
-        self.log.emit(f"\n=== {job.shot.name} · {job.label} · "
-                      f"{'test frame' if job.is_test else f'v{v:03d}'} · {job.start}-{job.end} ===")
-        self.log.emit(job.command_line(v))
+        self.log.emit("$ " + job.command_line(v))
         if job.renderer == hj.KARMA and hj.is_steam(job.exe):
             self.log.emit(f"Steam husk: SteamAppId={hj.STEAM_APPID} is set so Steam can licence it.")
         self.changed.emit(job)
@@ -285,11 +288,12 @@ class Runner(QObject):
                 self.log.emit(line.rstrip())
 
     def _poll(self):
-        if self.job and self.job.run_version is not None:
-            n = self.job.count_written(self.job.run_version)
-            if n != self.job.frames_written:
-                self.job.frames_written = n
-                self.changed.emit(self.job)
+        job = self.job
+        if job and job.run_version is not None:
+            n, timing = job.on_disk(job.run_version)
+            if n != job.frames_written or timing != job.timing:
+                job.frames_written, job.timing = n, timing
+                self.changed.emit(job)
 
     def _error(self, err):
         if err != QProcess.FailedToStart or not self.job:
@@ -339,7 +343,7 @@ class Runner(QObject):
         job.status = "encoding"
         self.changed.emit(job)
         cmd = job.movie_command(job.run_version, lst, n * job.step)
-        self.log.emit(subprocess.list2cmdline(cmd))
+        self.log.emit("$ " + subprocess.list2cmdline(cmd))
         p = QProcess(self)
         p.setProgram(cmd[0])
         p.setArguments(cmd[1:])
@@ -371,6 +375,8 @@ class Runner(QObject):
         self.timer.stop()
         self._poll()
         job.status, job.finished = status, hj.now()
+        if job.started_ts is not None:
+            job.total = round(time.time() - job.started_ts, 1)
         self.log.emit(message)
         if job.run_version is not None and not job.is_test:
             try:
@@ -515,6 +521,307 @@ class GreyboxPreview(QWidget):
             self.proc.waitForFinished(3000)
 
 
+# ----------------------------------------------------------------------------------------------- log
+ERROR_LINE = re.compile(r"\b(error|errors|fatal|traceback|exception|failed|cannot|could not|invalid)\b", re.I)
+WARNING_LINE = re.compile(r"\bwarn(ing|ings)?\b", re.I)
+
+
+def job_headline(job):
+    """One line for a job: what it is, where it stands, and how fast it goes."""
+    ver = "test frame" if job.is_test else (f"v{job.run_version:03d}" if job.run_version is not None else "next")
+    parts = [job.shot.name, job.label, ver, job.status, f"{job.frames_written}/{job.count} frames"]
+    t = job.timing or {}
+    if t.get("per_frame") is not None:
+        parts.append(f"{t['per_frame']:.2f} s/frame")
+    if job.status in ("running", "encoding") and t.get("left"):
+        parts.append(f"{hj.duration(t['left'])} left")
+    elif job.total is not None:
+        parts.append(f"{hj.duration(job.total)} in all")
+    return " · ".join(parts)
+
+
+class LogView(QTreeWidget):
+    """The log, one section per job. The running job's section is open; a finished one closes itself. Each line
+    has the time since its job started. Errors and warnings are coloured; husk's progress lines are left out
+    (the queue's bar shows them), though they stay in the job's log file."""
+
+    MAX_LINES = 20000
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setColumnCount(2)
+        self.setHeaderHidden(True)
+        self.setFont(mono())
+        self.setIndentation(12)
+        self.setUniformRowHeights(True)
+        self.setRootIsDecorated(True)
+        self.setSelectionMode(QAbstractItemView.ExtendedSelection)
+        self.setTextElideMode(Qt.ElideNone)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+        self.header().setStretchLastSection(True)
+        self.setColumnWidth(0, 64)
+        self.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.customContextMenuRequested.connect(self._menu)
+        self.sections = {}
+        self.messages = None
+
+    def _following(self):
+        sb = self.verticalScrollBar()
+        return sb.value() >= sb.maximum() - 4
+
+    def _line(self, parent, when, text, kind="out"):
+        it = QTreeWidgetItem(parent, [when + "  ", text])
+        it.setForeground(0, QColor(DIM))
+        it.setTextAlignment(0, Qt.AlignRight | Qt.AlignVCenter)
+        colour = {"error": ERR, "warning": WARN, "command": DIM, "note": DIM}.get(kind)
+        if colour:
+            it.setForeground(1, QColor(colour))
+        if kind == "command":
+            f = it.font(1)
+            f.setItalic(True)
+            it.setFont(1, f)
+        if parent.childCount() > self.MAX_LINES:
+            parent.removeChild(parent.child(0))
+        return it
+
+    def section(self, job):
+        it = self.sections.get(id(job))
+        if it is None:
+            it = QTreeWidgetItem(self, [job_headline(job)])
+            it.setFirstColumnSpanned(True)
+            f = QApplication.font()
+            f.setBold(True)
+            it.setFont(0, f)
+            it.setData(0, Qt.UserRole, job)
+            self.sections[id(job)] = it
+            for other in self.sections.values():
+                if other is not it:
+                    other.setExpanded(False)
+            it.setExpanded(True)
+        return it
+
+    def add(self, job, text):
+        if job is None:
+            self.message(text)
+            return
+        follow = self._following()
+        sec = self.section(job)
+        when = hj.duration(time.time() - job.started_ts) if job.started_ts else ""
+        for line in text.splitlines():
+            line = line.rstrip()
+            if not line or hj.parse_progress(line) is not None:
+                continue
+            if line.startswith("$ "):
+                kind = "command"
+            elif ERROR_LINE.search(line):
+                kind = "error"
+            elif WARNING_LINE.search(line):
+                kind = "warning"
+            else:
+                kind = "out"
+            self._line(sec, when, line, kind)
+        if follow:
+            self.scrollToBottom()
+
+    def message(self, text):
+        """A message that belongs to no job, such as a shot that couldn't be queued."""
+        if self.messages is None:
+            self.messages = QTreeWidgetItem(self, ["Messages"])
+            self.messages.setFirstColumnSpanned(True)
+            self.messages.setFont(0, QApplication.font())
+            self.messages.setForeground(0, QColor(DIM))
+            self.messages.setExpanded(True)
+        follow = self._following()
+        self._line(self.messages, time.strftime("%H:%M"), text,
+                   "error" if ERROR_LINE.search(text) or "wasn't found" in text else "note")
+        self.messages.setExpanded(True)
+        if follow:
+            self.scrollToBottom()
+
+    def update_job(self, job):
+        it = self.sections.get(id(job))
+        if it is None:
+            if job.status == "queued":
+                return
+            it = self.section(job)
+        it.setText(0, job_headline(job))
+        it.setToolTip(0, job_headline(job))
+        it.setForeground(0, QColor({"failed": ERR, "stopped": WARN}.get(job.status, "#e5e5ea")))
+        if job.status in ("done", "stopped") and it.isExpanded() and it.data(0, Qt.UserRole + 1) is None:
+            it.setExpanded(False)                      # done: fold it away, once; failed stays open
+            it.setData(0, Qt.UserRole + 1, True)
+
+    def forget(self, job):
+        it = self.sections.pop(id(job), None)
+        if it is not None:
+            self.takeTopLevelItem(self.indexOfTopLevelItem(it))
+
+    def job_text(self, item):
+        sec = item if item.parent() is None else item.parent()
+        lines = [sec.text(0)] + [f"{sec.child(i).text(0).strip():>7}  {sec.child(i).text(1)}"
+                                 for i in range(sec.childCount())]
+        return "\n".join(lines)
+
+    def _menu(self, pos):
+        item = self.itemAt(pos)
+        m = QMenu(self)
+        sel = self.selectedItems()
+        if sel:
+            m.addAction("Copy", lambda: QApplication.clipboard().setText(
+                "\n".join(i.text(1) or i.text(0) for i in sel)))
+        if item is not None:
+            m.addAction("Copy this section", lambda: QApplication.clipboard().setText(self.job_text(item)))
+            sec = item if item.parent() is None else item.parent()
+            job = sec.data(0, Qt.UserRole)
+            if job is not None and job.run_version is not None:
+                path = os.path.join(job.folder(job.run_version), job.log_name)
+                if os.path.isfile(path):
+                    m.addAction(f"Open {job.log_name}", lambda: open_folder(path, file=True))
+        m.addSeparator()
+        m.addAction("Expand all", self.expandAll)
+        m.addAction("Collapse all", self.collapseAll)
+        m.exec(self.viewport().mapToGlobal(pos))
+
+
+# -------------------------------------------------------------------------------------------- system
+class Meter(QWidget):
+    """A reading: its name and value on one line, and the last minute of it as a filled line below."""
+
+    HISTORY = 60
+
+    def __init__(self, title, colour=ACCENT, parent=None):
+        super().__init__(parent)
+        self.title = title
+        self.colour = QColor(colour)
+        self.text = "–"
+        self.values = deque(maxlen=self.HISTORY)
+        self.setMinimumHeight(44)
+        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+
+    def push(self, fraction, text):
+        self.text = text
+        self.values.append(None if fraction is None else max(0.0, min(1.0, fraction)))
+        self.update()
+
+    def paintEvent(self, e):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        w, h = self.width(), self.height()
+        f = p.font()
+        f.setPixelSize(11)
+        p.setFont(f)
+        p.setPen(QColor(DIM))
+        p.drawText(0, 0, w, 14, Qt.AlignLeft | Qt.AlignVCenter, self.title)
+        p.setPen(QColor("#e5e5ea"))
+        p.drawText(0, 0, w, 14, Qt.AlignRight | Qt.AlignVCenter, self.text)
+        top, bottom = 18, h - 2
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor(255, 255, 255, 14))
+        p.drawRoundedRect(0, top, w, bottom - top, 3, 3)
+        vals = list(self.values)
+        if any(v is not None for v in vals):
+            step = w / (self.HISTORY - 1)
+            x0 = w - step * (len(vals) - 1)
+            path = QPainterPath()
+            started = False
+            for i, v in enumerate(vals):
+                if v is None:
+                    continue
+                x, y = x0 + i * step, bottom - v * (bottom - top)
+                if not started:
+                    path.moveTo(x, bottom)
+                    path.lineTo(x, y)
+                    started = True
+                else:
+                    path.lineTo(x, y)
+            path.lineTo(x0 + (len(vals) - 1) * step, bottom)
+            path.closeSubpath()
+            fill = QColor(self.colour)
+            fill.setAlpha(70)
+            p.setBrush(fill)
+            p.drawPath(path)
+        p.end()
+
+
+class SystemPanel(QWidget):
+    """CPU, RAM, and each NVIDIA GPU's load, VRAM and temperature, every second and a half, while it's shown."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.cpu_meter = Meter("CPU", "#64d2ff")
+        self.ram_meter = Meter("RAM", "#30d158")
+        self.cpu = system_stats.CpuMeter()
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(6, 4, 10, 8)
+        lay.setSpacing(6)
+        lay.addWidget(section("System"))
+        lay.addWidget(self.cpu_meter)
+        lay.addWidget(self.ram_meter)
+        self.gpu_box = QVBoxLayout()
+        self.gpu_box.setSpacing(6)
+        lay.addLayout(self.gpu_box)
+        self.gpu_note = dim()
+        lay.addWidget(self.gpu_note)
+        lay.addStretch()
+        self.gpu_meters = {}
+        self.smi = system_stats.find_nvidia_smi()
+        if not self.smi:
+            self.gpu_note.setText("No GPU readings: they come from nvidia-smi, which NVIDIA's driver installs.")
+        self.proc = None
+        self.timer = QTimer(self, interval=1500, timeout=self.tick)
+        self.timer.start()
+        self.tick()
+
+    def tick(self):
+        if not self.isVisible() and self.cpu_meter.values:
+            return
+        c = self.cpu.read()
+        self.cpu_meter.push(None if c is None else c / 100.0, "–" if c is None else f"{c:.0f}%")
+        m = system_stats.memory()
+        if m:
+            used, total = m
+            self.ram_meter.push(used / total, f"{system_stats.gib(used):.1f} / {system_stats.gib(total):.0f} GB")
+        if self.smi and (self.proc is None or self.proc.state() == QProcess.NotRunning):
+            p = QProcess(self)
+            p.setProgram(self.smi)
+            p.setArguments(system_stats.NVIDIA_QUERY)
+            p.finished.connect(lambda *_: self._gpus(p))
+            self.proc = p
+            p.start()
+
+    def _gpus(self, p):
+        text = bytes(p.readAllStandardOutput()).decode("utf-8", errors="replace")
+        gpus = system_stats.parse_nvidia_smi(text)
+        if not gpus:
+            self.gpu_note.setText("nvidia-smi gave no readings.")
+            return
+        self.gpu_note.setText("")
+        self.show_gpus(gpus)
+
+    def show_gpus(self, gpus):
+        for g in gpus:
+            if g["index"] not in self.gpu_meters:
+                name = g["name"].replace("NVIDIA ", "").replace("GeForce ", "")
+                label = f"GPU {g['index']} · {name}" if len(gpus) > 1 else f"GPU · {name}"
+                load, vram = Meter(label, "#bf5af2"), Meter("VRAM", "#ff9f0a")
+                self.gpu_box.addWidget(load)
+                self.gpu_box.addWidget(vram)
+                self.gpu_meters[g["index"]] = (load, vram)
+            load, vram = self.gpu_meters[g["index"]]
+            temp = f" · {g['temp']:.0f} °C" if g["temp"] is not None else ""
+            load.push(None if g["load"] is None else g["load"] / 100.0,
+                      ("–" if g["load"] is None else f"{g['load']:.0f}%") + temp)
+            if g["vram_used"] is not None and g["vram_total"]:
+                vram.push(g["vram_used"] / g["vram_total"],
+                          f"{g['vram_used'] / 1024:.1f} / {g['vram_total'] / 1024:.0f} GB")
+
+    def stop(self):
+        self.timer.stop()
+        if self.proc and self.proc.state() != QProcess.NotRunning:
+            self.proc.kill()
+            self.proc.waitForFinished(1000)
+
+
 # ---------------------------------------------------------------------------------------------- tools
 class ToolsDialog(QDialog):
     """Where husk, usdrecord and ffmpeg are. Each is found by itself; this is for when it isn't."""
@@ -565,7 +872,7 @@ class Window(QMainWindow):
         self.building = True
         self.runner = Runner(self)
         self.runner.changed.connect(self._job_changed)
-        self.runner.log.connect(self._log)
+        self.runner.log.connect(self._job_log)
         self.runner.idle.connect(self._update_buttons)
         self.tools = ToolsDialog(self)
         self.husk_combo = self.tools.combos["husk"]
@@ -734,12 +1041,17 @@ class Window(QMainWindow):
         rv.addLayout(buttons)
 
         # bottom: the queue and the log
-        self.table = QTableWidget(0, 6)
-        self.table.setHorizontalHeaderLabels(["Shot", "Render", "Frames", "Version", "Status", "Progress"])
+        self.table = QTableWidget(0, 7)
+        self.table.setHorizontalHeaderLabels(["Shot", "Render", "Frames", "Version", "Status", "Time", "Progress"])
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.table.verticalHeader().hide()
-        self.table.horizontalHeader().setSectionResizeMode(5, QHeaderView.Stretch)
+        hh = self.table.horizontalHeader()
+        for c in range(5):
+            hh.setSectionResizeMode(c, QHeaderView.ResizeToContents)
+        hh.setSectionResizeMode(5, QHeaderView.Interactive)
+        hh.setSectionResizeMode(6, QHeaderView.Stretch)
+        self.table.setColumnWidth(5, 170)
         self.table.itemSelectionChanged.connect(self._update_buttons)
         self.table.doubleClicked.connect(self._open_job_folder)
         self.start_btn = QPushButton("Start", clicked=self.runner.start)
@@ -747,9 +1059,8 @@ class Window(QMainWindow):
         self.remove_btn = QPushButton("Remove", clicked=self._remove)
         self.clear_btn = QPushButton("Clear finished", clicked=self._clear_finished)
         self.folder_btn = QPushButton("Open folder", clicked=self._open_job_folder)
-        self.log_view = QPlainTextEdit(readOnly=True)
-        self.log_view.setFont(mono())
-        self.log_view.setMaximumBlockCount(20000)
+        self.log_view = LogView()
+        self.system = SystemPanel()
 
         queue = QWidget()
         qv = QVBoxLayout(queue)
@@ -774,7 +1085,11 @@ class Window(QMainWindow):
         bottom = QSplitter(Qt.Horizontal)
         bottom.addWidget(queue)
         bottom.addWidget(logw)
-        bottom.setSizes([600, 400])
+        bottom.addWidget(self.system)
+        bottom.setSizes([620, 380, 200])
+        bottom.setStretchFactor(0, 3)
+        bottom.setStretchFactor(1, 3)
+        bottom.setStretchFactor(2, 1)
         self.split = QSplitter(Qt.Vertical)
         self.split.addWidget(top)
         self.split.addWidget(bottom)
@@ -842,6 +1157,7 @@ class Window(QMainWindow):
             if self.runner.proc:
                 self.runner.proc.waitForFinished(5000)
         self.preview.stop()
+        self.system.stop()
         self.settings.setValue("geometry", self.saveGeometry())
         super().closeEvent(e)
 
@@ -1202,7 +1518,7 @@ class Window(QMainWindow):
         self.table.insertRow(r)
         bar = QProgressBar(textVisible=True)
         bar.setRange(0, job.count)
-        self.table.setCellWidget(r, 5, bar)
+        self.table.setCellWidget(r, 6, bar)
         self._fill_row(r, job)
 
     def _row_of(self, job):
@@ -1216,19 +1532,44 @@ class Window(QMainWindow):
         else:
             ver = f"v{job.version:03d}" if job.version else "next"
         frames = f"{job.start}–{job.end}" + (f" ×{job.step}" if job.step > 1 else "")
-        for c, text in enumerate([job.shot.name, job.label, frames, ver, job.status]):
+        for c, text in enumerate([job.shot.name, job.label, frames, ver, job.status, self._time_text(job)]):
             it = QTableWidgetItem(text)
             if c == 4:
                 it.setForeground(QColor(STATUS_COLOUR.get(job.status, DIM)))
+            if c == 5:
+                it.setToolTip(self._time_tip(job))
             self.table.setItem(r, c, it)
-        bar = self.table.cellWidget(r, 5)
+        bar = self.table.cellWidget(r, 6)
         bar.setValue(min(job.frames_written, job.count))
         pct = f" · {job.progress}%" if job.status == "running" and job.renderer == hj.KARMA else ""
         if job.status == "encoding":
             pct = " · making movie"
         bar.setFormat(f"{job.frames_written}/{job.count} frames{pct}")
 
+    @staticmethod
+    def _time_text(job):
+        t = job.timing or {}
+        per = t.get("per_frame")
+        if per is None:
+            return f"first frame {hj.duration(t['first_frame'])}" if t.get("first_frame") is not None else ""
+        if job.status in ("running", "encoding"):
+            return f"{per:.2f} s/frame · {hj.duration(t.get('left'))} left" if t.get("left") else f"{per:.2f} s/frame"
+        return f"{per:.2f} s/frame · {hj.duration(job.total)}" if job.total is not None else f"{per:.2f} s/frame"
+
+    @staticmethod
+    def _time_tip(job):
+        t = job.timing or {}
+        lines = []
+        if t.get("first_frame") is not None:
+            lines.append(f"First frame, with loading the scene: {hj.duration(t['first_frame'])}")
+        if t.get("per_frame") is not None:
+            lines.append(f"Each frame after it: {t['per_frame']:.2f} s on average")
+        if job.total is not None:
+            lines.append(f"The whole job: {hj.duration(job.total)}")
+        return "\n".join(lines)
+
     def _job_changed(self, job):
+        self.log_view.update_job(job)
         r = self._row_of(job)
         if r >= 0:
             self._fill_row(r, job)
@@ -1283,7 +1624,12 @@ class Window(QMainWindow):
         self.test_btn.setEnabled(can and not self.runner.running)
 
     def _log(self, text):
-        self.log_view.appendPlainText(text)
+        """A message from the window itself, belonging to no job."""
+        self.log_view.message(text)
+
+    def _job_log(self, text):
+        """A line from the runner: it belongs to the job running now."""
+        self.log_view.add(self.runner.job, text)
 
 
 def main():

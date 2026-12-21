@@ -31,6 +31,8 @@ opens from   render_queue.bat, or a shot file or the project folder dropped on i
 ## Notes
 
 - It composes only `/Render` and `/World/Cameras`, with payloads unloaded, so listing a heavy shot is quick.
+- A job's speed comes from its frames' file times, the same for husk and usdrecord: the first frame from the job's start, which includes loading the scene, then the average between frames, and the time left at that pace. The queue, the log and the manifest show it.
+- The log has one section per job; the System panel beside it reads CPU and RAM itself, and NVIDIA GPUs through `nvidia-smi`.
 - A version is claimed when its job starts: the manifest is written before husk runs, so two jobs on one shot never share a folder.
 - Test frame renders the shot's first frame into a temporary folder, to check husk starts and is licensed before anything goes into `$OUTPUT`.
 - For a husk under a Steam library it sets `SteamAppId` to Houdini Indie's, as Steam does for programs it starts, so the Steam licence applies. Steam has to be running.

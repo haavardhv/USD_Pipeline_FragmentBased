@@ -263,6 +263,14 @@ def test_runner(root, steam_dir):
     check(m["status"] == "done" and m["frames_written"] == 10 and m["exit_code"] == 0, "manifest records the result")
     check(m["usd_file"] == "content/alhambra/shots/kilo/kilo-0010.usda" and m["render_settings"] == "/Render/Final",
           "manifest records what was rendered")
+    t = j1.timing or {}
+    check(t.get("per_frame") is not None and 0.0 <= t["per_frame"] < 1.0 and t.get("first_frame") is not None and
+          t.get("left") == 0.0, f"timing from the frames' file times: first frame, then per frame ({t})")
+    mt = m.get("timing") or {}
+    check(mt.get("seconds_per_frame") == t.get("per_frame") and mt.get("total_seconds", -1) >= 0 and
+          "first_frame_seconds" in mt, f"the manifest records the timing ({mt})")
+    check(hj.duration(0.42) == "0.4 s" and hj.duration(65) == "1:05" and hj.duration(3723) == "1:02:03",
+          "durations read as people read them")
     log = os.path.join(v1, j1.log_name)
     check(j1.log_name == "husk.log" and os.path.exists(log) and "ALF_PROGRESS" in open(log).read(),
           "husk's output is kept in husk.log")
@@ -476,6 +484,8 @@ def test_window(root, husk, ini, shot_png=None, usdrecord=None):
     check(not w.form.isRowVisible(w.light) and w.test_btn.isVisibleTo(w), "Karma shows its settings and Test frame")
     w._add(start=False)
     check(len(w.runner.jobs) == 1 and w.table.rowCount() == 1, "Add to queue adds a row, and doesn't start it")
+    check(w.table.horizontalHeaderItem(5).text() == "Time" and w.table.cellWidget(0, 6) is not None,
+          "the queue has a Time column before Progress")
     check(w.runner.jobs[0].status == "queued" and w.start_btn.isEnabled(), "a queued job can be started")
     if usdrecord:
         from PySide6.QtCore import QEventLoop, QTimer
@@ -531,6 +541,14 @@ def test_window(root, husk, ini, shot_png=None, usdrecord=None):
             it.setSelected(False)
         w.resize(1200, 900)
         w.show()
+        w.runner.start()
+        check(wait_for(lambda: not w.runner.running and all(j.status != "queued" for j in w.runner.jobs), 60),
+              "the window runs its queue")
+        heads = [w.log_view.topLevelItem(i).text(0) for i in range(w.log_view.topLevelItemCount())]
+        check(len([h for h in heads if "kilo-0010" in h]) == 2 and all("done" in h for h in heads if "kilo" in h),
+              f"one log section per job, each with its outcome ({heads})")
+        check("s/frame" in w.table.item(0, 5).text(), f"the Time column shows the speed ({w.table.item(0, 5).text()})")
+        w.log_view.topLevelItem(0).setExpanded(True)       # for the screenshot: one section open
         wait_for(lambda: False, 0.5)
         if shot_png:
             w.grab().save(shot_png.replace(".png", "_greybox.png"))
@@ -541,6 +559,57 @@ def test_window(root, husk, ini, shot_png=None, usdrecord=None):
         w.grab().save(shot_png)
     w.close()
     w.preview.stop()
+
+
+def test_system_and_log(root, husk):
+    print("system and log")
+    import system_stats as ss
+    import render_queue as rq
+    cpu = ss.CpuMeter()
+    time.sleep(0.2)
+    c = cpu.read()
+    check(c is None or 0.0 <= c <= 100.0, f"CPU load reads ({c})")
+    mem = ss.memory()
+    check(mem is not None and 0 < mem[0] <= mem[1], f"RAM reads ({mem})")
+    gpus = ss.parse_nvidia_smi("0, NVIDIA GeForce RTX 4090, 97, 18234, 24564, 71\n1, NVIDIA RTX A4000, [N/A], 512, 16376, [N/A]\n")
+    check(len(gpus) == 2 and gpus[0]["load"] == 97 and gpus[0]["vram_total"] == 24564 and gpus[1]["load"] is None,
+          "nvidia-smi's CSV is read, [N/A] as nothing")
+    panel = rq.SystemPanel()
+    panel.show_gpus(gpus)
+    check(len(panel.gpu_meters) == 2 and panel.gpu_meters[0][0].text == "97% · 71 °C" and
+          panel.gpu_meters[0][1].text == "17.8 / 24 GB", "the panel shows each GPU's load, temperature and VRAM")
+    panel.stop()
+
+    s1 = hj.list_shots(root)[0]
+    fin = hj.read_render_info(s1.path).get("Final")
+    job = hj.Job(s1, fin, os.path.join(root, "_out"), husk, 1001, 1010)
+    job.status, job.run_version, job.started_ts = "running", 9, time.time() - 5
+    lv = rq.LogView()
+    lv.add(job, "$ husk --settings Final ...\nALF_PROGRESS 50%\nKarma: rendering frame 1001\n"
+                "Warning: missing texture\nERROR: could not open file")
+    sec = lv.sections[id(job)]
+    kinds = [sec.child(i).text(1) for i in range(sec.childCount())]
+    check(len(kinds) == 4 and not any("ALF_PROGRESS" in k for k in kinds), "progress lines are left out of the log")
+    check(sec.child(3).foreground(1).color().name() == rq.ERR.lower() and
+          sec.child(2).foreground(1).color().name() == rq.WARN.lower() and sec.child(0).font(1).italic(),
+          "errors red, warnings yellow, the command dim")
+    check(sec.child(1).text(0).strip() == "5.0 s", "each line has the time since its job started")
+    job.frames_written, job.timing, job.status, job.total = 10, {"first_frame": 2.0, "per_frame": 0.21,
+                                                                 "elapsed": 4, "left": 0.0}, "done", 4.1
+    lv.update_job(job)
+    check(not sec.isExpanded() and "0.21 s/frame" in sec.text(0) and "4.1 s in all" in sec.text(0) and " · " in sec.text(0),
+          f"a finished job's section folds away, with its speed in its headline ({sec.text(0)})")
+    bad = hj.Job(s1, fin, os.path.join(root, "_out"), husk, 1001, 1002)
+    bad.status, bad.started_ts = "running", time.time()
+    lv.add(bad, "boom")
+    bad.status = "failed"
+    lv.update_job(bad)
+    check(lv.sections[id(bad)].isExpanded(), "a failed job's section stays open")
+    lv.message("kilo-0020 has no camera at /World/Cameras/Main.")
+    check(lv.messages is not None and lv.messages.childCount() == 1, "messages that belong to no job have their own section")
+    text = lv.job_text(sec.child(1))
+    check(text.splitlines()[0].startswith("kilo-0010") and "Karma: rendering frame 1001" in text,
+          "a section copies as text")
 
 
 def test_real(project):
@@ -564,6 +633,7 @@ def main():
         test_model(root)
         husk = test_runner(root, os.path.join(tmp, "steamapps", "common", "Houdini Indie", "bin"))
         rec = test_storm(root, os.path.join(tmp, "viewenv"))
+        test_system_and_log(root, husk)
         test_window(root, husk, os.path.join(tmp, "settings.ini"), os.environ.get("RENDER_QUEUE_SCREENSHOT"), rec)
         if len(sys.argv) > 1:
             test_real(sys.argv[1])

@@ -501,6 +501,9 @@ class Job:
         self.run_version = None
         self.movie = None                              # the movie's file name, once made
         self.movie_error = None
+        self.started_ts = None                         # time.time() when the renderer started
+        self.timing = None                             # on_disk()'s timing, as last polled
+        self.total = None                              # seconds from start to finish, once finished
 
     @property
     def is_test(self):
@@ -664,6 +667,7 @@ class Job:
             "started": self.started,
             "finished": self.finished,
             "exit_code": self.exit_code,
+            "timing": self.timing_record(),
         }
         if self.renderer == STORM:
             m["storm"] = dict(self.storm.as_dict(), session_layer=SESSION)
@@ -671,6 +675,16 @@ class Job:
             if self.movie_error:
                 m["movie_error"] = self.movie_error
         return m
+
+    def timing_record(self):
+        """Seconds: the first frame (with the scene's loading), each frame after it on average, and the whole
+        render from start to finish (the movie included)."""
+        if not self.timing:
+            return None
+        t = {"first_frame_seconds": self.timing["first_frame"], "seconds_per_frame": self.timing["per_frame"]}
+        if self.total is not None:
+            t["total_seconds"] = self.total
+        return t
 
     def write_manifest(self, version):
         folder = self.folder(version)
@@ -681,11 +695,33 @@ class Job:
         os.replace(tmp, os.path.join(folder, MANIFEST))
 
     def count_written(self, version):
+        return self.on_disk(version)[0]
+
+    def on_disk(self, version):
+        """(frames written, timing) from the first product's frames on disk. Timing comes from the frames' own
+        file times, so it reads the same for husk and usdrecord: the first frame (from the job's start, so it
+        includes loading the scene), then the steady seconds per frame between the first and the newest, and
+        the time left at that pace. None until there is a frame."""
         names = self.names(version)
         if not names:
-            return 0
+            return 0, None
         done = frame_files(self.folder(version), names[0])
-        return sum(1 for f in self.frames if f in done)
+        times = []
+        for f in self.frames:
+            if f in done:
+                try:
+                    times.append(os.path.getmtime(done[f]))
+                except OSError:
+                    pass
+        n = len(times)
+        if not n or self.started_ts is None:
+            return n, None
+        times.sort()
+        first = max(0.0, times[0] - self.started_ts)
+        per = (times[-1] - times[0]) / (n - 1) if n > 1 else None
+        left = per * (self.count - n) if per is not None and n < self.count else (0.0 if n >= self.count else None)
+        return n, {"first_frame": round(first, 3), "per_frame": round(per, 3) if per is not None else None,
+                   "elapsed": round(times[-1] - self.started_ts, 3), "left": round(left, 1) if left is not None else None}
 
 
 def worklight_radiance(elevation, azimuth):
@@ -773,6 +809,18 @@ def split_args(text):
     if os.name == "nt":
         return [a[1:-1] if len(a) > 1 and a[0] == a[-1] == '"' else a for a in shlex.split(text, posix=False)]
     return shlex.split(text)
+
+
+def duration(seconds):
+    """1:05, 12:30, 1:02:03 or 0.4 s: a duration as people read it."""
+    if seconds is None:
+        return ""
+    if seconds < 10:
+        return f"{seconds:.1f} s"
+    s = int(round(seconds))
+    h, rem = divmod(s, 3600)
+    m, sec = divmod(rem, 60)
+    return f"{h}:{m:02d}:{sec:02d}" if h else f"{m}:{sec:02d}"
 
 
 def now():
