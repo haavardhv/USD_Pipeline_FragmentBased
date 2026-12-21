@@ -1107,6 +1107,7 @@ def listen(window):
 def main(argv):
     app = QApplication.instance() or QApplication(argv)
     theme.apply(app)
+    theme.set_app_icon(app, "workbench")
     app.setApplicationName(APP)
 
     def excepthook(t, v, tb):                         # started with pythonw: there is no console to print to

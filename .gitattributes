@@ -7,4 +7,5 @@
 *.zip    binary
 *.exr    binary
 *.png    binary
+*.ico    binary
 *.jpg    binary

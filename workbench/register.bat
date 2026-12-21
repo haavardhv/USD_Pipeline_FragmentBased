@@ -41,6 +41,7 @@ reg add "%K%\Directory\Background\shell\EntityComposerAssemble\command" /ve /d "
 rem the project file, as Unreal's .uproject: its own file type, opened by a double-click
 reg add "%K%\.mzproject" /ve /d "Myreze.WorkbenchProject" /f >nul || exit /b 1
 reg add "%K%\Myreze.WorkbenchProject" /ve /d "Workbench project" /f >nul || exit /b 1
+reg add "%K%\Myreze.WorkbenchProject\DefaultIcon" /ve /d "%HERE%icons\app\workbench.ico" /f >nul || exit /b 1
 reg add "%K%\Myreze.WorkbenchProject\shell\open" /ve /d "Open in workbench" /f >nul || exit /b 1
 reg add "%K%\Myreze.WorkbenchProject\shell\open\command" /ve /d "%RUN% \"%%1\"" /f >nul || exit /b 1
 echo The right-click entries now run "%PYW%".

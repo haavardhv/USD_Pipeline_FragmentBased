@@ -70,11 +70,24 @@ FRAGMENT_ICON = {"geo": "SCENEGRAPH__primtype__mesh", "binding": "SCENEGRAPH__pr
                  "scatter": "SCENEGRAPH__primtype__pointinstancer"}
 ARC_ICON = {"root": "COMMON__usd", "sublayer": "LOP__sublayer", "reference": "LOP__reference",
             "payload": "SCENEGRAPH__payloads", "variant": "LOP__setvariant"}
+APP_ICON_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "icons", "app")
 GROUPING_TYPES = {"", "Xform", "Scope"}
 LEVEL = {"error": ("✕", DANGER), "warning": ("!", WARN), "ok": ("✓", OK)}
 
 FONT_FAMILIES = ["Segoe UI Variable Text", "Segoe UI", "Inter", "SF Pro Text", "Helvetica Neue", "Arial"]
 MONO_FAMILIES = ["Cascadia Mono", "Consolas", "SF Mono", "Menlo", "DejaVu Sans Mono"]
+
+
+def set_app_icon(app, name):
+    """The app's icon (icons/app/<name>.ico) on its windows and in the taskbar. Call it before the first window:
+    without an id of its own, Windows groups the app with every other pythonw and shows Python's icon."""
+    if os.name == "nt":
+        try:
+            import ctypes
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Myreze." + name)
+        except (AttributeError, OSError):
+            pass
+    app.setWindowIcon(QIcon(os.path.join(APP_ICON_DIR, name + ".ico")))
 
 
 _houdini_cache = {}

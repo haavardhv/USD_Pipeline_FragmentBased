@@ -227,6 +227,7 @@ Give it the project folder, the one holding `fragment_types.json`. It copies the
 - `sceneview.py`: the prim tree and the variants panel.
 - `sourceview.py`: the text view.
 - `inspector.py`: the inspector.
+- `icons/app/`: the icons of the workbench and the render queue: the Myreze logo on a stack of layers. `build_app_icons.py` draws them; change it there and run it again.
 - `icons/houdini/`: SideFX's Scene Graph Tree and LOP icons, copied from usd-refgraph. They're SideFX's artwork, for use in the studio under the Houdini licence.
 - `viewport.py`: the viewport: usdview's StageView, with plain-drag navigation and one purpose at a time.
 - `tests/run_tests.py`: the tests above.

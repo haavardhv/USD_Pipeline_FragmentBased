@@ -1637,6 +1637,7 @@ def main():
     app.setApplicationName("Render queue")
     if theme:
         theme.apply(app)
+        theme.set_app_icon(app, "render_queue")
         theme_images(app)
     w = Window(sys.argv[1] if len(sys.argv) > 1 else None)
     w.show()

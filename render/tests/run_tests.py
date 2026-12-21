@@ -452,6 +452,9 @@ def test_window(root, husk, ini, shot_png=None, usdrecord=None):
     from PySide6.QtWidgets import QApplication
     if rq.theme:
         rq.theme.apply(QApplication.instance())
+        rq.theme.set_app_icon(QApplication.instance(), "render_queue")
+        sizes = {s.width() for s in QApplication.instance().windowIcon().availableSizes()}
+        check({16, 32, 256} <= sizes, "the app has its icon, small sizes included")
     settings = QSettings(ini, QSettings.IniFormat)           # never the user's own saved settings
     w = rq.Window(os.path.join(root, "content", "alhambra", "shots", "kilo", "kilo-0010.usda"), settings)
     w.husk_combo.setCurrentText(husk)
