@@ -19,6 +19,7 @@ import shutil
 import math
 import socket
 import subprocess
+import sys
 
 from pxr import Sdf, Usd, UsdGeom, UsdRender
 
@@ -27,6 +28,8 @@ KARMA, STORM = "karma", "storm"
 FRAME_TOKEN = {KARMA: "$F4", STORM: "####"}   # what husk and usdrecord each expand to a 4-digit frame
 IMAGE_EXT = {KARMA: "exr", STORM: "png"}     # a greybox is 8-bit sRGB: lossless, so its movie is compressed once
 MOVIE_EXT = "mp4"
+EXR_MOVIE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "exr_movie.py")   # a Karma render's movie
+MOVIE_VIEW = {KARMA: "sRGB - Display / ACES SDR view (OCIO)", STORM: "sRGB, as rendered"}
 SESSION = "session.usda"              # the clay session layer a Storm render used, kept beside its frames
 LOG = {KARMA: "husk.log", STORM: "usdrecord.log"}
 CLAY_GREY = 0.5                       # the clay's diffuse colour, linear
@@ -342,6 +345,17 @@ def find_usdrecord():
     return out
 
 
+def console_python():
+    """This Python, as python.exe when we run as pythonw.exe, so its child prints to a pipe."""
+    exe = sys.executable
+    d, name = os.path.split(exe)
+    if name.lower().startswith("pythonw"):
+        alt = os.path.join(d, name[:6] + name[7:])
+        if os.path.isfile(alt):
+            return alt
+    return exe
+
+
 def find_ffmpeg():
     """ffmpeg, from PATH or an environment beside usdrecord (setup_viewport.bat installs it)."""
     exe = "ffmpeg.exe" if os.name == "nt" else "ffmpeg"
@@ -478,7 +492,7 @@ class Job:
     range, one version folder."""
 
     def __init__(self, shot, settings, output_root, exe, start, end, step=1, version=None, engine="",
-                 skip_existing=False, extra_args="", renderer=KARMA, storm=None):
+                 skip_existing=False, extra_args="", renderer=KARMA, storm=None, movie=False, ffmpeg=""):
         self.shot = shot
         self.settings = settings                       # None for a Storm greybox
         self.output_root = output_root
@@ -499,6 +513,8 @@ class Job:
         self.ocio = None
         self.test_dir = None                           # a test frame renders here, outside $OUTPUT
         self.run_version = None
+        self.make_movie = movie                        # Karma: an MP4 once the frames are done (Storm: storm.movie)
+        self.karma_ffmpeg = ffmpeg
         self.movie = None                              # the movie's file name, once made
         self.movie_error = None
         self.started_ts = None                         # time.time() when the renderer started
@@ -515,7 +531,16 @@ class Job:
 
     @property
     def wants_movie(self):
-        return self.renderer == STORM and self.storm.movie and not self.is_test
+        wanted = self.storm.movie if self.renderer == STORM else self.make_movie
+        return bool(wanted) and not self.is_test
+
+    @property
+    def ffmpeg(self):
+        return self.storm.ffmpeg if self.renderer == STORM else self.karma_ffmpeg
+
+    @property
+    def fps(self):
+        return self.storm.fps if self.renderer == STORM else float(self.shot.fps or 24.0)
 
     @property
     def log_name(self):
@@ -613,21 +638,30 @@ class Job:
             f.write(clay_session_layer(scene_lights=light == "scene", dome=light == "dome"))
 
     def movie_command(self, version, list_path, frame_count):
-        """ffmpeg reading the frames through a concat list, so a stepped range plays at the right speed.
-        frame_count frames go out: each rendered frame held for its step."""
-        o = self.storm
-        return [o.ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
+        """The movie's command. A greybox: ffmpeg reading its PNGs through a concat list, so a stepped range
+        plays at the right speed; frame_count frames go out, each rendered frame held for its step. A Karma
+        render: exr_movie.py, which takes its EXRs through OpenColorIO into ffmpeg."""
+        if self.renderer == KARMA:
+            return [console_python(), EXR_MOVIE, "--ffmpeg", self.ffmpeg, "--frames", list_path,
+                    "--out", self.movie_path(version), "--fps", f"{self.fps:g}", "--hold", str(self.step),
+                    "--config", self.ocio or ""]
+        return [self.ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
                 "-f", "concat", "-safe", "0", "-i", list_path,
-                "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2,format=yuv420p", "-r", f"{o.fps:g}",
+                "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2,format=yuv420p", "-r", f"{self.fps:g}",
                 "-frames:v", str(frame_count),
                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-movflags", "+faststart",
                 self.movie_path(version)]
 
     def write_concat(self, version, list_path):
-        """The frames on disk, in order, each held for its step. Returns how many there are."""
+        """The frames on disk, in order: for a greybox an ffmpeg concat list, each frame held for its step;
+        for Karma one path a line, the first product's frames. Returns how many there are."""
         done = frame_files(self.folder(version), self.names(version)[0])
         frames = [done[f] for f in self.frames if f in done]
-        hold = self.step / self.storm.fps
+        if self.renderer == KARMA:
+            with open(list_path, "w", encoding="utf-8") as f:
+                f.write("".join(p + "\n" for p in frames))
+            return len(frames)
+        hold = self.step / self.fps
         with open(list_path, "w", encoding="utf-8") as f:
             f.write("ffconcat version 1.0\n")
             for p in frames:
@@ -671,7 +705,9 @@ class Job:
         }
         if self.renderer == STORM:
             m["storm"] = dict(self.storm.as_dict(), session_layer=SESSION)
+        if self.renderer == STORM or self.make_movie:
             m["movie"] = self.movie
+            m["movie_view"] = MOVIE_VIEW[self.renderer] if self.movie else None
             if self.movie_error:
                 m["movie_error"] = self.movie_error
         return m

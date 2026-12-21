@@ -1,5 +1,5 @@
 """Render queue: render fragment-pipeline shots on this machine, with Karma (husk) or as a greybox (Storm,
-through usdrecord), and turn a greybox into an MP4 (ffmpeg).
+through usdrecord), and turn the frames into an MP4 (ffmpeg; a Karma render through OpenColorIO first).
 
 Pick shots, pick how to render them, and queue them. Each job renders into its own version folder under
 $OUTPUT with a manifest beside the frames, as the vault's Render output spec says. A greybox shows a live
@@ -12,6 +12,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from collections import deque
 
@@ -325,10 +326,11 @@ class Runner(QObject):
         self._finish(job, status, message)
 
     def _encode(self, job):
-        """The movie: ffmpeg over the frames just rendered, into the same version folder."""
+        """The movie: ffmpeg over the frames just rendered, into the same version folder. A Karma render's EXRs
+        go through exr_movie.py, which converts them with OpenColorIO and pipes them into ffmpeg."""
         self.timer.stop()
         self._poll()
-        ff = job.storm.ffmpeg
+        ff = job.ffmpeg
         if not ff or not os.path.isfile(ff):
             job.movie_error = "No ffmpeg, so no movie."
             self._finish(job, "done", job.movie_error + " The frames are done.")
@@ -340,7 +342,7 @@ class Runner(QObject):
             job.movie_error = "No frames on disk to make a movie from."
             self._finish(job, "done", job.movie_error)
             return
-        job.status = "encoding"
+        job.status, job.progress = "encoding", 0
         self.changed.emit(job)
         cmd = job.movie_command(job.run_version, lst, n * job.step)
         self.log.emit("$ " + subprocess.list2cmdline(cmd))
@@ -368,7 +370,8 @@ class Runner(QObject):
             job.movie = os.path.basename(job.movie_path(job.run_version))
             self._finish(job, "done", f"Movie written: {job.movie}")
         else:
-            job.movie_error = f"ffmpeg exited with code {code}."
+            what = "The movie" if job.renderer == hj.KARMA else "ffmpeg"
+            job.movie_error = f"{what} exited with code {code}."
             self._finish(job, "done", job.movie_error + " The frames are done.")
 
     def _finish(self, job, status, message):
@@ -395,6 +398,163 @@ class Runner(QObject):
             self.idle.emit()
         else:
             QTimer.singleShot(0, self._next)
+
+
+# --------------------------------------------------------------------------------------- shot info
+def read_info(path):
+    try:
+        return hj.read_render_info(path)
+    except Exception as e:                             # noqa: BLE001
+        return hj.RenderInfo([], False, [f"Could not open the shot: {e}"])
+
+
+class InfoReader(QObject):
+    """Reads what each shot renders with (its render settings and camera) on a thread of its own, so the window
+    never waits on USD composing a shot's sublayers. The shot you pick goes to the front; the rest are read
+    ahead, so most picks find theirs ready. clear() forgets everything, and reads begun before it are dropped."""
+
+    ready = Signal(str, int)          # shot path, generation
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.cache = {}
+        self.generation = 0
+        self._pending = deque()
+        self._busy = None
+        self._cond = threading.Condition()
+        self._read_lock = threading.Lock()             # one read at a time, from either thread
+        self._quit = False
+        self._thread = threading.Thread(target=self._loop, name="render-info", daemon=True)
+        self._thread.start()
+
+    def get(self, path):
+        with self._cond:
+            return self.cache.get(path)
+
+    def request(self, path, first=False):
+        with self._cond:
+            if path in self.cache or path == self._busy:
+                return
+            if path in self._pending:
+                self._pending.remove(path)
+            (self._pending.appendleft if first else self._pending.append)(path)
+            self._cond.notify_all()
+
+    def wait(self, path):
+        """The shot's info now: from the cache, from the read already under way, or read here."""
+        with self._cond:
+            gen = self.generation
+            while path not in self.cache and self._busy == path and gen == self.generation:
+                self._cond.wait()
+            if path in self.cache:
+                return self.cache[path]
+        with self._read_lock:
+            info = read_info(path)
+        with self._cond:
+            if gen == self.generation:
+                self.cache.setdefault(path, info)
+                if path in self._pending:
+                    self._pending.remove(path)
+        return info
+
+    def clear(self):
+        with self._cond:
+            self.generation += 1
+            self.cache.clear()
+            self._pending.clear()
+
+    def stop(self):
+        with self._cond:
+            self._quit = True
+            self._pending.clear()
+            self._cond.notify_all()
+
+    def _loop(self):
+        while True:
+            with self._cond:
+                while not self._pending and not self._quit:
+                    self._cond.wait()
+                if self._quit:
+                    return
+                path = self._pending.popleft()
+                if path in self.cache:
+                    continue
+                self._busy, gen = path, self.generation
+            with self._read_lock:
+                info = read_info(path)
+            with self._cond:
+                self._busy = None
+                fresh = gen == self.generation
+                if fresh:
+                    self.cache.setdefault(path, info)
+                self._cond.notify_all()
+            if fresh:
+                self.ready.emit(path, gen)
+
+
+class Spinner(QWidget):
+    """A small turning arc: something is being read."""
+
+    def __init__(self, parent=None, size=14):
+        super().__init__(parent)
+        self.setFixedSize(size, size)
+        self.setAttribute(Qt.WA_TransparentForMouseEvents)
+        self.angle = 0
+        self.timer = QTimer(self, interval=40, timeout=self._turn)
+        self.hide()
+
+    def start(self):
+        self.show()
+        self.raise_()
+        self.timer.start()
+
+    def stop(self):
+        self.timer.stop()
+        self.hide()
+
+    def _turn(self):
+        self.angle = (self.angle + 30) % 360
+        self.update()
+
+    def paintEvent(self, e):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        r = self.rect().adjusted(2, 2, -2, -2)
+        p.setPen(QPen(QColor(255, 255, 255, 40), 2))
+        p.drawEllipse(r)
+        p.setPen(QPen(QColor(ACCENT), 2, Qt.SolidLine, Qt.RoundCap))
+        p.drawArc(r, -self.angle * 16, 100 * 16)
+
+
+class LoadingCombo(QComboBox):
+    """A menu that can show a spinner inside itself, beside its arrow, while its choices are being read."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.spinner = Spinner(self)
+
+    @property
+    def loading(self):
+        return self.spinner.timer.isActive()
+
+    def set_loading(self, on, text="Reading the shot…"):
+        if on:
+            self.clear()
+            self.addItem(text, None)
+            self.setEnabled(False)
+            self._place()
+            self.spinner.start()
+        else:
+            self.spinner.stop()
+            self.setEnabled(True)
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        self._place()
+
+    def _place(self):
+        s = self.spinner
+        s.move(self.width() - s.width() - 26, (self.height() - s.height()) // 2)
 
 
 # ------------------------------------------------------------------------------------------- preview
@@ -868,7 +1028,9 @@ class Window(QMainWindow):
         self.settings = settings or QSettings("Myreze", "RenderQueue")
         self.project_root = None
         self.shots = []
-        self.info_cache = {}
+        self.reader = InfoReader(self)
+        self.reader.ready.connect(self._info_ready)
+        self.settings_keep = ""                        # the settings picked last, kept across shots
         self.building = True
         self.runner = Runner(self)
         self.runner.changed.connect(self._job_changed)
@@ -926,7 +1088,7 @@ class Window(QMainWindow):
         self.renderer = Segmented([("Karma", hj.KARMA), ("Greybox", hj.STORM)])
         self.renderer.changed.connect(self._renderer_changed)
 
-        self.settings_combo = QComboBox()
+        self.settings_combo = LoadingCombo()
         self.settings_combo.currentIndexChanged.connect(self._update_summary)
         self.settings_info = dim()
         self.light = Segmented([("Dome work light", "dome"), ("The shot's lights", "scene")])
@@ -940,7 +1102,8 @@ class Window(QMainWindow):
         self.proxies_check = QCheckBox("Draw proxies instead of render geometry (faster)")
         self.proxies_check.toggled.connect(self._greybox_changed)
         self.movie_check = QCheckBox("Make an MP4 when the frames are done", checked=True)
-        self.movie_check.toggled.connect(self._update_summary)
+        self.movie_wanted = {hj.KARMA: True, hj.STORM: True}   # remembered for each renderer
+        self.movie_check.toggled.connect(self._movie_toggled)
 
         self.use_range = QCheckBox("Shot range", checked=True, toggled=self._range_toggled)
         self.start_spin, self.end_spin = QSpinBox(), QSpinBox()
@@ -1132,7 +1295,8 @@ class Window(QMainWindow):
         w = int(st.value("storm_width", 1920))
         self.size_combo.setCurrentIndex(hj.SIZES.index(w) if w in hj.SIZES else hj.SIZES.index(1920))
         self.proxies_check.setChecked(st.value("storm_purpose", "render") == "proxy")
-        self.movie_check.setChecked(st.value("storm_movie", "true") in (True, "true"))
+        for r in (hj.KARMA, hj.STORM):
+            self.movie_wanted[r] = st.value(f"{r}_movie", "true") in (True, "true")
         self._renderer_changed()
         pick = os.path.abspath(start_path) if start_path and os.path.isfile(start_path) else None
         path = start_path or st.value("project", "") or os.environ.get("PROJECT", "")
@@ -1145,7 +1309,8 @@ class Window(QMainWindow):
         st.setValue("storm_light", self.light.value())
         st.setValue("storm_width", self.size_combo.currentData())
         st.setValue("storm_purpose", "proxy" if self.proxies_check.isChecked() else "render")
-        st.setValue("storm_movie", self.movie_check.isChecked())
+        for r in (hj.KARMA, hj.STORM):
+            st.setValue(f"{r}_movie", self.movie_wanted[r])
 
     def closeEvent(self, e):
         if self.runner.running:
@@ -1158,6 +1323,7 @@ class Window(QMainWindow):
                 self.runner.proc.waitForFinished(5000)
         self.preview.stop()
         self.system.stop()
+        self.reader.stop()
         self.settings.setValue("geometry", self.saveGeometry())
         super().closeEvent(e)
 
@@ -1197,7 +1363,7 @@ class Window(QMainWindow):
             line, colour = "Houdini from Steam: Steam must be running. Try Test frame first.", DIM
         elif storm and (not rec or not os.path.isfile(rec)):
             line = "usdrecord wasn't found: run workbench\\setup_viewport.bat."
-        elif storm and self.movie_check.isChecked() and (not ff or not os.path.isfile(ff)):
+        elif self.movie_check.isChecked() and (not ff or not os.path.isfile(ff)):
             line, colour = "ffmpeg wasn't found, so no movie.", WARN
         link = "" if colour == DIM else " <a href='tools' style='color:#409cff'>Tools…</a>"
         self.tools_note.setText(f"<span style='color:{colour}'>{line}</span>{link}" if line else "")
@@ -1206,8 +1372,15 @@ class Window(QMainWindow):
         storm = self._storm()
         for w in (self.settings_combo, self.settings_info):
             self.form.setRowVisible(w, not storm)
-        for w in (self.light, self.size_combo.parentWidget(), self.proxies_check, self.movie_check):
+        for w in (self.light, self.size_combo.parentWidget(), self.proxies_check):
             self.form.setRowVisible(w, storm)
+        self.movie_check.blockSignals(True)
+        self.movie_check.setChecked(self.movie_wanted[self.renderer.value()])
+        self.movie_check.blockSignals(False)
+        self.movie_check.setToolTip(
+            "ffmpeg makes an H.264 MP4 at the shot's frame rate, beside the frames." if storm else
+            "The first product's EXRs go through OpenColorIO to the sRGB display with the ACES SDR view,\n"
+            "then ffmpeg makes an H.264 MP4 at the shot's frame rate, beside the frames.")
         for w in (self.engine_combo, self.skip_check):
             self.adv_form.setRowVisible(w, not storm)
         self.extra_edit.setPlaceholderText("Extra usdrecord arguments" if storm
@@ -1221,6 +1394,10 @@ class Window(QMainWindow):
 
     def _storm(self):
         return self.renderer.value() == hj.STORM
+
+    def _movie_toggled(self, on):
+        self.movie_wanted[self.renderer.value()] = on
+        self._update_summary()
 
     # ---------------------------------------------------------------- shots
     def set_project(self, path, select=None):
@@ -1243,7 +1420,7 @@ class Window(QMainWindow):
         if not self.project_root:
             return
         keep = select and [select] or [s.path for s in self.selected_shots()]
-        self.info_cache.clear()
+        self.reader.clear()
         self.shots = hj.list_shots(self.project_root)
         self.tree.blockSignals(True)
         self.tree.clear()
@@ -1264,6 +1441,9 @@ class Window(QMainWindow):
                 it.setSelected(True)
                 self.tree.setCurrentItem(it)
         self.tree.blockSignals(False)
+        first = {s.path for s in self.selected_shots()}
+        for s in sorted(self.shots, key=lambda s: s.path not in first):   # the picked shots first, then the rest
+            self.reader.request(s.path)
         if not self.shots:
             self._log(f"No shots under {os.path.join(self.project_root, 'content', '*', 'shots')}.")
         self._shot_selected()
@@ -1278,31 +1458,48 @@ class Window(QMainWindow):
         return s if s in sel else (sel[0] if sel else None)
 
     def info(self, shot):
-        if shot.path not in self.info_cache:
-            try:
-                self.info_cache[shot.path] = hj.read_render_info(shot.path)
-            except Exception as e:                     # noqa: BLE001
-                self.info_cache[shot.path] = hj.RenderInfo([], False, [f"Could not open the shot: {e}"])
-        return self.info_cache[shot.path]
+        """The shot's render info, waiting for it if it hasn't been read yet."""
+        return self.reader.wait(shot.path)
+
+    def info_ready(self, shot):
+        """The shot's render info if it has been read, else None (and it's asked for, ahead of the rest)."""
+        info = self.reader.get(shot.path)
+        if info is None:
+            self.reader.request(shot.path, first=True)
+        return info
+
+    def _info_ready(self, path, gen):
+        shot = self.current_shot()
+        if gen == self.reader.generation and shot and shot.path == path:
+            self._shot_selected()
 
     def _shot_selected(self):
         if self.building:
             return
         shot = self.current_shot()
         sel = self.selected_shots()
-        keep = self.settings_combo.currentText()
+        if not self.settings_combo.loading and self.settings_combo.currentData():
+            self.settings_keep = self.settings_combo.currentData()
+        keep = self.settings_keep
         self.settings_combo.blockSignals(True)
+        self.settings_combo.set_loading(False)
         self.settings_combo.clear()
+        info = self.info_ready(shot) if shot else None
         if not shot:
             self.shot_label.setText(f"<span style='color:{DIM}'>Select one or more shots on the left.</span>")
             self.problems.setText("")
         else:
-            info = self.info(shot)
             more = f"  <span style='color:{DIM}'>and {len(sel) - 1} more</span>" if len(sel) > 1 else ""
             rng = f"{shot.start:g}–{shot.end:g}" if shot.start is not None else "no frame range"
             fps = f" · {shot.fps:g} fps" if shot.fps else ""
             self.shot_label.setText(f"<b>{shot.name}</b>{more}<br><span style='color:{DIM}'>{shot.rel} · "
                                     f"{rng}{fps}</span>")
+            if self.use_range.isChecked() and shot.start is not None:
+                self._set_range(shot.start, shot.end)
+        if shot and info is None:
+            self.problems.setVisible(False)
+            self.settings_combo.set_loading(True)
+        elif shot:
             problems = info.problems_for(hj.STORM if self._storm() else hj.KARMA)
             self.problems.setText("<br>".join(f"<span style='color:{ERR}'>✕ {p}</span>" for p in problems))
             self.problems.setVisible(bool(problems))
@@ -1310,8 +1507,6 @@ class Window(QMainWindow):
                 self.settings_combo.addItem(s.name, s.name)
             i = self.settings_combo.findText(keep)
             self.settings_combo.setCurrentIndex(i if i >= 0 else 0)
-            if self.use_range.isChecked() and shot.start is not None:
-                self._set_range(shot.start, shot.end)
             self._size_labels(info.camera_aspect)
         self.settings_combo.blockSignals(False)
         self._versions()
@@ -1382,7 +1577,8 @@ class Window(QMainWindow):
                                    self.ffmpeg_combo.currentText().strip(), shot.fps)
         job = hj.Job(shot, settings, output, exe, start, end, self.step_combo.currentData(), version,
                      "" if storm else self.engine_combo.currentData(), self.skip_check.isChecked(),
-                     self.extra_edit.text(), hj.STORM if storm else hj.KARMA, opts)
+                     self.extra_edit.text(), hj.STORM if storm else hj.KARMA, opts,
+                     movie=not storm and self.movie_check.isChecked(), ffmpeg=self.ffmpeg_combo.currentText().strip())
         if test or preview:
             frame = self.preview.frame() if preview else int(start)
             job.start = job.end = frame
@@ -1405,6 +1601,9 @@ class Window(QMainWindow):
         if not shot:
             self.preview.clear("Select a shot to see a preview.")
             return
+        if self.reader.get(shot.path) is None:
+            self.preview.clear(f"Reading {shot.name}…")
+            return
         job, err = self._make_job(shot, None, preview=True)
         if err:
             self.preview.clear(err)
@@ -1421,6 +1620,11 @@ class Window(QMainWindow):
         storm = self._storm()
         name = self.settings_combo.currentData()
         self.settings_info.setText("")
+        if shot and self.reader.get(shot.path) is None:   # still being read: nothing to say yet
+            self.summary.setText("")
+            self.command.setPlainText("")
+            self._update_buttons()
+            return
         if shot and not storm and name:
             s = self.info(shot).get(name)
             if s:
@@ -1616,7 +1820,9 @@ class Window(QMainWindow):
         self.folder_btn.setEnabled(bool(sel))
         self.clear_btn.setEnabled(any(j.status in ("done", "failed", "stopped") for j in self.runner.jobs))
         n = len(self.selected_shots())
-        can = n > 0 and (self._storm() or bool(self.settings_combo.currentData()))
+        shot = self.current_shot()
+        can = n > 0 and (self._storm() or bool(self.settings_combo.currentData())) and \
+            self.reader.get(shot.path) is not None
         self.add_btn.setEnabled(can)
         self.render_btn.setEnabled(can)
         self.render_btn.setText(f"Render {n} shots" if n > 1 else "Render")

@@ -3,7 +3,8 @@ setlocal
 rem The workbench with a 3D viewport. Optional, and replaces setup.bat.
 rem 1. Downloads micromamba, a single-file conda package manager, from its GitHub releases.
 rem 2. Creates %LOCALAPPDATA%\EntityComposer\viewenv from conda-forge: Python 3.12, OpenUSD with
-rem    imaging and usdview, PySide6, PyOpenGL, and ffmpeg for the render queue's greybox movies.
+rem    imaging and usdview, PySide6, PyOpenGL, and ffmpeg for the render queue's movies;
+rem    then opencolorio and OpenEXR from PyPI, for the render queue's Karma movies.
 rem    A few hundred MB to download, about 1.5 GB on disk.
 rem    No admin rights and no installed Python needed.
 rem 3. Points the right-click entries at that environment. setup.bat points them back at the pip one.
@@ -32,6 +33,9 @@ if exist "%ENV%\conda-meta" (
 
 echo Adding fast-simplification, for Create proxy
 "%ENV%\python.exe" -m pip install --no-deps --upgrade fast-simplification || goto fail
+
+echo Adding OpenColorIO and OpenEXR, for the render queue's Karma movies
+"%ENV%\python.exe" -m pip install --no-deps --upgrade opencolorio OpenEXR || goto fail
 
 echo Checking the viewport
 "%ENV%\python.exe" "%HERE%conda_env.py" --check || goto fail

@@ -10,6 +10,7 @@ import os
 import re
 import shutil
 import stat
+import subprocess
 import sys
 import tempfile
 import time
@@ -22,7 +23,7 @@ sys.path.insert(0, RENDER)
 
 from pxr import Gf, Sdf, Usd, UsdGeom, UsdRender  # noqa: E402
 from PySide6.QtCore import Qt  # noqa: E402
-from PySide6.QtGui import QImage  # noqa: E402
+from PySide6.QtGui import QColor, QImage  # noqa: E402
 
 import husk_job as hj  # noqa: E402
 
@@ -112,7 +113,15 @@ for k in range(n):
     for o in outs:
         p = o.replace("$F4", "%04d" % fr)
         os.makedirs(os.path.dirname(p), exist_ok=True)
-        open(p, "wb").close()
+        if os.environ.get("FAKE_HUSK_EXR"):              # a real EXR: a warm ramp, brighter each frame
+            import numpy as np, OpenEXR
+            img = np.zeros((36, 64, 3), np.float32)
+            img[..., 0] = np.linspace(0, 2 + k, 64, dtype=np.float32)
+            img[..., 1] = img[..., 0] * 0.5
+            img[..., 2] = 0.1
+            OpenEXR.File({"type": OpenEXR.scanlineimage}, {"RGB": img}).write(p)
+        else:
+            open(p, "wb").close()
     print("ALF_PROGRESS %d%%" % int(100 * (k + 1) / n)); sys.stdout.flush()
     time.sleep(0.02)
 sys.exit(int(os.environ.get("FAKE_HUSK_EXIT", "0")))
@@ -289,6 +298,54 @@ def test_runner(root, steam_dir):
     return husk
 
 
+def test_karma_movie(root, husk):
+    print("karma movie")
+    try:
+        import OpenEXR, PyOpenColorIO  # noqa: F401
+    except ImportError:
+        print("  skip  no OpenEXR or opencolorio here, so no Karma movie test")
+        return
+    import render_queue as rq
+    ff = (hj.find_ffmpeg() or [""])[0]
+    if not ff:
+        print("  skip  no ffmpeg here, so no Karma movie test")
+        return
+    s1 = hj.list_shots(root)[0]
+    fin = hj.read_render_info(s1.path).get("Final")
+    out = os.path.join(root, "_out_movie")      # its own, so the window test sees the versions it expects
+    runner = rq.Runner()
+    os.environ["FAKE_HUSK_EXR"] = "1"
+    job = hj.Job(s1, fin, out, husk, 1001, 1005, step=2, movie=True, ffmpeg=ff)
+    plain = hj.Job(s1, fin, out, husk, 1001, 1001)
+    run_jobs(runner, [job, plain])
+    del os.environ["FAKE_HUSK_EXR"]
+    mp4 = job.movie_path(job.run_version)
+    check(job.status == "done" and job.movie == os.path.basename(mp4) and os.path.getsize(mp4) > 0,
+          f"a Karma job makes its MP4 beside the EXRs ({job.movie_error or 'ok'})")
+    m = json.load(open(os.path.join(job.folder(job.run_version), hj.MANIFEST)))
+    check(m["movie"] == job.movie and "ACES" in m["movie_view"], "the manifest names the movie and its view")
+    r = subprocess.run([ff, "-hide_banner", "-i", mp4], capture_output=True, text=True)
+    check("h264" in r.stderr and "64x36" in r.stderr and "bt709" in r.stderr,
+          "H.264 at the frames' size, tagged BT.709")
+    frames = subprocess.run([ff, "-v", "error", "-i", mp4, "-map", "0:v", "-c", "copy", "-f", "null", "-"],
+                            capture_output=True, text=True)
+    check(frames.returncode == 0, "the movie decodes")
+    png = os.path.join(root, "_frame.png")
+    subprocess.run([ff, "-v", "error", "-y", "-i", mp4, "-frames:v", "1", "-update", "1", png], check=True)
+    img = QImage(png)
+    left, right = QColor(img.pixel(1, 18)), QColor(img.pixel(62, 18))
+    check(img.width() == 64 and left.red() < 40 and right.red() > 200 and right.red() < 256 and right.blue() < right.red(),
+          f"tone-mapped through OCIO: dark to warm, highlights not clipped to white ({left.name()} → {right.name()})")
+    os.remove(png)
+    check(plain.movie is None and "movie" not in json.load(open(os.path.join(plain.folder(plain.run_version),
+                                                                             hj.MANIFEST))),
+          "a Karma job without the tick makes no movie")
+    bad = hj.Job(s1, fin, out, husk, 1001, 1002, movie=True, ffmpeg=ff)   # empty files, not EXRs
+    run_jobs(runner, [bad])
+    check(bad.status == "done" and bad.movie is None and bad.movie_error, f"frames that can't be read: the frames are "
+          f"still done, and the manifest says why there's no movie ({bad.movie_error})")
+
+
 def run_jobs(runner, jobs):
     from PySide6.QtCore import QEventLoop, QTimer
     runner.jobs.extend(jobs)
@@ -455,14 +512,39 @@ def test_window(root, husk, ini, shot_png=None, usdrecord=None):
         rq.theme.set_app_icon(QApplication.instance(), "render_queue")
         sizes = {s.width() for s in QApplication.instance().windowIcon().availableSizes()}
         check({16, 32, 256} <= sizes, "the app has its icon, small sizes included")
+    from PySide6.QtCore import QEventLoop, QTimer
+
+    def wait_for(cond, seconds=20):
+        loop = QEventLoop()
+        t0 = time.monotonic()
+        def poll():
+            if cond() or time.monotonic() - t0 > seconds:
+                loop.quit()
+            else:
+                QTimer.singleShot(50, poll)
+        QTimer.singleShot(0, poll)
+        loop.exec()
+        return cond()
+
     settings = QSettings(ini, QSettings.IniFormat)           # never the user's own saved settings
+    slow = rq.read_info
+    rq.read_info = lambda path: (time.sleep(0.3), slow(path))[1]   # a shot that takes a moment to compose
     w = rq.Window(os.path.join(root, "content", "alhambra", "shots", "kilo", "kilo-0010.usda"), settings)
     w.husk_combo.setCurrentText(husk)
     w.output_edit.setText(os.path.join(root, "_out"))
     w._output_changed()
     check(w.project_root == root, "opens on a shot file and finds the project")
     check([s.name for s in w.selected_shots()] == ["kilo-0010"], "the shot it was opened on is selected")
-    check(w.settings_combo.count() == 2, "the shot's render settings are listed")
+    check(w.settings_combo.loading and w.settings_combo.spinner.isVisibleTo(w.settings_combo) and
+          not w.settings_combo.isEnabled() and w.settings_combo.currentText() == "Reading the shot…" and
+          not w.render_btn.isEnabled(),
+          "while the shot is read, the Settings menu turns a spinner and Render waits")
+    check(wait_for(lambda: w.settings_combo.count() == 2), "the shot's render settings are listed once it's read")
+    check(not w.settings_combo.loading and w.settings_combo.isEnabled() and
+          not w.settings_combo.spinner.isVisibleTo(w.settings_combo), "and the spinner goes")
+    check(wait_for(lambda: w.reader.get(hj.list_shots(root)[1].path) is not None, 5),
+          "the other shots are read ahead, so picking one is instant")
+    rq.read_info = slow
     check(w.start_spin.value() == 1001 and w.end_spin.value() == 1010, "frames follow the shot's range")
     i = w.settings_combo.findText("Final")
     w.settings_combo.setCurrentIndex(i)
@@ -490,21 +572,10 @@ def test_window(root, husk, ini, shot_png=None, usdrecord=None):
     check(w.table.horizontalHeaderItem(5).text() == "Time" and w.table.cellWidget(0, 6) is not None,
           "the queue has a Time column before Progress")
     check(w.runner.jobs[0].status == "queued" and w.start_btn.isEnabled(), "a queued job can be started")
+    w.settings_combo.setCurrentIndex(w.settings_combo.findText("Final"))
+    check(w.movie_check.isVisibleTo(w) and w.runner.jobs[0].make_movie and
+          "kilo-0010_3d_v004.mp4" in w.summary.text(), "Karma offers the MP4 too, on by default")
     if usdrecord:
-        from PySide6.QtCore import QEventLoop, QTimer
-
-        def wait_for(cond, seconds=20):
-            loop = QEventLoop()
-            t0 = time.monotonic()
-            def poll():
-                if cond() or time.monotonic() - t0 > seconds:
-                    loop.quit()
-                else:
-                    QTimer.singleShot(50, poll)
-            QTimer.singleShot(0, poll)
-            loop.exec()
-            return cond()
-
         w.usdrecord_combo.setCurrentText(usdrecord)
         w.ffmpeg_combo.setCurrentText("")
         w.renderer.set_value(hj.STORM)
@@ -636,6 +707,7 @@ def main():
         test_model(root)
         husk = test_runner(root, os.path.join(tmp, "steamapps", "common", "Houdini Indie", "bin"))
         rec = test_storm(root, os.path.join(tmp, "viewenv"))
+        test_karma_movie(root, husk)
         test_system_and_log(root, husk)
         test_window(root, husk, os.path.join(tmp, "settings.ini"), os.environ.get("RENDER_QUEUE_SCREENSHOT"), rec)
         if len(sys.argv) > 1:

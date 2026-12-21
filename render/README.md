@@ -1,14 +1,15 @@
 # Render queue
 
 Renders fragment-pipeline shots on this machine, one after another, into the output tree: with Karma
-through husk, or as a fast greybox (Storm, through usdrecord), with an MP4 at the end if you like. What
+through husk, or as a fast greybox (Storm, through usdrecord), with an MP4 at the end of either if you like. What
 goes where under `$OUTPUT` is the vault's `Rendering/Render output.md`; what the tool does is
 `Rendering/Render queue.md`. This page is how to use it.
 
 ## Start it
 
 Run `workbench\setup_viewport.bat` once: the render queue uses the workbench's Python environment, and
-the viewport one brings usdrecord and ffmpeg for the greybox. (`setup.bat` is enough for Karma alone.)
+the viewport one brings usdrecord and ffmpeg for the greybox, and ffmpeg, OpenColorIO and OpenEXR for movies.
+(`setup.bat` is enough for Karma without movies.) If you set it up before the Karma movies came, run it again.
 Then double-click `render_queue.bat`, or drop a shot file or the project folder on it.
 
 On first start, check the two fields at the top left. They are remembered.
@@ -28,7 +29,11 @@ needs is missing, a line under the shots says so; **Tools…** is where to pick 
    its camera is at `/World/Cameras/Main`, and anything that stops it rendering.
 2. Pick the **Renderer**: Karma or Greybox (below).
 3. For Karma, pick the **Settings**: the render settings prims the shot sublayers (`/Render/Final`,
-   `/Render/Animatic`). Their resolution and products are shown below.
+   `/Render/Animatic`). Their resolution and products are shown below. Shots are read in the background,
+   the picked one first and the rest ahead of time; while a shot is still being read, the Settings menu
+   shows a spinner and Render waits.
+   **Make an MP4** makes a movie once the frames are done (below). It is remembered separately for Karma and
+   the greybox.
 4. **Frames** follow the shot's range unless you untick Shot range; the menu beside them renders every
    frame, or every 2nd, 3rd and so on. **Version** is the next free one, or one already on disk (listed
    with what made it) to render into again, one shot at a time.
@@ -57,6 +62,21 @@ file. Messages that belong to no job, such as a shot that couldn't be queued, ha
 last minute of each. CPU and RAM need nothing installed; the GPU readings come from `nvidia-smi`, which
 NVIDIA's driver installs.
 
+## Movies
+
+**Make an MP4** writes `<shot>_3d_v###.mp4` beside the frames once they are done: H.264 at the shot's frame
+rate, each frame held for the step, tagged BT.709 so players show it right. The job shows *encoding* meanwhile,
+with its own progress.
+
+- **Greybox:** ffmpeg straight from the PNGs, which are already sRGB.
+- **Karma:** `exr_movie.py` reads the first product's EXRs and takes them through OpenColorIO, from the colour
+  space the file names (ACEScg when it names none) to the **sRGB display** with the **ACES 2.0 SDR** view,
+  tone-mapped rather than clipped, and pipes them into ffmpeg. The config is `$OCIO` when the project keeps
+  one in `houdini/ocio/`, otherwise OCIO's built-in ACES studio config. It needs the `opencolorio` and
+  `OpenEXR` packages; if they're missing, the log says so and the frames are still done.
+
+The manifest records the movie and the view it was made through. A movie failing never fails the render.
+
 ## Greybox
 
 The greybox draws the shot with Storm, the way the workbench viewport does, through the shot's camera, with
@@ -67,7 +87,6 @@ every surface the same grey: seconds per frame instead of minutes. It needs no r
 - **Size**: the resolution; the height follows the shot camera's aspect.
 - **Draw proxies** draws each asset's proxy instead of its render geometry: faster, and an asset without a
   proxy shows only its default geometry.
-- **Make an MP4** runs ffmpeg once the frames are done: H.264 at the shot's frame rate, beside the frames.
 
 The **preview** below the options renders one frame through the same usdrecord as the real render, 640 px
 wide, and again whenever you change the light, the proxies, the shot or the frame (the slider). What it
@@ -94,7 +113,8 @@ Steam licenses Houdini only for programs it knows belong to Houdini. The render 
 ```
 
 The tests build a small project in a temp folder and render it with a fake husk and a fake usdrecord,
-offscreen, in a few seconds. When ffmpeg is found they make real MP4s from the fake frames. Given a
+offscreen, in a few seconds. When ffmpeg is found they make real MP4s from the fake frames, and when OpenEXR and opencolorio are there
+too, a Karma MP4 from real EXRs the fake husk writes. Given a
 project root, they also list that project's shots and what each renders with, read-only.
 
 ## Files
@@ -102,6 +122,7 @@ project root, they also list that project's shots and what each renders with, re
 | File | What it is |
 |---|---|
 | `render_queue.py` | The window and the job runner (one `QProcess` per job). Where Qt can't read SVG images, it draws the workbench theme's ticks and arrows as PNGs. |
+| `exr_movie.py` | A Karma render's MP4: its EXRs through OpenColorIO into ffmpeg. Runs as its own process. |
 | `system_stats.py` | CPU and RAM readings without extra packages (psutil when it's there), and reading `nvidia-smi`'s output. |
 | `husk_job.py` | Everything else, without Qt: shots, render settings, output paths, the husk, usdrecord and ffmpeg commands, the clay session layer, the manifest. Its constants are the Render output spec as code. |
 | `render_queue.bat` | Starts it in the workbench's environment. |
