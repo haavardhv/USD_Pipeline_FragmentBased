@@ -307,6 +307,55 @@ def main():
             check("W does nothing where the viewport isn't shown", not wires(w.browser))
             st.set_view(S.SCENE); pump(0.5)
 
+        # ------------------------------------------------------------------ leaving a scene camera
+        section("Leaving a camera")
+        if sets and vp:
+            from pxr import Gf, Usd, UsdGeom
+            shown = vp.model.stage                           # kept, and put back below
+            cs = Usd.Stage.CreateInMemory()
+            UsdGeom.SetStageUpAxis(cs, UsdGeom.Tokens.y)
+            UsdGeom.Cube.Define(cs, "/Box")
+            for name, projection in (("Tele", "perspective"), ("Flat", "orthographic")):
+                c = UsdGeom.Camera.Define(cs, "/" + name)
+                c.CreateProjectionAttr(projection)
+                c.CreateFocalLengthAttr(200.0)
+                c.AddTranslateOp().Set(Gf.Vec3d(1, 2, 30))
+            vp.set_stage(cs); pump(0.5)
+            free = lambda: vp.model.viewSettings.freeCamera
+            left_at = []                                     # where the free camera starts, before the drag turns it
+
+            def note_start():
+                free()._pushToCameraTransform()
+                left_at.append(free()._camera.transform.ExtractTranslation())
+
+            def drag():
+                vp.view.signalSwitchedToFreeCam.connect(note_start)
+                QTest.mousePress(vp.view, Qt.LeftButton, pos=QPoint(20, 20))
+                QTest.mouseMove(vp.view, QPoint(40, 20))
+                vp.view.signalSwitchedToFreeCam.disconnect(note_start)
+
+            ways = {"dragging": drag,
+                    "a viewpoint": lambda: vp.look_from("Front"),
+                    "the camera menu": lambda: vp.use_camera("")}
+            for way, leave in ways.items():
+                vp.use_camera("/Tele"); vp.view.resolveCamera()     # as drawing does; offscreen nothing draws
+                seen = vp.view._lastComputedGfCamera
+                lens = seen.GetFieldOfView(Gf.Camera.FOVVertical) if seen else 0
+                leave(); pump(0.1)
+                if way == "dragging":
+                    QTest.mouseRelease(vp.view, Qt.LeftButton, pos=QPoint(40, 20)); pump(0.1)
+                    check("a drag leaves the camera from where it stands",
+                          left_at and Gf.IsClose(left_at[0], Gf.Vec3d(1, 2, 30), 1e-3), str(left_at))
+                check("%s leaves the camera with the default field of view" % way,
+                      0 < lens < 20 and vp.model.viewSettings.cameraPrim is None and abs(free().fov - 60) < 0.01,
+                      "%s -> %s" % (lens, free().fov))
+            vp.use_camera("/Flat"); vp.view.resolveCamera()
+            height = vp.view._lastComputedGfCamera.verticalAperture * Gf.Camera.APERTURE_UNIT
+            vp.look_from("Front"); pump(0.1)
+            check("leaving an orthographic camera keeps its height",
+                  free().orthographic and abs(free().fov - height) < 1e-3, "%s -> %s" % (height, free().fov))
+            vp.set_stage(shown); pump(0.5)
+
         # ------------------------------------------------------------------ light guides
         section("Light guides")
         import light_guides as LG

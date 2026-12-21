@@ -33,6 +33,7 @@ from bounds import tight_bound
 from light_guides import find_lights, light_lines
 from timeline import Timeline
 
+FREE_FOV = 60.0         # the free camera's vertical field of view, in degrees (usdview's default)
 PURPOSES = ("proxy", "render", "guide")
 # What a Ctrl+click in the view picks: the prim hit, or the nearest prim above it of a kind (Kind.Registry.IsA,
 # so Group also takes an assembly).
@@ -308,6 +309,19 @@ def nav_stage_view():
                     self.computeAndSetClosestDistance()
                 except Exception:
                     pass
+
+            def switchToFreeCamera(self, computeAndSetClosestDistance=True):
+                """usdview's, which starts the free camera where the scene camera is, but with the free camera's
+                own field of view, not the scene camera's lens. An orthographic one keeps its height."""
+                vs = self._dataModel.viewSettings
+                leaving = vs.cameraPrim is not None
+                super().switchToFreeCamera(False)
+                if not leaving:
+                    return
+                if not vs.freeCamera.orthographic:
+                    vs.freeCamera.fov = FREE_FOV
+                if computeAndSetClosestDistance:
+                    self.computeAndSetClosestDistance()
 
             # ---------------------------------------------------------- events
             def mousePressEvent(self, event):
@@ -1087,7 +1101,7 @@ class Viewport(QWidget):
         cam = self.model.viewSettings.freeCamera
         if cam.orthographic:
             cam.orthographic = False
-            cam.fov = self.persp_fov or 60.0
+            cam.fov = self.persp_fov or FREE_FOV
         else:
             self.persp_fov = cam.fov
             height = 2 * cam.dist * math.tan(math.radians(cam.fov / 2))
@@ -1383,7 +1397,7 @@ class Viewport(QWidget):
         QTimer.singleShot(0, self._update_keys)
 
     def _to_free_camera(self):
-        """A drag through a scene camera leaves it for a free camera at the same view."""
+        """A drag through a scene camera leaves it for a free camera at the same spot."""
         for a in self.camera_group.actions():
             a.setChecked(not a.data())
         self._camera_label("")
