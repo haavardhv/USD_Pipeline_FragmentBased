@@ -342,11 +342,19 @@ def nav_stage_view():
                     mode = "zoom"
                 else:
                     mode = "none"
-                if mode != "none":
-                    self.switchToFreeCamera()
                 self._cameraMode = mode
                 self._lastX, self._lastY = x, y
-                self._pivot = self.target_at(x, y) if mode != "none" else None
+                self._pivot = None
+                # through a scene camera, only a drag leaves it: a click just gives the viewport the focus
+                self._held = mode != "none" and self._dataModel.viewSettings.cameraPrim is not None
+                if mode != "none" and not self._held:
+                    self._start_move(x, y, mode)
+
+            def _start_move(self, x, y, mode):
+                """Navigate from pixel (x, y), with the free camera."""
+                self._held = False
+                self.switchToFreeCamera()
+                self._pivot = self.target_at(x, y)
                 if mode == "zoom" and self._pivot is None and self.around_pointer:
                     cam = self._dataModel.viewSettings.freeCamera
                     self._pivot = None if cam.orthographic else self.ray_point(x, y, cam.dist)
@@ -359,6 +367,10 @@ def nav_stage_view():
                 dx, dy = x - self._lastX, y - self._lastY
                 if dx == 0 and dy == 0:
                     return
+                if getattr(self, "_held", False):
+                    if abs(dx) + abs(dy) <= 4:
+                        return
+                    self._start_move(self._lastX, self._lastY, self._cameraMode)
                 click = getattr(self, "_click", None)
                 if click and abs(x - click[0]) + abs(y - click[1]) > 4:
                     self._click = None                     # a drag, not a click
@@ -987,9 +999,10 @@ class Viewport(QWidget):
             a.setShortcutContext(Qt.WidgetShortcut)    # the menu only shows the keys; the shortcut below acts
             for keys in a.shortcuts():              # wherever the focus is, while the viewport shows: a text
                 QShortcut(keys, self, activated=a.trigger, context=Qt.WindowShortcut)    # field keeps what's typed
-        tl = self.timeline                          # these mean something in a tree or on a button: viewport only
-        for keys, slot in (("Space", lambda: tl.toggle(1)), ("Shift+Space", lambda: tl.toggle(-1)),
-                           ("Left", lambda: tl.step(-1)), ("Right", lambda: tl.step(1)),
+        tl = self.timeline
+        for keys, d in (("Space", 1), ("Shift+Space", -1)):     # the same, while there's a timeline to play
+            QShortcut(QKeySequence(keys), tl, activated=lambda d=d: tl.toggle(d), context=Qt.WindowShortcut)
+        for keys, slot in (("Left", lambda: tl.step(-1)), ("Right", lambda: tl.step(1)),     # a tree's too: here only
                            ("Shift+Left", tl.to_start), ("Shift+Right", tl.to_end),
                            ("Up", lambda: tl.jump_key(1)), ("Down", lambda: tl.jump_key(-1))):
             QShortcut(QKeySequence(keys), self, activated=slot, context=Qt.WidgetWithChildrenShortcut)

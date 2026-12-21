@@ -307,6 +307,43 @@ def main():
             check("W does nothing where the viewport isn't shown", not wires(w.browser))
             st.set_view(S.SCENE); pump(0.5)
 
+            shot = os.path.join(C, "keys_test.usda")     # a scene camera and a frame range
+            with open(shot, "w") as f:
+                f.write('#usda 1.0\n(\n    startTimeCode = 1\n    endTimeCode = 100\n)\n'
+                        'def Camera "Cam"\n{\n    double3 xformOp:translate = (0, 0, 20)\n'
+                        '    uniform token[] xformOpOrder = ["xformOp:translate"]\n}\ndef Cube "Cube"\n{\n}\n')
+            w.open(shot); pump(1); st.set_view(S.SCENE); pump(0.5)
+            tl, view = vp.timeline, vp.view
+            vp.use_camera("/Cam"); pump(0.3)
+
+            def plays(widget):
+                """Does Space, pressed in widget, start playback, and Space again stop it?"""
+                widget.setFocus(); pump(0.1)
+                QTest.keyClick(widget, Qt.Key_Space); pump(0.1)
+                on = tl.direction == 1
+                QTest.keyClick(widget, Qt.Key_Space); pump(0.1)
+                return on and not tl.direction
+
+            check("Space plays and stops from the prim tree", plays(sc.tree))
+            check("and from a button, without pressing it", plays(sc.legend_btn) and not sc.legend_btn.isChecked())
+            middle = view.rect().center()
+            for button in (Qt.LeftButton, Qt.MiddleButton, Qt.RightButton):
+                QTest.mouseClick(view, button, pos=middle); pump(0.1)
+            check("a click keeps the scene camera", vp.camera_path() == "/Cam" and
+                  vp.model.viewSettings.cameraPrim is not None)
+            frame = tl.frame
+            QTest.keyClick(view, Qt.Key_Right); pump(0.1)
+            check("and the arrows step after it", tl.frame == frame + 1 and vp.camera_path() == "/Cam")
+            QTest.mousePress(view, Qt.LeftButton, pos=middle)
+            QTest.mouseMove(view, middle + QPoint(2, 0)); pump(0.1)
+            check("nor does a hand's tremor leave it", vp.camera_path() == "/Cam")
+            QTest.mouseMove(view, middle + QPoint(40, 10)); pump(0.1)
+            QTest.mouseRelease(view, Qt.LeftButton, pos=middle + QPoint(40, 10)); pump(0.1)
+            check("a drag leaves it for the free camera", vp.camera_path() == "" and
+                  vp.model.viewSettings.cameraPrim is None)
+            w.open(sets[0]); pump(0.5)
+            os.remove(shot)
+
         # ------------------------------------------------------------------ leaving a scene camera
         section("Leaving a camera")
         if sets and vp:
